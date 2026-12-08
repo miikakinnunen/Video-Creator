@@ -134,7 +134,14 @@ Narration/Subtitles tab in this order:
 Before generation, review numeric spoken previews and required currency/date
 choices in **Numeric pronunciation**. See the [numeric speech guide](numeric-speech.md)
 for supported families, defaults, existing-audio confirmation and revocation.
-Saving pronunciation never generates audio or establishes a safe cut.
+
+For eligible rejected phrases, the panel highlights the exact occurrence in
+the approved script and shows what the speech provider will receive. Use
+**Use wording as written** to send that phrase unchanged, or **Set spoken
+wording** for an equivalent pronunciation, such as changing “July twenty
+fourth” to “July twenty-fourth.” Check the preview and save. The choice applies
+to that occurrence. The approved script and caption wording stay the same.
+If the meaning needs to change, edit and reapprove the script.
 
 1. **Generate narration** to create or replace all segment WAVs, or regenerate
    one segment when only that section changed.
@@ -146,6 +153,20 @@ Saving pronunciation never generates audio or establishes a safe cut.
    measured audio, and captions into one paced production clock.
 5. In **Render**, prepare a successor package request, author/import the package,
    inspect its preview and approve its exact version/hash, then render.
+
+Saving or revoking a choice updates readiness immediately and leaves generation
+to the operator. When a change or revocation makes an existing recording stale,
+resolve any reopened blocker and regenerate the affected segment. Other
+unresolved sections can still block full generation. Run **Generate subtitle
+timing** and **Export subtitles** after the affected narration is current.
+
+If timing reports a mismatch, compare the expected spoken wording to the
+observed words. Use **Listen to original audio** when the panel offers a
+measured excerpt. If the recording says something different, correct the
+pronunciation or approved script and explicitly regenerate the affected
+segment. If the recording is right and recognition is wrong, retry subtitle
+timing. Cached refresh reuses the same recognition. Missing measured support,
+ambiguous recognition, and unsafe scene cuts still require their own recovery.
 
 ### Intended caption wording and cached refresh
 
@@ -638,7 +659,7 @@ manifest and existing configuration apply; do not install a second numeric model
 | Failure or observation | Check and recovery |
 | --- | --- |
 | `numeric-pronunciation-required` | Review the exact expression. Select a required currency/date interpretation or listen and confirm an existing recording. A new-synthesis default does not establish historical speech. |
-| `numeric-expression-unsupported` / `numeric-semantic-conflict` | Check the complete expression and numeric meaning. Use supported notation/equivalent words; if actual speech has a different value/unit, use ordinary editorial/audio correction. No stripping symbols or overriding meaning. |
+| `numeric-expression-unsupported` / `numeric-semantic-conflict` | Check the complete expression and its meaning. Use a reviewed wording action when the panel offers it. For a recorded mismatch, compare the expected and observed words and follow the timing or narration recovery above. |
 | `numeric-choice-stale`, unsupported policy/history, or changed source | Reload current pronunciation state. Review/revoke a supported stale decision using its fresh binding. Preserve unknown-version or damaged history for inspection; restore a compatible document/application version instead of hand-editing hashes. Explicitly regenerate affected audio for changed synthesis intent, or refresh cached captions for a retrospective choice when raw timing is current. |
 | `narration-python-missing` or independent worker `pacing-tool-unavailable` | Confirm `runtime/narration/.venv/bin/python` exists, or correct the existing `NARRATION_PYTHON` override. Run `uv sync --project runtime/narration` explicitly; do not substitute an arbitrary system Python. |
 | Missing/incompatible packages, including ONNX Runtime | Run the offline verifier below. Restore the pinned environment with `uv sync --project runtime/narration`. Acoustic worker requires Python 3.12.13, NumPy 2.2.6 and ONNX Runtime 1.27.0. Source narration also requires the manifest's Kokoro, Whisper and language packages. |

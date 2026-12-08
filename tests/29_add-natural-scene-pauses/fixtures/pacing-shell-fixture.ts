@@ -10,7 +10,7 @@ import { createShellApiClient } from "../../../src/frontend/api-client.js";
 import { createArtifactSetFixture } from "../../06_research-script-storyboard-artifacts/fixtures/artifact-fixtures.js";
 
 /** Production startup, routes and persistence; only external search/audio/alignment are injected. */
-export async function pacingShellFixture(config: { substituteWord?: boolean | "sentence-start"; roundedDuration?: boolean; speechEdgeModelDirectory?: string; numeric?: boolean; numericAtEnd?: boolean; reviewableBoundary?: boolean; reviewableSegmentIds?: readonly string[]; generatedGraphics?: boolean; scriptText?: Readonly<Record<string, string>> } = {}) {
+export async function pacingShellFixture(config: { substituteWord?: boolean | "sentence-start"; roundedDuration?: boolean; speechEdgeModelDirectory?: string; numeric?: boolean; numericAtEnd?: boolean; reviewableBoundary?: boolean; reviewableSegmentIds?: readonly string[]; generatedGraphics?: boolean; scriptText?: Readonly<Record<string, string>>; measuredFirstPhrase?: Readonly<Record<string, readonly string[]>>; zeroDurationWordId?: string; realSpeechPython?: string } = {}) {
   const { createLocalShellServerDependencies } =
     await import("../../../src/backend/start.js");
   const root = await mkdtemp(join(tmpdir(), "caption-mounted-shell-"));
@@ -110,6 +110,8 @@ export async function pacingShellFixture(config: { substituteWord?: boolean | "s
             durationSeconds: input.durationSeconds,
             phrases: fixture.phrases.map((original, index) => {
               const shift = unsafe && index === 1 ? 0.61 : 0;
+              const measured = index === 0 ? config.measuredFirstPhrase?.[input.segmentId] : undefined;
+              if (measured) assert.equal(measured.length, original.words!.length);
               const phrase = {
                 ...original,
                 startSeconds: original.startSeconds - shift,
@@ -122,17 +124,17 @@ export async function pacingShellFixture(config: { substituteWord?: boolean | "s
               };
               return {
                 ...phrase,
-                text: numericText(phrase.text, true),
+                text: measured?.join(" ") ?? numericText(phrase.text, true),
                 phraseId: `${input.segmentId}-${index}`,
                 startSeconds: phrase.startSeconds + 0.31,
                 endSeconds: phrase.endSeconds + 0.31,
-                words: phrase.words!.map((word) => ({
+                words: phrase.words!.map((word, wordIndex) => ({
                   ...word,
                   wordId: `${input.segmentId}-${word.wordId}`,
-                  text: config.numeric && (config.numericAtEnd ? word.text === "pattern." : word.text === "and") ? (config.numericAtEnd ? "twelve." : "twelve") : config.substituteWord === "sentence-start" && word.wordId === "word-1-1" ? "Lite"
-                    : config.substituteWord === true && word.wordId === "word-1-3" ? "a" : word.text,
+                  text: measured?.[wordIndex] ?? (config.numeric && (config.numericAtEnd ? word.text === "pattern." : word.text === "and") ? (config.numericAtEnd ? "twelve." : "twelve") : config.substituteWord === "sentence-start" && word.wordId === "word-1-1" ? "Lite"
+                    : config.substituteWord === true && word.wordId === "word-1-3" ? "a" : word.text),
                   startSeconds: word.startSeconds + 0.31,
-                  endSeconds: word.endSeconds + 0.31,
+                  endSeconds: (config.zeroDurationWordId === `${input.segmentId}-${word.wordId}` ? word.startSeconds : word.endSeconds) + 0.31,
                 })),
               };
             }),
@@ -141,10 +143,11 @@ export async function pacingShellFixture(config: { substituteWord?: boolean | "s
       },
     },
   };
-  let dependencies = createLocalShellServerDependencies({
-    ...options,
-    pacingPolicy: policy,
-  });
+  const runtimeOptions: LocalShellServerDependencyOptions = config.realSpeechPython
+    ? { ...options, environment: { ...process.env, ...options.environment, NARRATION_PYTHON: config.realSpeechPython },
+      narrationProviderFactory: undefined, speechTimingAdapter: undefined }
+    : options;
+  let dependencies = createLocalShellServerDependencies({ ...runtimeOptions, pacingPolicy: policy });
   let server = createLocalShellServer(dependencies);
   let closing = false;
   const pendingRequests = new Set<Promise<unknown>>();
@@ -188,7 +191,7 @@ export async function pacingShellFixture(config: { substituteWord?: boolean | "s
   async function restart() {
     await server.close();
     dependencies = createLocalShellServerDependencies({
-      ...options,
+      ...runtimeOptions,
       pacingPolicy: policy,
     });
     server = createLocalShellServer(dependencies);

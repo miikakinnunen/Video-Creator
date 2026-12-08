@@ -1069,6 +1069,26 @@ async function exportSubtitles(
     };
   }
   const state = await readActiveState(workspace.projectPath, input.projectId);
+  if (state?.segments.some(segment => segment.speechPlan?.schemaVersion === 2)) {
+    return activateNarration({ ...workspace, projectId: input.projectId }, async () => {
+      // Re-read under the same activation lease as pronunciation saves and
+      // synthesis so a checked recording stays current through registration.
+      const current = await readActiveState(workspace.projectPath, input.projectId);
+      const readiness = await readReadiness(dependencies, input);
+      const issues = readiness.issues.filter(issue => issue.code !== "missing-export");
+      if (issues.length) return { status: "blocked", issues };
+      return exportSubtitleState(dependencies, input, workspace.projectPath, current);
+    });
+  }
+  return exportSubtitleState(dependencies, input, workspace.projectPath, state);
+}
+
+async function exportSubtitleState(
+  dependencies: NarrationSubtitleServiceDependencies,
+  input: NarrationProjectInput,
+  projectPath: string,
+  state: NarrationStateFile | undefined,
+): Promise<ExportSubtitlesResult> {
   if (state?.captionFormattingIssues?.length) return { status: "blocked", issues: state.captionFormattingIssues };
   if (state === undefined || state.cues.length === 0) {
     return {
@@ -1085,7 +1105,7 @@ async function exportSubtitles(
   let srt = serializeSrt(state.cues);
   let vtt = serializeVtt(state.cues);
   if (dependencies.productionTiming !== undefined) {
-    const rich = JSON.parse(await readFile(join(workspace.projectPath, narrationRichCaptionPath), "utf8")) as {
+    const rich = JSON.parse(await readFile(join(projectPath, narrationRichCaptionPath), "utf8")) as {
       cues: readonly FormattedCaptionCue[];
       reconciliation?: import("./index.js").SpeechTimingReconciliation;
     };
@@ -1093,16 +1113,18 @@ async function exportSubtitles(
       totalAudioDurationSeconds: state.segments.reduce((sum, segment) => sum + (segment.durationSeconds ?? 0), 0)
     });
     if (bundle.status === "failed") {
-      return recordCaptionFailure(dependencies, workspace.projectPath, state, captionExportIssues(bundle.issues, rich.cues));
+      const issues = captionExportIssues(bundle.issues, rich.cues);
+      if (state.segments.some(segment => segment.speechPlan?.schemaVersion === 2)) return { status: "blocked", issues };
+      return recordCaptionFailure(dependencies, projectPath, state, issues);
     }
-    const snapshot = await preserveCaptionHistory(workspace.projectPath, state);
+    const snapshot = await preserveCaptionHistory(projectPath, state);
     if (snapshot.status === "blocked") return snapshot;
     srt = bundle.srt;
     vtt = bundle.vtt;
-    await writeFile(join(workspace.projectPath, narrationRichCaptionPath), rich.reconciliation ? `${JSON.stringify({ ...JSON.parse(bundle.richJson), reconciliation: rich.reconciliation }, null, 2)}\n` : bundle.richJson, "utf8");
+    await writeProjectDocument(join(projectPath, narrationRichCaptionPath), rich.reconciliation ? `${JSON.stringify({ ...JSON.parse(bundle.richJson), reconciliation: rich.reconciliation }, null, 2)}\n` : bundle.richJson);
   }
-  await writeFile(join(workspace.projectPath, narrationSrtExportPath), srt, "utf8");
-  await writeFile(join(workspace.projectPath, narrationVttExportPath), vtt, "utf8");
+  await writeProjectDocument(join(projectPath, narrationSrtExportPath), srt);
+  await writeProjectDocument(join(projectPath, narrationVttExportPath), vtt);
   const exports: readonly SubtitleExportRecord[] = [
     {
       format: "srt",
@@ -1122,20 +1144,22 @@ async function exportSubtitles(
   const updated = buildStateFromExisting(dependencies, state, {
     exports
   });
-  const persisted = await persistStateAndManifest(dependencies, workspace.projectPath, updated, state);
+  const persisted = await persistStateAndManifest(dependencies, projectPath, updated, state);
   if (persisted.status === "blocked") {
     return persisted;
   }
 
   if (dependencies.workspace.registerArtifact !== undefined) {
     for (const exportRecord of exports) {
-      await dependencies.workspace.registerArtifact({
+      const registered = await dependencies.workspace.registerArtifact({
         projectId: input.projectId,
         stageId: narrationStageId,
         artifactId: exportRecord.artifactId,
         path: exportRecord.artifactRef,
         type: `subtitle-${exportRecord.format}`
       });
+      if (registered.status !== "registered")
+        return { status: "blocked", issues: [{ code: "caption-storage-failed", message: "Subtitle export registration failed. Restore writable project storage, then retry export." }] };
     }
   }
   return {

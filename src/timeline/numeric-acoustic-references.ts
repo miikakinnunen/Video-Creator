@@ -2,7 +2,7 @@
  * Source readers own reconciliation proof; this boundary independently preserves
  * original ownership and validates numeric authority. No I/O, defaults or cuts. */
 import { validateNumericAudioSpeechPlan, type NumericAudioSpeechPlan } from "../narration/numeric-speech-current.js";
-import { captionNumberReviewText, equivalentCaptionNumber, hyphenatedNumberSuffixEnd, NUMERIC_SPEECH_POLICY, parseNumericSpeech, resolveNumericSpeechCounterpart, type NumericExpression, type NumericInterpretation, type NumericMeaning, type NumericParseCompatibility, type NumericRange } from "../shared/numeric-speech.js";
+import { captionNumberReviewText, equivalentCaptionNumber, hyphenatedNumberSuffixEnd, matchesReviewedMeasuredWording, NUMERIC_SPEECH_POLICY, parseNumericSpeech, resolveNumericSpeechCounterpart, type NumericExpression, type NumericInterpretation, type NumericMeaning, type NumericParseCompatibility, type NumericRange } from "../shared/numeric-speech.js";
 import { pacingLexicalTokens } from "../shared/speech-lexical-equivalence.js";
 import { speechLexicalSpans } from "../shared/speech-lexical-spans.js";
 import { projectMeasuredNumericText } from "../shared/measured-numeric-text.js";
@@ -159,6 +159,11 @@ function prepareReferenceSupport(input: Omit<AcousticReferenceInput, "authoritie
     rawTimingHash: input.rawTimingHash, durationSeconds: input.durationSeconds, sourceWords: input.sourceWords, groups: input.groups,
     ...(input.measuredPhrases ? { measuredPhrases: input.measuredPhrases } : {}) };
   const approved = parseNumericSpeech(input.approvedText, parseOptions).expressions;
+  const saved = input.speechPlan;
+  const reviewedPlan = saved?.schemaVersion === 2 && validateNumericAudioSpeechPlan(saved, { scriptApproval: saved.plan?.scriptApproval },
+    { segmentId: input.segmentId, text: input.approvedText, providerId: saved.providerMetadata?.id, providerMetadata: saved.providerMetadata },
+    input.inputAudioHash) ? saved.plan : undefined;
+  const reviewedMappings = reviewedPlan?.sourceMap.filter(mapping => mapping.selectionReason === "reviewed") ?? [];
   const lexical = speechLexicalSpans(input.approvedText);
   const phraseProofs = new Map<string, NonNullable<AcousticReferenceInput["measuredPhrases"]>[number]>();
   for (const proof of input.measuredPhrases ?? []) if (!phraseProofs.has(proof.phraseId)) phraseProofs.set(proof.phraseId, proof);
@@ -224,6 +229,26 @@ function prepareReferenceSupport(input: Omit<AcousticReferenceInput, "authoritie
       const expressions = removal ? observed : approved.filter(e => e.range.start >= group.approvedRange.start && e.range.end <= group.approvedRange.end);
       if (!removal && approved.some(e => e.range.start < group.approvedRange.end && e.range.end > group.approvedRange.start && !expressions.includes(e))) {
         issue("numeric-choice-stale", "A reference group splits a complete numeric expression."); continue;
+      }
+      if (saved?.schemaVersion === 2 && !reviewedPlan) {
+        issue("numeric-choice-stale", "Audio-bound reviewed speech plan is invalid for current source."); continue;
+      }
+      const mapping = !removal && reviewedMappings.find(row => expressions.some(e => e.expressionId === row.expressionId));
+      if (mapping && reviewedPlan) {
+        const expression = expressions.find(e => e.expressionId === mapping.expressionId)!;
+        if (gap || expressions.length !== 1 || mapping.displayRange.start !== group.approvedRange.start
+          || mapping.displayRange.end !== expression.range.end || !/^[\s.,!?;:]*$/u.test(input.approvedText.slice(mapping.displayRange.end, group.approvedRange.end))) {
+          issue("numeric-choice-stale", "Reviewed wording requires its complete approved range and original measured support.", expression); continue;
+        }
+        if (!matchesReviewedMeasuredWording(mapping.spokenText, observedText)) {
+          issue("numeric-semantic-conflict", "Original measured words do not support the complete reviewed wording.", expression); continue;
+        }
+        const authority: NumericAcousticAuthority = { schemaVersion: 1, policy: NUMERIC_SPEECH_POLICY, kind: "speech-plan",
+          expressionId: mapping.expressionId, bindingHash, authorityId: reviewedPlan.planHash, spokenText: mapping.spokenText };
+        groups.push({ ...group, segmentId: input.segmentId, bindingHash, spokenText: mapping.spokenText,
+          referenceText: englishAcousticLexicalReference(mapping.spokenText),
+          selections: [{ expressionId: mapping.expressionId, spokenText: mapping.spokenText, provenance: "speech-plan", authorities: [authority] }] });
+        continue;
       }
       if (!gap && expressions.length !== observed.length) { issue("numeric-semantic-conflict", "Approved and measured numeric expressions do not correspond completely.", expressions[0]); continue; }
       let selectedText = removal ? observedText : groupText;

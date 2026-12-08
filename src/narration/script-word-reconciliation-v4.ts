@@ -7,6 +7,7 @@ import type { ScriptSpeechTimingInput, ReconcileScriptSpeechTimingResult } from 
 import { reconcileScriptSpeechTimingV3 } from "./script-word-reconciliation-v3.js";
 import { resolveNumericReferenceAuthority } from "../timeline/numeric-reference-authority.js";
 import type { NumericReferenceIssue } from "../timeline/numeric-acoustic-references.js";
+import { validateNumericAudioSpeechPlan } from "./numeric-speech-current.js";
 
 function reviewedExpectation(input: ScriptSpeechTimingInput, segmentId: string, expressionId: string) {
   const spoken = input.numericSpeech?.audioPlans?.[segmentId];
@@ -58,7 +59,16 @@ export function reconcileScriptSpeechTimingV4(input: ScriptSpeechTimingInput, op
       return interpretation ? [{ ...interpretation, range: expression.range }] : [];
     })];
   }));
-  const result = reconcileScriptSpeechTimingV3(input, { ...options, numericPolicy: NUMERIC_SPEECH_POLICY, numericInterpretations });
+  const reviewedMappings = Object.fromEntries(input.approvedSegments.flatMap(source => {
+    const saved = input.numericSpeech?.audioPlans?.[source.segmentId];
+    if (saved?.schemaVersion !== 2) return [];
+    const measured = input.timing.segments.find(segment => segment.segmentId === source.segmentId);
+    if (!measured || !validateNumericAudioSpeechPlan(saved, { scriptApproval: saved.plan.scriptApproval },
+      { segmentId: source.segmentId, text: source.text, providerId: saved.providerMetadata?.id, providerMetadata: saved.providerMetadata },
+      measured.inputAudioHash)) return [];
+    return [[source.segmentId, saved.plan.sourceMap.filter(mapping => mapping.selectionReason === "reviewed")]];
+  }));
+  const result = reconcileScriptSpeechTimingV3(input, { ...options, numericPolicy: NUMERIC_SPEECH_POLICY, numericInterpretations, reviewedMappings });
   if (result.status === "blocked") return { ...result, issues: result.issues.map(issue => {
     const source = input.approvedSegments.find(s => s.segmentId === issue.segmentId);
     const conflict = issue.conflict;

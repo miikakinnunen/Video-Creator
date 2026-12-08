@@ -40,6 +40,7 @@ const owns = (root: string) => leases.getStore()?.active === true && leases.getS
 const allowedPath = (path: string) => path === "project.json" || path === "artifacts/narration/active.json"
   || path === "artifacts/narration/numeric-speech.json"
   || path === "artifacts/production-timeline/boundary-reviews.json"
+  || /^artifacts\/narration\/subtitles\.(json|srt|vtt)$/.test(path)
   || /^artifacts\/narration\/audio\/[a-zA-Z0-9_.-]+\.(wav|json)$/.test(path)
   || /^artifacts\/narration\/versions\/v[1-9][0-9]*\/active\.json$/.test(path);
 
@@ -126,7 +127,7 @@ export async function narrationActivationStamp(input: { projectPath: string; pro
   } catch { return blocked("Narration transaction identity could not be read. Restore readable contained recovery journals and retry."); }
 }
 
-/** Publishes only generated results. A failed domain result rolls back every
+/** Publishes successful generation or export. A failed domain result rolls back every
  * recognized write, including workspace registration, and keeps previous audio. */
 export async function activateNarration<T extends { readonly status: string }>(
   input: { projectPath: string; projectId: string }, operation: (activation: NarrationActivation) => Promise<T>
@@ -160,7 +161,7 @@ export async function activateNarration<T extends { readonly status: string }>(
           journal.partials.push(relative(input.projectPath, event.partial));
           await persist();
         }, () => operation(activation));
-        if (result.status !== "generated") {
+        if (result.status !== "generated" && result.status !== "exported") {
           await rollback(input.projectPath, journal);
           journal.status = "rolled-back"; await persist();
           await cleanup(input.projectPath, journal);

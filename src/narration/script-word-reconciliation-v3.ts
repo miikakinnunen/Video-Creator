@@ -12,6 +12,7 @@ import { reconcileScriptSpeechTimingV2 } from "./script-word-reconciliation-v2.j
 import { hashSpeechTiming, validateReusableRawSpeechTiming } from "./speech-timing.js";
 import { hashText } from "../schemas/manifest-serialization.js";
 import { isSpeechNumericToken, pacingLexicalTokens } from "../shared/speech-lexical-equivalence.js";
+import type { NumericSpeechSourceMap } from "./numeric-speech-plan.js";
 
 export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, options: {
   readonly bundleMissingArticles?: boolean;
@@ -20,6 +21,7 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
   readonly combineNearbyConflicts?: boolean;
   readonly numericPolicy?: typeof NUMERIC_SPEECH_POLICY;
   readonly numericInterpretations?: Readonly<Record<string, readonly NumericInterpretation[]>>;
+  readonly reviewedMappings?: Readonly<Record<string, readonly NumericSpeechSourceMap[]>>;
 } = {}): ReconcileScriptSpeechTimingResult {
   const { timing, approvedSegments } = input, { reconciliation: _old, ...raw } = timing;
   const lexicalTokens = (text: string) => pacingLexicalTokens(text, options.numericPolicy);
@@ -46,6 +48,7 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
     const approved = approvedSegments.find(s => s.segmentId === segment.segmentId);
     if (!approved) return blocked(segment.segmentId, "Approved section is missing.");
     const wordingAcceptances = input.wordingAcceptances?.filter(row => row.segmentId === segment.segmentId) ?? [];
+    const reviewedMappings = options.reviewedMappings?.[segment.segmentId] ?? [];
     const tokens = options.numericPolicy ? speechLexicalSpans(approved.text).map(t => ({ 0: approved.text.slice(t.start, t.end), index: t.start }))
       : [...approved.text.matchAll(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)];
     const observed = segment.phrases.flatMap(phrase => (phrase.words ?? []).flatMap(word =>
@@ -56,11 +59,11 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
       lookPastNumericEquivalences: options.lookPastNumericEquivalences,
       combineNearbyConflicts: options.combineNearbyConflicts,
       numericPolicy: options.numericPolicy, numericInterpretations: options.numericInterpretations?.[segment.segmentId],
-      wordingAcceptances
+      wordingAcceptances, reviewedMappings
     });
     const legacySegment = legacy.status === "resolved" ? legacy.segments.find(s => s.segmentId === segment.segmentId) : undefined;
     const legacyCorrections = legacy.status === "resolved" ? legacy.timing.reconciliation?.corrections.filter(c => c.segmentId === segment.segmentId) ?? [] : [];
-    if (match.status === "blocked" && !wordingAcceptances.length && !match.protectedNumericPhrase && legacySegment && legacyCorrections.every(c => c.endSeconds - c.startSeconds <= 3
+    if (match.status === "blocked" && !reviewedMappings.length && !wordingAcceptances.length && !match.protectedNumericPhrase && legacySegment && legacyCorrections.every(c => c.endSeconds - c.startSeconds <= 3
       && (!options.numericPolicy || ![c.approvedText, c.observedText].some(text => lexicalTokens(text).some(isSpeechDecadeToken)))))
       match = matchAnchoredCaptionCorrespondence({ approvedText: approved.text, segment: legacySegment, bundleMissingArticles: options.bundleMissingArticles, numericPolicy: options.numericPolicy, numericInterpretations: options.numericInterpretations?.[segment.segmentId] });
     if (match.status === "blocked") {

@@ -184,7 +184,8 @@ function validateBoundEvidence(value: SceneSpeechEdgeEvidence, inputs: Productio
     .find(group => group.segmentId === segmentId && group.sourceWordIds.includes(wordId))?.referenceText;
   if (value.schemaVersion === 2) {
     if (canonicalIdentity(value.referenceAuthority) !== canonicalIdentity(reference.authority)) return false;
-  } else if (Object.values(inputs.numericSpeechAuthorities ?? {}).some(a => a.length)
+  } else if (inputs.narration.segments.some(segment => segment.speechPlan?.schemaVersion === 2)
+    || Object.values(inputs.numericSpeechAuthorities ?? {}).some(a => a.length)
     || Object.values(inputs.numericSpeechCandidateEvidence ?? {}).some(a => a.length)) return false;
   const sourceSupport = (word: SceneSpeechEdgeWord, duration: number) => {
     if (word.endSeconds > duration) return false;

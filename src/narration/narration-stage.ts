@@ -35,7 +35,8 @@ export function composeNarrationStage(input: ComposeNarrationStageInput): ShellN
   const hasReviewedMismatch = sourceIssues.some(issue => issue.expectedSpokenText !== undefined);
   const hasCaptionFailure = hasReviewedMismatch || hasIssue("caption-timing-unsatisfied", "caption-correspondence-unresolved", "caption-storage-failed");
   const needsReviewedRegeneration = sourceIssues.some(issue => issue.synthesisRecovery === "regenerate-segment");
-  const needsCurrentTiming = needsReviewedRegeneration || hasIssue("missing-timing", "missing-speech-timing", "stale-speech-timing");
+  const needsCurrentTiming = needsReviewedRegeneration || hasReviewedMismatch
+    || hasIssue("numeric-choice-stale", "missing-timing", "missing-speech-timing", "stale-speech-timing");
   const timing = needsCurrentTiming && input.timing.status === "current"
     ? { ...input.timing, status: input.timing.cueCount > 0 ? "stale" as const : "missing" as const }
     : input.timing;

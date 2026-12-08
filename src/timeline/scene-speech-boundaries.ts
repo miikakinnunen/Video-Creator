@@ -7,6 +7,7 @@ import { effectiveCaptionSupport } from "./effective-caption-support.js";
 import { projectMeasuredNumericText, parseMeasuredNumericText } from "../shared/measured-numeric-text.js";
 import { NUMERIC_SPEECH_POLICY, parseNumericSpeech } from "../shared/numeric-speech.js";
 import { speechLexicalSpans } from "../shared/speech-lexical-spans.js";
+import { resolveNumericReferenceAuthority } from "./numeric-reference-authority.js";
 
 export type SceneSpeechBoundary = Pick<PacingBoundaryDecision,
   "outgoingSceneId" | "incomingSceneId" | "outgoingSegmentId" | "incomingSegmentId" |
@@ -90,6 +91,14 @@ export function matchSceneSpeechBoundaries(inputs: ProductionTimelineCurrentInpu
   const lexicalTokens = (text: string) => tokens(text, numericPolicy);
   const scenes = [...inputs.editorial.storyboardScenes].sort((a, b) => a.order - b.order);
   const first = scenes[0];
+  if (inputs.narration.segments.some(segment => segment.speechPlan?.schemaVersion === 2)) {
+    const reference = resolveNumericReferenceAuthority(inputs);
+    if (reference.status === "blocked") return reference;
+    if (proof?.schemaVersion !== 3 || proof.numericAuthority.authorityHash !== reference.authority.authorityHash) {
+      return { status: "blocked", issues: [{ code: "numeric-choice-stale",
+        message: "Production timing no longer matches the original measured reviewed wording. Refresh source captions and export subtitles before regenerating the timeline." }] };
+    }
+  }
   const fail = (message: string, scene = first, segment = inputs.narration.segments[0]): MatchSceneSpeechBoundariesResult => ({ status: "blocked", issues: [{
     code: "unsafe-scene-boundary", sceneId: scene?.sceneId, scriptSectionId: segment?.scriptSectionId,
     segmentId: segment?.segmentId, message: `${message} Review approved storyboard narration/section links or regenerate source alignment.`

@@ -4,7 +4,8 @@ import { projectMeasuredNumericText, parseMeasuredNumericText } from "../shared/
  * and anchor proof; effective text, persistence and caption allocation belong to
  * its callers. No corrected token can enter the matching input.
  */
-import { hyphenatedNumberSuffixEnd, NUMERIC_SPEECH_POLICY, isSpeechDecadeToken, parseNumericSpeech, resolveNumericSpeechCounterpart, type NumericExpression, type NumericInterpretation } from "../shared/numeric-speech.js";
+import { hyphenatedNumberSuffixEnd, NUMERIC_SPEECH_POLICY, NUMERIC_SPOKEN_LIMIT, isSpeechDecadeToken, matchesReviewedMeasuredWording, parseNumericSpeech, resolveNumericSpeechCounterpart, type NumericExpression, type NumericInterpretation } from "../shared/numeric-speech.js";
+import type { NumericSpeechSourceMap } from "./numeric-speech-plan.js";
 import type { CaptionSpanAnchor, SpeechTimingSegment } from "./index.js";
 import { isSpeechNumericToken, matchPacingLexicalUnits, pacingLexicalTokens } from "../shared/speech-lexical-equivalence.js";
 import { captionWordingReviewKind, insufficientCaptionContext, protectedCaptionMeaning, type CaptionWordingAcceptance } from "./caption-wording-acceptance.js";
@@ -40,6 +41,7 @@ export function matchAnchoredCaptionCorrespondence(input: {
   readonly numericPolicy?: typeof NUMERIC_SPEECH_POLICY;
   readonly numericInterpretations?: readonly NumericInterpretation[];
   readonly wordingAcceptances?: readonly CaptionWordingAcceptance[];
+  readonly reviewedMappings?: readonly NumericSpeechSourceMap[];
 }): AnchoredCorrespondenceResult {
   const { approvedText, segment } = input;
   const lexicalTokens = (text: string) => pacingLexicalTokens(text, input.numericPolicy);
@@ -63,6 +65,28 @@ export function matchAnchoredCaptionCorrespondence(input: {
   const rightNumeric = projection ? parseMeasuredNumericText(projection, { sourceId: "raw", interpretations: rawInterpretations }) : [];
   const leftAt = Array.from({ length: n }, (_, i) => leftNumeric.find(e => e.tokenRange.start <= i && e.tokenRange.end > i));
   const rightAt = Array.from({ length: m }, (_, i) => rightNumeric.find(e => e.tokenRange.start <= i && e.tokenRange.end > i));
+  const reviewedExpressions = new Map(leftNumeric.flatMap(expression => {
+    const mapping = input.reviewedMappings?.find(row => row.expressionId === expression.expressionId
+      && row.displayRange.start === expression.range.start && row.displayRange.end === expression.range.end);
+    return mapping ? [[expression, mapping.spokenText] as const] : [];
+  }));
+  const pieceById = new Map(reviewedExpressions.size ? projection?.pieces.map(piece => [piece.wordId, piece]) : []);
+  const reviewedEnds = new Map<string, Map<number, number>>();
+  function measuredEnd(expected: string, start: number): number | undefined {
+    if (observed[start - 1]?.word === observed[start].word) return;
+    const first = pieceById.get(observed[start].word.wordId);
+    if (!first) return;
+    let matched: number | undefined;
+    for (let end = start + 1; end <= m; end++) {
+      const last = pieceById.get(observed[end - 1].word.wordId);
+      if (!last || last.end - first.start > NUMERIC_SPOKEN_LIMIT + 1) break;
+      if (observed[end - 1].word === observed[end]?.word) continue;
+      if (!matchesReviewedMeasuredWording(expected, rawText.slice(first.start, last.end))) continue;
+      if (matched !== undefined) return;
+      matched = end;
+    }
+    return matched;
+  }
   const suffixTokens = (text: string, expressions: readonly NumericExpression[], starts: readonly number[]) => {
     const result = new Set<number>();
     for (const expression of expressions) {
@@ -88,6 +112,21 @@ export function matchAnchoredCaptionCorrespondence(input: {
   const currentMatch = (a: number, b: number): { a: number; b: number } | undefined => {
     const left = leftAt[a];
     const right = rightAt[b];
+    const expected = left && reviewedExpressions.get(left);
+    if (left && expected !== undefined) {
+      if (left.tokenRange.start !== a || [...edges].some(edge => edge > a && edge < left.tokenRange.end)) return;
+      let ends = reviewedEnds.get(expected);
+      if (!ends) {
+        ends = new Map();
+        for (let start = 0; start < m; start++) {
+          const end = measuredEnd(expected, start);
+          if (end !== undefined) ends.set(start, end);
+        }
+        reviewedEnds.set(expected, ends);
+      }
+      const end = ends.get(b);
+      return end === undefined ? undefined : { a: left.tokenRange.end, b: end };
+    }
     if (left || right) {
       if (left?.status !== "parsed" || right?.status !== "parsed" || left.tokenRange.start !== a || right.tokenRange.start !== b
         || counterpartMeaning(approvedText, segment.segmentId, left, right, input.numericInterpretations)
@@ -108,7 +147,7 @@ export function matchAnchoredCaptionCorrespondence(input: {
   });
   const originalWords = segment.phrases.flatMap(p => p.words!).filter(word => lexicalTokens(word.text).length > 0);
   const reviewed = matchPacingLexicalUnits({ approvedText, measuredTexts: originalWords.map(w => w.text), protectedEdges: edges, numericPolicy: input.numericPolicy });
-  if (reviewed.status === "matched" && !input.numericInterpretations?.length && !projection?.joinedPhraseIds.length &&
+  if (reviewed.status === "matched" && !reviewedExpressions.size && !input.numericInterpretations?.length && !projection?.joinedPhraseIds.length &&
       !approvedSuffix.size && !observedSuffix.size) {
     const groups: AnchoredCorrespondenceGroup[] = [];
     let observedStart = 0;
@@ -173,6 +212,13 @@ export function matchAnchoredCaptionCorrespondence(input: {
   for (let i = 0; i < groups.length; i++) {
     let g = groups[i];
     if (g.kind !== "replacement") continue;
+    if ([...reviewedExpressions.keys()].some(expression =>
+      expression.tokenRange.start < g.approvedEnd && g.approvedStart < expression.tokenRange.end)) {
+      return { status: "blocked", approvedIndex: g.approvedStart, approvedEnd: g.approvedEnd,
+        observedIndex: g.observedStart, observedEnd: g.observedEnd, protectedNumericPhrase: true,
+        reason: ambiguous ? "Ambiguous original measured support for reviewed wording."
+          : "Original measured words do not support the complete reviewed wording." };
+    }
     const combined = g === combinedConflict;
     let articleBundled = false;
     // An omitted article with touching anchors can share the following real

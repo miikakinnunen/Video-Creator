@@ -271,8 +271,9 @@ type ReviewedPhraseMeaning =
   | { readonly kind: "month-day"; readonly month: string; readonly day: string }
   | { readonly kind: "conjunction"; readonly operands: readonly NumericMeaning[] };
 
-function reviewedPhraseMeaning(text: string): ReviewedPhraseMeaning | undefined {
-  if (text.length > NUMERIC_SPOKEN_LIMIT || !/^[a-z]+(?:[ \t-]+[a-z]+)*$/i.test(text)) return;
+function reviewedPhraseMeaning(text: string, measured = false): ReviewedPhraseMeaning | undefined {
+  const grammar = measured ? /^[a-z0-9]+(?:[ \t-]+[a-z0-9]+)*$/i : /^[a-z]+(?:[ \t-]+[a-z]+)*$/i;
+  if (text.length > NUMERIC_SPOKEN_LIMIT || !grammar.test(text) || measured && /(?:\d-|-[ \t]*\d)/u.test(text)) return;
   const words = text.toLowerCase().split(/[ \t-]+/);
   if (words.length === 1) {
     // A stranded decimal separator has no numeric operands. Its only safe
@@ -283,8 +284,10 @@ function reviewedPhraseMeaning(text: string): ReviewedPhraseMeaning | undefined 
   }
   const month = months.indexOf(words[0]) + 1;
   if (month) {
-    const day = speech(words.slice(1).join(" "), undefined, false);
-    if (day.status === "parsed" && day.meaning.kind === "ordinal") {
+    const dayText = words.slice(1).join(" ");
+    const day = measured && /^(?:[1-9]\d?)(?:st|nd|rd|th)?$/u.test(dayText)
+      ? notation(dayText, undefined, false) : speech(dayText, undefined, false);
+    if (day.status === "parsed" && (day.meaning.kind === "ordinal" || measured && /^\d+$/u.test(dayText) && day.meaning.kind === "cardinal")) {
       // Check the month/day pair in a leap year without introducing a year
       // into an approved phrase that specifies none.
       const date = calendar("2000", String(month), day.meaning.integer);
@@ -296,13 +299,23 @@ function reviewedPhraseMeaning(text: string): ReviewedPhraseMeaning | undefined 
   if (parts.length < 2) return;
   const operands: NumericMeaning[] = [];
   for (const [index, part] of parts.entries()) {
-    const operand = speech(part, undefined, false);
+    const operand = measured && /^(?:0|[1-9]\d*)(?:st|nd|rd|th)?$/u.test(part)
+      ? notation(part, undefined, false) : speech(part, undefined, false);
     if (operand.status !== "parsed") return;
     // A parse across an apparent conjunction makes this split ambiguous.
     if (index && speech(`${parts[index - 1]} and ${part}`, undefined, false).status === "parsed") return;
     operands.push(operand.meaning);
   }
   return { kind: "conjunction", operands };
+}
+
+/** Match one complete original measured phrase to the verified expected
+ * reading. Digit notation is permitted only where the full profile supplies
+ * unambiguous date fields or ordered numeric operands. */
+export function matchesReviewedMeasuredWording(expected: string, observed: string): boolean {
+  const meaning = reviewedPhraseMeaning(expected);
+  const measured = observed.trim().replace(/[.,!?;:]$/u, "");
+  return meaning !== undefined && JSON.stringify(meaning) === JSON.stringify(reviewedPhraseMeaning(measured, true));
 }
 
 /** Validate an explicit review of a complete rejected occurrence. Keep

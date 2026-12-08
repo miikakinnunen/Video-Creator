@@ -76,9 +76,9 @@ local integration closure ledgers to relevant records here.
 | PIL-66 | Closed | Confirmed generated images use current approval and scene-image intake | `import-generated-storyboard-images` | archive |
 | PIL-67 | Closed | The external video-script-with-images skill produces the documented generated-result contract | `import-generated-storyboard-images` | archive |
 | PIL-68 | Closed | Imported images reach the existing package and rendered video | `import-generated-storyboard-images` | archive |
-| PIL-69 | In progress | Reviewed phrases must reach the default Narration workflow | `resolve-narration-pronunciation-blockers` | active |
-| PIL-70 | In progress | Reviewed speech must survive timing and subtitle export | `resolve-narration-pronunciation-blockers` | active |
-| PIL-71 | Open | Reviewed pronunciation must preserve production evidence and freshness | `resolve-narration-pronunciation-blockers` | active |
+| PIL-69 | Closed | Reviewed phrases must reach the default Narration workflow | `resolve-narration-pronunciation-blockers` | archive |
+| PIL-70 | Closed | Reviewed speech must survive timing and subtitle export | `resolve-narration-pronunciation-blockers` | archive |
+| PIL-71 | Closed | Reviewed pronunciation must preserve production evidence and freshness | `resolve-narration-pronunciation-blockers` | archive |
 
 
 <a id="pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline"></a>
@@ -201,41 +201,14 @@ PIL-61 is Closed; [current closure and proof](integration-ledger-closed.md#pil-6
 
 PIL-62 is Closed; its full current record and proof are in the [project archive](integration-ledger-closed.md#pil-62).
 
-
 <a id="pil-69"></a>
-## PIL-69: Reviewed phrases must reach the default Narration workflow
 
-Status: In progress
-Introduced by: `resolve-narration-pronunciation-blockers` proposal
-Needed by: `resolve-narration-pronunciation-blockers`
-Change record: [ICL-1](../openspec/changes/resolve-narration-pronunciation-blockers/integration-ledger.md#icl-1)
-Required closure:
-- Wire approved occurrence recovery through default startup, typed HTTP/client, commands and mounted controls. Current stage readiness must update before audio exists and after save, reload or revoke.
-Verification:
-- The default HTTP/command and Chrome workflows verify both actions, reload, explicit full and segment generation, and measured mismatch playback with controlled external boundaries. Task 4.1 owns configured model acceptance. [Mounted Narration proof](../openspec/changes/resolve-narration-pronunciation-blockers/evidence/phase-1.md#task-23).
-
+PIL-69 is Closed; [current closure and proof](integration-ledger-closed.md#pil-69).
 
 <a id="pil-70"></a>
-## PIL-70: Reviewed speech must survive timing and subtitle export
 
-Status: In progress
-Introduced by: `resolve-narration-pronunciation-blockers` proposal
-Needed by: `resolve-narration-pronunciation-blockers`
-Change record: [ICL-2](../openspec/changes/resolve-narration-pronunciation-blockers/integration-ledger.md#icl-2)
-Required closure:
-- Bind the approved range, planned speech and verified recording through generation, recognition, cached reconciliation and current JSON/SRT/VTT. Preserve original evidence and block genuine mismatches.
-Verification:
-- Exact reviewed synthesis requests, versioned audio binding, rollback and scoped staleness are verified at the narration service boundary. Tasks 3.1, 3.3 and 4.1 own measured captions, cached refresh, export and real provider acceptance. [Synthesis and activation proof](../openspec/changes/resolve-narration-pronunciation-blockers/evidence/phase-1.md#task-13).
-
+PIL-70 is Closed; [current closure and proof](integration-ledger-closed.md#pil-70).
 
 <a id="pil-71"></a>
-## PIL-71: Reviewed pronunciation must preserve production evidence and freshness
 
-Status: Open
-Introduced by: `resolve-narration-pronunciation-blockers` proposal
-Needed by: `resolve-narration-pronunciation-blockers`
-Change record: [ICL-3](../openspec/changes/resolve-narration-pronunciation-blockers/integration-ledger.md#icl-3)
-Required closure:
-- Use current reviewed speech and original measured support in timeline/reference verification. Bind dependent readiness and preserve independent acoustic and package validation.
-Verification:
-- Planned in tasks 3.2–3.3 and 4.2. Verify reference agreement, stale dependent outputs and independent acoustic failure.
+PIL-71 is Closed; [current closure and proof](integration-ledger-closed.md#pil-71).

@@ -1313,3 +1313,41 @@ Required closure:
 - Verify that activated generated images use the existing package and renderer with exact asset bytes, framing and canonical timing. Verify unresolved images keep scene-specific recovery.
 Verification:
 - The default package lifecycle verified scene-specific recovery, exact frozen image bytes, separate approval and decoded video at canonical scene times. [Runtime proof](../openspec/changes/archive/2026-12-03-import-generated-storyboard-images/evidence/phase-3.md#task-32) · [Setup and recovery verification](../openspec/changes/archive/2026-12-03-import-generated-storyboard-images/evidence/phase-3.md#task-33)
+
+<a id="pil-69"></a>
+## PIL-69: Reviewed phrases must reach the default Narration workflow
+
+Status: Closed
+Introduced by: `resolve-narration-pronunciation-blockers` proposal
+Needed by: `resolve-narration-pronunciation-blockers`
+Change record: [ICL-1](../openspec/changes/resolve-narration-pronunciation-blockers/integration-ledger.md#icl-1)
+Required closure:
+- Wire approved occurrence recovery through default startup, typed HTTP/client, commands and mounted controls. Current stage readiness must update before audio exists and after save, reload or revoke.
+Verification:
+- Default HTTP/command and Chrome workflows verify source-bound review, reload, full and scoped generation, and measured mismatch playback. Configured Chrome acceptance verifies both actions using Kokoro and faster-whisper. [Configured acceptance](../openspec/changes/resolve-narration-pronunciation-blockers/evidence/phase-2.md#task-41).
+
+
+<a id="pil-70"></a>
+## PIL-70: Reviewed speech must survive timing and subtitle export
+
+Status: Closed
+Introduced by: `resolve-narration-pronunciation-blockers` proposal
+Needed by: `resolve-narration-pronunciation-blockers`
+Change record: [ICL-2](../openspec/changes/resolve-narration-pronunciation-blockers/integration-ledger.md#icl-2)
+Required closure:
+- Bind the approved range, planned speech and verified recording through generation, recognition, cached reconciliation and current JSON/SRT/VTT. Preserve original evidence and block genuine mismatches.
+Verification:
+- Default HTTP verifies measured captions, cached refresh and export after restart. Changed or revoked choices block stale export and retain historical files. Configured Chrome verifies approved wording in all three exports. [Restart and export proof](../openspec/changes/resolve-narration-pronunciation-blockers/evidence/phase-2.md#task-33) · [Configured acceptance](../openspec/changes/resolve-narration-pronunciation-blockers/evidence/phase-2.md#task-41).
+
+
+<a id="pil-71"></a>
+## PIL-71: Reviewed pronunciation must preserve production evidence and freshness
+
+Status: Closed
+Introduced by: `resolve-narration-pronunciation-blockers` proposal
+Needed by: `resolve-narration-pronunciation-blockers`
+Change record: [ICL-3](../openspec/changes/resolve-narration-pronunciation-blockers/integration-ledger.md#icl-3)
+Required closure:
+- Use current reviewed speech and original measured support in timeline/reference verification. Bind dependent readiness and preserve independent acoustic and package validation.
+Verification:
+- Reviewed reference agreement, independent PCM failure, stale timeline and package upstream rejection are verified. Restart checks confirm stale caption export rejection and preserved history. [Production reference proof](../openspec/changes/resolve-narration-pronunciation-blockers/evidence/phase-2.md#task-32) · [Restart and export proof](../openspec/changes/resolve-narration-pronunciation-blockers/evidence/phase-2.md#task-33).
