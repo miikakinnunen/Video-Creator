@@ -15,8 +15,13 @@ import { validateProductionTimelineCoverage } from "../../src/timeline/timeline-
 const roots: string[] = [];
 afterEach(async () => { for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true }); });
 
-async function fixture({ two = false, hasQuiet = true, confirm = true } = {}) {
-  const f = await createNativeReviewFixture(two, 1, .62, hasQuiet); roots.push(f.root);
+async function fixture({ two = false, hasQuiet = true, confirm = true, quietEndSeconds }: {
+  two?: boolean; hasQuiet?: boolean; confirm?: boolean; quietEndSeconds?: number;
+} = {}) {
+  const f = await createNativeReviewFixture(two, 1, .62, hasQuiet, quietEndSeconds); roots.push(f.root);
+  if (quietEndSeconds !== undefined) f.mutate(evidence => {
+    for (const crop of evidence.boundaries[0].crops) crop.incoming.characterProbabilities.fill(.99);
+  });
   await writeFile(join(f.root, "project.json"), JSON.stringify({ projectId: "p" }));
   const storage = createBoundaryReviewStorage({ resolveProject: async () => f.root });
   const documentReader = createBoundaryReviewReader({ resolveProject: async () => f.root });
@@ -68,6 +73,31 @@ async function fixture({ two = false, hasQuiet = true, confirm = true } = {}) {
 }
 
 describe("current saved review authority inside readiness", () => {
+  it("still inserts a pause when quiet ends within 200 ms of the incoming word", async () => {
+    const f = await fixture({ two: true, confirm: false, quietEndSeconds: 2.41 });
+    expect(f.timeline().pacing!.boundaries[0]).toMatchObject({
+      recovery: { outcome: "automatic", evidence: { decision: { method: "ctc-refined" } } },
+      insertedSilenceId: expect.any(String),
+    });
+  });
+
+  it("publishes the original audio when quiet ends more than 200 ms before the incoming word", async () => {
+    const f = await fixture({ two: true, confirm: false, quietEndSeconds: 2.39 });
+    const timeline = f.timeline(), plan = timeline.pacing!;
+    expect(plan).toMatchObject({ insertedSilences: [], boundaries: [{ recovery: {
+      outcome: "pause-omitted", reason: "incoming-quiet-too-far", insertedFrames: 0,
+    } }] });
+    expect(plan.boundaries[0]).not.toHaveProperty("insertedSilenceId");
+    const pcm = await Promise.all(plan.sourceRanges.map(async range => (await readFile(join(f.root, range.derivedMedia!.artifactRef))).subarray(44)));
+    expect(Buffer.concat(pcm)).toEqual(f.pcm);
+    expect((await f.service.readiness({ projectId: "p" })).status).toBe("ready");
+
+    Object.assign(f.source.inputs.editorial.storyboardScenes[1], { narration: "Unrelated scene wording." });
+    expect(await f.service.generate({ projectId: "p", nonSpeech: [] }))
+      .toMatchObject({ status: "blocked", issues: [expect.objectContaining({ code: "unsafe-scene-boundary" })] });
+    expect(f.timeline()).toBe(timeline);
+  });
+
   it("blocks an explicit editorial interval at an unresolved boundary and can regenerate without it", async () => {
     const f = await fixture();
     const previous = f.timeline();

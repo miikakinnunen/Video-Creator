@@ -27,7 +27,7 @@ export const sceneAcousticLimits = Object.freeze({
   maximumAbsoluteAmplitude: .001, minimumQuietSeconds: .04,
   minimumWordMeanProbability: .85, minimumCharacterProbability: .5,
   maximumCropEdgeSpreadSeconds: .04, maximumRawEndpointDisplacementSeconds: .75,
-  maximumOutgoingTailSeconds: .5, maximumIncomingEdgeDistanceSeconds: .1,
+  maximumOutgoingTailSeconds: .5, maximumIncomingEdgeDistanceSeconds: .2,
   modelFrameToleranceSeconds: .025, insertionOwnershipGuardSeconds: .025,
 });
 
@@ -342,7 +342,12 @@ function resolveBoundBoundary(input: Omit<Parameters<typeof resolveSceneAcoustic
     const unowned: BoundarySide[] = [];
     if (outgoingEdges.some(edge => a - edge > limits.maximumOutgoingTailSeconds + 1e-7)) unowned.push("outgoing");
     if (incomingEdges.some(edge => z - edge < -limits.maximumIncomingEdgeDistanceSeconds - 1e-7)) unowned.push("incoming");
-    if (unowned.length) { reject("invalid-ownership", unowned, "The quiet interval exceeds the outgoing tail or incoming distance limit.", run); continue; }
+    if (unowned.includes("outgoing")) {
+      reject("invalid-ownership", unowned, "The quiet interval exceeds the outgoing tail limit.", run); continue;
+    }
+    if (unowned.includes("incoming")) {
+      reject("incoming-quiet-too-far", unowned, "The quiet interval ends too far before the incoming word.", run); continue;
+    }
     const low = Math.max(a + .02, ...outgoingEdges.map(t => t + limits.insertionOwnershipGuardSeconds));
     const high = Math.min(z - .02, ...incomingEdges.map(t => t - limits.insertionOwnershipGuardSeconds));
     if (low > high + 1e-7) { reject("detected-speech", ["outgoing", "incoming"], "No insertion satisfies the independent 25 ms speech guards.", run); continue; }

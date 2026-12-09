@@ -343,12 +343,14 @@ export function matchAnchoredCaptionCorrespondence(input: {
     const reject = (reason: string): Extract<AnchoredCorrespondenceResult, { status: "blocked" }> => ({ status: "blocked", approvedIndex: x, observedIndex: u,
       approvedEnd: y, observedEnd: v, reason, beforeAnchors: context(-1), afterAnchors: context(1) });
     const expected = approved.slice(x, y), actual = rawTokens.slice(u, v);
+    const numericPossessive = input.numericPolicy !== undefined && [...expected, ...actual].some(token =>
+      token.endsWith("'s") && isSpeechNumericToken(token.slice(0, -2)));
     const changedSuffix = [...approvedSuffix].some(index => x <= index && index < y)
       || [...observedSuffix].some(index => u <= index && index < v);
     if (changedSuffix) return { ...reject(protectedCaptionMeaning), protectedNumericPhrase: true };
     // Preserve the existing reviewed equivalence policy without extending its
     // lexical families. Full text supplies currency/decimal context.
-    const reviewed = !combined && !substitutionBundled && expected.length && actual.length ? matchPacingLexicalUnits({
+    const reviewed = !numericPossessive && !combined && !substitutionBundled && expected.length && actual.length ? matchPacingLexicalUnits({
       approvedText: approvedText.slice(x ? approvedMatches[x - 1].index! + approvedMatches[x - 1][0].length : 0,
         approvedMatches[y]?.index ?? approvedText.length).trim(),
       measuredTexts: observed.slice(u, v).map(o => o.word.text), protectedEdges: new Set(), numericPolicy: input.numericPolicy,
@@ -357,7 +359,7 @@ export function matchAnchoredCaptionCorrespondence(input: {
     const numericContext = [...leftAt.slice(x, y), ...rightAt.slice(u, v)];
     const protectedDecade = input.numericPolicy !== undefined && ([...expected, ...actual].some(isSpeechDecadeToken) ||
       numericContext.some(e => e?.status === "parsed" && e.meaning.kind === "decade"));
-    const protectedMeaning = [...expected, ...actual].some(isProtected) ||
+    const protectedMeaning = numericPossessive || [...expected, ...actual].some(isProtected) ||
       ((substitutionBundled || combined) && numericContext.some(Boolean));
     const canAcceptLexical = !protectedMeaning && !protectedDecade
       && ![...expected, ...actual].some(text => /\p{N}/u.test(text)) && !numericContext.some(Boolean);
@@ -447,7 +449,7 @@ export function matchAnchoredCaptionCorrespondence(input: {
         }
       }
     }
-    if (protectedDecade) return { ...reject(protectedCaptionMeaning), protectedNumericPhrase: true };
+    if (protectedDecade || numericPossessive) return { ...reject(protectedCaptionMeaning), protectedNumericPhrase: true };
     if (protectedMeaning) return reject(protectedCaptionMeaning);
 
     const anchors: CaptionSpanAnchor[] = [];

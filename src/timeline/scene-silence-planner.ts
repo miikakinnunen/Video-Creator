@@ -361,7 +361,10 @@ export async function planSceneSilence(input: PlanSceneSilenceInput): Promise<Pl
         segmentId: boundary.outgoingSegmentId, boundaryDiagnostic: refined.issues[0].boundaryDiagnostic,
         message: `Editorial interval ${span.spanId} needs a verified insertion between ${boundary.outgoingSceneId} and ${boundary.incomingSceneId}. Remove or move the interval, or confirm an eligible listening preview, then regenerate the timeline.`,
       })) };
-      boundaries.push({ ...boundary, recovery: omittedRecovery(input, boundary, reviewed.reason) });
+      const reason = reviewed.reason === "no-quiet-interval"
+        && refined.issues.some(issue => issue.boundaryDiagnostic?.code === "incoming-quiet-too-far")
+        ? "incoming-quiet-too-far" : reviewed.reason;
+      boundaries.push({ ...boundary, recovery: omittedRecovery(input, boundary, reason) });
       continue;
     }
     const offsets = new Map<string, number>();

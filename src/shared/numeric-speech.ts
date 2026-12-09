@@ -446,7 +446,28 @@ export function parseNumericSpeech(text: string, options: NumericParseOptions): 
 
 /** A review can confirm presentation, never a new value, unit, or negation. */
 export const captionNumberReviewText = (text: string): string => text.trim().replace(/[-‑]$/u, "");
+
+/** Match complete possessive cardinals for caption review only. The synthesis
+ * parser and its saved source ranges continue to use the original wording. */
+export function equivalentCaptionPossessiveSpeech(approved: string, observed: string): string | undefined {
+  const possessive = /^([a-z]+|[0-9]+)['’]s[.,!?;:]*$/iu;
+  const approvedText = approved.trim();
+  const left = possessive.exec(approvedText)?.[1];
+  const right = possessive.exec(observed.trim())?.[1];
+  if (!left || !right) return;
+  const spoken = /^[a-z]+$/iu.test(left) ? left : /^[a-z]+$/iu.test(right) ? right : undefined;
+  if (!spoken) return;
+  const meaning = (stem: string) => {
+    const [expression] = parseNumericSpeech(stem, { policy: NUMERIC_SPEECH_POLICY, sourceId: "caption-review" }).expressions;
+    if (expression?.status === "parsed" && expression.meaning.kind === "cardinal") return expression.meaning;
+  };
+  const leftMeaning = meaning(left), rightMeaning = meaning(right);
+  if (leftMeaning && rightMeaning && leftMeaning.integer === rightMeaning.integer && leftMeaning.sign === rightMeaning.sign)
+    return spoken + approvedText.slice(left.length);
+}
+
 export function equivalentCaptionNumber(approved: string, observed: string): boolean {
+  if (equivalentCaptionPossessiveSpeech(approved, observed)) return true;
   const describe = (text: string) => {
     const body = captionNumberReviewText(text);
     const [expression, extra] = parseNumericSpeech(body, { policy: NUMERIC_SPEECH_POLICY, sourceId: "caption-review" }).expressions;

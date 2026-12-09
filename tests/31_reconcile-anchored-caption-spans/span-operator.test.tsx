@@ -183,8 +183,14 @@ it("saves a listening-confirmed caption mismatch and publishes it from original 
   } finally { view?.unmount(); vi.unstubAllGlobals(); await f.cleanup(); }
 }, 30_000);
 
-it("offers an equivalent-number review on a proven formatting difference and refreshes the existing audio", async () => {
-  const f = await pacingShellFixture({ numeric: true });
+it.each([
+  { spoken: "twelve", recognized: "12-", config: { numeric: true } },
+  { spoken: "eleven’s", recognized: "11's", config: {
+    scriptText: { hook: "Light reveals Apollo eleven’s dark landing site. Particles reveal the pattern." },
+    measuredFirstPhrase: { "script-hook": ["Light", "reveals", "Apollo", "eleven’s", "dark", "landing", "site."] }
+  } }
+])("offers an equivalent-number review for $recognized and refreshes the existing audio", async ({ spoken, recognized, config }) => {
+  const f = await pacingShellFixture(config);
   let view: ReturnType<typeof render> | undefined;
   try {
     await f.client.generateNarration(f.projectId);
@@ -194,8 +200,8 @@ it("offers an equivalent-number review on a proven formatting difference and ref
     const rawPath = join(narrationPath, "speech-alignment-raw.json");
     const raw = JSON.parse(await readFile(rawPath, "utf8"));
     const phrase = raw.segments[0].phrases[0];
-    const word = phrase.words.find((source: { text: string }) => source.text === "twelve");
-    word.text = "12-";
+    const word = phrase.words.find((source: { text: string }) => source.text === spoken);
+    word.text = recognized;
     phrase.text = phrase.words.map((source: { text: string }) => source.text).join(" ");
     const rawText = JSON.stringify(raw);
     await writeFile(rawPath, rawText);
@@ -207,7 +213,7 @@ it("offers an equivalent-number review on a proven formatting difference and ref
     view = render(<App apiClient={f.client} />);
     fireEvent.click(await findProjectResumeButton("Caption service verification"));
     fireEvent.click(await findWorkflowTab("Narration & Subtitles"));
-    const observed = await screen.findByText("Observed: 12-");
+    const observed = await screen.findByText(`Observed: ${recognized}`);
     const blocker = within(observed.closest("div")!);
     const confirm = blocker.getByRole("button", { name: "Confirm equivalent number" });
     expect(confirm).toHaveProperty("disabled", true);

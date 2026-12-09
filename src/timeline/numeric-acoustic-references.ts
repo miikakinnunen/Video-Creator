@@ -2,7 +2,7 @@
  * Source readers own reconciliation proof; this boundary independently preserves
  * original ownership and validates numeric authority. No I/O, defaults or cuts. */
 import { validateNumericAudioSpeechPlan, type NumericAudioSpeechPlan } from "../narration/numeric-speech-current.js";
-import { captionNumberReviewText, equivalentCaptionNumber, hyphenatedNumberSuffixEnd, matchesReviewedMeasuredWording, NUMERIC_SPEECH_POLICY, parseNumericSpeech, resolveNumericSpeechCounterpart, type NumericExpression, type NumericInterpretation, type NumericMeaning, type NumericParseCompatibility, type NumericRange } from "../shared/numeric-speech.js";
+import { captionNumberReviewText, equivalentCaptionNumber, equivalentCaptionPossessiveSpeech, hyphenatedNumberSuffixEnd, matchesReviewedMeasuredWording, NUMERIC_SPEECH_POLICY, parseNumericSpeech, resolveNumericSpeechCounterpart, type NumericExpression, type NumericInterpretation, type NumericMeaning, type NumericParseCompatibility, type NumericRange } from "../shared/numeric-speech.js";
 import { pacingLexicalTokens } from "../shared/speech-lexical-equivalence.js";
 import { speechLexicalSpans } from "../shared/speech-lexical-spans.js";
 import { projectMeasuredNumericText } from "../shared/measured-numeric-text.js";
@@ -248,6 +248,13 @@ function prepareReferenceSupport(input: Omit<AcousticReferenceInput, "authoritie
         groups.push({ ...group, segmentId: input.segmentId, bindingHash, spokenText: mapping.spokenText,
           referenceText: englishAcousticLexicalReference(mapping.spokenText),
           selections: [{ expressionId: mapping.expressionId, spokenText: mapping.spokenText, provenance: "speech-plan", authorities: [authority] }] });
+        continue;
+      }
+      const possessive = group.equivalentNumberConfirmed && !gap && !removal && !expressions.length
+        ? equivalentCaptionPossessiveSpeech(groupText, observedText) : undefined;
+      if (possessive) {
+        groups.push({ ...group, segmentId: input.segmentId, bindingHash, spokenText: possessive,
+          referenceText: englishAcousticLexicalReference(possessive), selections: [] });
         continue;
       }
       if (!gap && expressions.length !== observed.length) { issue("numeric-semantic-conflict", "Approved and measured numeric expressions do not correspond completely.", expressions[0]); continue; }

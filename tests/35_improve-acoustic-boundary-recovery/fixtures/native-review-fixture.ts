@@ -15,15 +15,15 @@ import { createPacingFixture } from "../../29_add-natural-scene-pauses/fixtures/
 import type { SceneSpeechEdgeProvider } from "../../../src/timeline/scene-acoustic-boundaries.js";
 
 const hash = (bytes: Buffer) => `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
-export async function createNativeReviewFixture(two = false, channels = 1, gapSeconds = .62, hasQuiet = true) {
+export async function createNativeReviewFixture(two = false, channels = 1, gapSeconds = .62, hasQuiet = true, quietEndSeconds = 2.5) {
   const root = await mkdtemp(join(tmpdir(), "boundary-preview-"));
   const f = createPacingFixture({ sampleRate: 16000, channels, gapSeconds });
   const inputs = structuredClone(f.inputs), rate = f.sampleRate;
   const pcm = Buffer.from(f.pcm);
-  // Native quiet is .4 s, with audible material on both sides. The model is
+  // The quiet interval has audible material on both sides. The model is
   // deliberately uncertain lexically, with no invented endpoint/anchor proof.
   for (let frame = 2 * rate; frame < Math.round(f.nextSpeechSeconds * rate); frame++)
-    for (let c = 0; c < channels; c++) pcm.writeInt16LE(hasQuiet && frame >= 2.1 * rate && frame < 2.5 * rate ? 0 : 7000, (frame * channels + c) * 2);
+    for (let c = 0; c < channels; c++) pcm.writeInt16LE(hasQuiet && frame >= 2.1 * rate && frame < quietEndSeconds * rate ? 0 : 7000, (frame * channels + c) * 2);
   const source = { projectId: "p", projectPath: root, inputs };
   const segments: any[] = [];
   const phrases = structuredClone(f.phrases);

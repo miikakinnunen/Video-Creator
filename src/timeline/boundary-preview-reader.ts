@@ -262,9 +262,11 @@ export function createBoundaryPreviewReader(dependencies: BoundaryPreviewReaderD
           || Math.abs(derivedIn - b.sourceNextSpeechSeconds) > sceneAcousticLimits.maximumRawEndpointDisplacementSeconds + 1e-7) {
           diagnostics.push(issue("excessive-displacement", "Quiet endpoints exceed the 750 ms movement limit.")); continue;
         }
-        if (outEnds.some(t => a - t > sceneAcousticLimits.maximumOutgoingTailSeconds + 1e-7)
-          || inStarts.some(t => t - z > sceneAcousticLimits.maximumIncomingEdgeDistanceSeconds + 1e-7)) {
-          diagnostics.push(issue("invalid-ownership", "The quiet run exceeds outgoing tail or incoming edge distance limits.")); continue;
+        if (outEnds.some(t => a - t > sceneAcousticLimits.maximumOutgoingTailSeconds + 1e-7)) {
+          diagnostics.push(issue("invalid-ownership", "The quiet run exceeds the outgoing tail limit.")); continue;
+        }
+        if (inStarts.some(t => t - z > sceneAcousticLimits.maximumIncomingEdgeDistanceSeconds + 1e-7)) {
+          diagnostics.push(issue("incoming-quiet-too-far", "The quiet run ends too far before the incoming word.", [binding.incoming], sourceRange)); continue;
         }
         const low = Math.max(a + .02, ...outEnds.map(t => t + sceneAcousticLimits.insertionOwnershipGuardSeconds));
         const high = Math.min(z - .02, ...inStarts.map(t => t - sceneAcousticLimits.insertionOwnershipGuardSeconds));

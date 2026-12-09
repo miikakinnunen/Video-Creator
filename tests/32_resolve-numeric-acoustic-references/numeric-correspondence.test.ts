@@ -52,6 +52,44 @@ describe("current complete-expression caption correspondence", () => {
     expect(resolveReconciledSpeechTiming({ ...request, timing: confirmed.timing, wordingAcceptances })).toEqual(confirmed);
   });
 
+  it("reviews a possessive number using the original measurement and preserves it on replay", () => {
+    const text = "Apollo eleven’s Eagle landed on July twentieth, nineteen sixty nine.";
+    const timing = measuredTiming("Apollo 11's Eagle landed on July 20, 1969.");
+    const request = { timing, approvedSegments: approvedSegments(text), numericSpeech: {} };
+    const failure = reconcileScriptSpeechTiming(request);
+    expect(failure).toMatchObject({ status: "blocked", issues: [{ conflict: {
+      approvedText: "eleven’s", observedText: "11's", sourceWordIds: [expect.any(String)]
+    } }] });
+    if (failure.status !== "blocked") return;
+    const conflict = failure.issues[0].conflict!;
+    expect(captionWordingReviewKind(conflict)).toBe("equivalent-number");
+    const wordingAcceptances = [{
+      acceptanceId: "sha256:" + "a".repeat(64), projectId: timing.projectId, rawTimingHash: "fixture",
+      scriptApprovalId: "script-approval", segmentId: failure.issues[0].segmentId!, acceptedAt: "2026-12-04T08:00:00Z",
+      conflict
+    }];
+    const confirmed = reconcileScriptSpeechTiming({ ...request, wordingAcceptances });
+    expect(confirmed.status, JSON.stringify(confirmed)).toBe("resolved");
+    if (confirmed.status !== "resolved") return;
+    expect(confirmed.timing.reconciliation).toMatchObject({ replacements: [{
+      approvedText: "eleven’s", observedText: "11's", equivalentNumberConfirmed: true
+    }] });
+    expect(confirmed.timing.segments).toEqual(timing.segments);
+    expect(resolveReconciledSpeechTiming({ ...request, timing: confirmed.timing, wordingAcceptances })).toEqual(confirmed);
+  });
+
+  it.each(["12's", "11", "twelve's", "11th's"])("protects the value and possessive ending against %s", observed => {
+    const result = reconcileScriptSpeechTiming({
+      timing: measuredTiming(`Apollo ${observed} Eagle landed on July 20, 1969.`),
+      approvedSegments: approvedSegments("Apollo eleven’s Eagle landed on July twentieth, nineteen sixty nine."),
+      numericSpeech: {}
+    });
+    expect(result.status).toBe("blocked");
+    if (result.status !== "blocked") return;
+    expect(result.issues[0].conflict).toBeDefined();
+    expect(captionWordingReviewKind(result.issues[0].conflict!)).toBeUndefined();
+  });
+
   it.each(["12-dimensional", "11-directional", "11%", "not 11-dimensional"])(
     "keeps a changed value, suffix, unit, or negation blocked and unavailable for numeric confirmation: %s", observed => {
       const result = reconcileScriptSpeechTiming({ timing: measuredTiming(`It was a model that was ${observed}.`),

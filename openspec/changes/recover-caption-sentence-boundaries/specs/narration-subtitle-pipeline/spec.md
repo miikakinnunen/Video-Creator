@@ -70,6 +70,15 @@ The system SHALL offer listening review for eligible caption blockers with curre
 - **THEN** the system uses the approved wording over the verified original support and preserves the registered recording, raw recognition and editorial approvals without invoking synthesis or recognition
 - **AND** the decision remains usable across restart only for the same project, approved script, segment, raw timing and measured conflict
 
+#### Scenario: Confirm an equivalent possessive number
+- **WHEN** the approved and recognized forms differ in the presentation of a single cardinal number and both retain the possessive ending, as with approved `eleven’s` and recognized `11's`
+- **THEN** the system offers **Confirm equivalent number** after playback of the original excerpt if the measured span meets the existing review conditions
+- **AND** cached caption refresh applies the approved possessive wording over the original measured interval after confirmation
+
+#### Scenario: Block a changed value or missing possessive ending
+- **WHEN** approved `eleven’s` is recognized as `12's` or `11`
+- **THEN** the conflict remains blocked and ineligible for numeric confirmation
+
 #### Scenario: Preserve an exact neighbor that shares a measured word
 - **WHEN** a listening-confirmed mismatch shares a measured word with adjacent exact text, such as a recognized “a super” interval in the approved “a superstring” passage
 - **THEN** the replacement includes that adjacent text when the complete span satisfies the existing bounds and uses the shared support once, with no fabricated internal measurements
@@ -82,3 +91,20 @@ The system SHALL offer listening review for eligible caption blockers with curre
 - **WHEN** a single safe measured break is uniquely identified but lacks sufficient exact context for automatic break inference and the operator confirms the displayed wording and break after listening
 - **THEN** cached caption refresh applies the decision using the original measurements and replays the saved confirmation across reload
 - **AND** a changed break, script approval, recording, or alignment requires current evidence before applying a decision
+
+### Requirement: Paced production audio derives from immutable source narration
+The system SHALL materialize inspected immutable PCM WAV chunks from explicit source sample ranges and schedule inserted silence according to the canonical pacing plan. It SHALL preserve original WAVs, source alignment and source-to-production provenance. Pause-only regeneration SHALL reuse current source audio/alignment without invoking TTS or alignment models. Acoustic refinement and listening review SHALL require a candidate quiet interval to end no more than 200 ms before the independently measured incoming word, subject to all other insertion checks.
+
+#### Scenario: Pause tuning preserves speech
+- **WHEN** the pause target changes from 1.0 to 1.2 seconds with current source alignment
+- **THEN** only derived scheduling/media/export identities change and every original source sample is retained once, without resynthesis, stretching or changed intra-scene delivery
+
+#### Scenario: Reject unusable derived media
+- **WHEN** a source chunk is missing, altered, unreadable or inconsistent with its declared source range
+- **THEN** production readiness is blocked with the affected media identity and recovery and no mixed successor is activated
+
+#### Scenario: Omit extra silence when a quiet interval ends too early
+- **WHEN** an incoming distance beyond 200 ms prevents using the quiet interval and no alternative insertion qualifies
+- **THEN** timeline generation SHALL use the omitted-pause fallback if current source audio, timing, scene mapping and other fallback prerequisites pass
+- **AND** Narration & Subtitles SHALL report the distance reason and zero added silence for that transition
+- **AND** invalid source ownership, invalid timing and other hard prerequisites SHALL still block generation

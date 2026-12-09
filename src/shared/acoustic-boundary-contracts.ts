@@ -124,7 +124,7 @@ export interface AcousticBoundaryEvidenceV4 extends Omit<AcousticBoundaryEvidenc
 }
 
 export const boundaryPauseOmissionReasons = ["lexical-uncertainty", "weak-endpoint-support", "crop-disagreement",
-  "detected-speech", "ambiguous-quiet-intervals", "excessive-displacement", "no-quiet-interval",
+  "detected-speech", "ambiguous-quiet-intervals", "excessive-displacement", "incoming-quiet-too-far", "no-quiet-interval",
   "review-unconfirmed", "review-declined"] as const;
 export type BoundaryPauseOmissionReason = typeof boundaryPauseOmissionReasons[number];
 interface BoundaryOutcomeBase {
@@ -146,7 +146,7 @@ export type BoundaryRecoveryOutcome =
 export type BoundaryDiagnosticCode =
   | "runtime-unavailable" | "unsupported-reference" | "invalid-measurements"
   | "lexical-uncertainty" | "weak-endpoint-support" | "crop-disagreement"
-  | "detected-speech" | "no-quiet-interval" | "ambiguous-quiet-intervals" | "invalid-ownership"
+  | "detected-speech" | "no-quiet-interval" | "ambiguous-quiet-intervals" | "invalid-ownership" | "incoming-quiet-too-far"
   | "excessive-displacement" | "invalid-source-coverage" | "stale-review"
   | "unsupported-evidence" | "storage-failed" | "preview-unavailable";
 export interface BoundaryDiagnostic {

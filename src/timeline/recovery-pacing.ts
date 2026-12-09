@@ -54,7 +54,7 @@ export async function resolveReviewedSilence(input: PlanSceneSilenceInput, bound
     if (hard) return { status: "blocked", issues: [{ code: "unsafe-scene-boundary", message: `${hard.message} ${hard.remediation}`,
       sceneId: boundary.outgoingSceneId, segmentId: boundary.outgoingSegmentId, boundaryDiagnostic: hard }] };
     const reasons = state.diagnostics.map(d => d.code);
-    const reason = (["ambiguous-quiet-intervals", "crop-disagreement", "detected-speech", "excessive-displacement", "no-quiet-interval"] as const)
+    const reason = (["ambiguous-quiet-intervals", "crop-disagreement", "detected-speech", "excessive-displacement", "incoming-quiet-too-far", "no-quiet-interval"] as const)
       .find(code => reasons.includes(code));
     return { status: "unresolved", reason: reason ?? "no-quiet-interval" };
   }

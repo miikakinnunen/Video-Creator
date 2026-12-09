@@ -203,7 +203,7 @@ describe("reader-first recovery-v2 authority (portable compatibility only)", () 
     else o[kind] = kind === "candidate" ? f.candidate : {};
     expect(inspectBoundaryOutcomeContract(o, f.binding as any).status).toBe("regeneration-required");
   });
-  it.each(["lexical-uncertainty", "weak-endpoint-support", "crop-disagreement", "detected-speech", "ambiguous-quiet-intervals", "excessive-displacement", "no-quiet-interval", "review-unconfirmed", "review-declined"])("classifies %s as pause-specific, never as cut permission", code => {
+  it.each(["lexical-uncertainty", "weak-endpoint-support", "crop-disagreement", "detected-speech", "ambiguous-quiet-intervals", "excessive-displacement", "incoming-quiet-too-far", "no-quiet-interval", "review-unconfirmed", "review-declined"])("classifies %s as pause-specific, never as cut permission", code => {
     expect(boundaryFailureDisposition(code)).toBe("pause-recoverable");
   });
   it.each(["runtime-unavailable", "unsupported-reference", "invalid-measurements", "invalid-ownership", "invalid-source-coverage", "stale-review", "unsupported-evidence", "storage-failed", "preview-unavailable", "cancelled", "new-unknown-failure"])("keeps %s a hard prerequisite", code => {

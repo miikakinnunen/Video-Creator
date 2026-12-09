@@ -368,7 +368,7 @@ describe("Narration boundary diagnostics", () => {
       outcome: "automatic", targetSilenceSeconds: 1, naturalSilenceSeconds: .3, addedSilenceSeconds: .7 } as const;
     const omitted = { ...transition, outcome: "pause-omitted", reason: "review-unconfirmed", targetSilenceSeconds: 1, addedSilenceSeconds: 0 } as const;
     const noCandidate = { ...transition, boundaryId: "without-candidate", outgoing: { ...transition.outgoing, sceneId: "scene-3" },
-      incoming: { ...transition.incoming, sceneId: "scene-4" }, outcome: "pause-omitted", reason: "no-quiet-interval",
+      incoming: { ...transition.incoming, sceneId: "scene-4" }, outcome: "pause-omitted", reason: "incoming-quiet-too-far",
       targetSilenceSeconds: 1, addedSilenceSeconds: 0 } as const;
     mountNarration({ stage: { ...stage, warnings: [warning, secondWarning], pacing: {
       ...stage.pacing!, boundaryOutcomes: [omitted, verified, noCandidate]
@@ -377,7 +377,7 @@ describe("Narration boundary diagnostics", () => {
     const omissions = within(screen.getByRole("region", { name: "Omitted scene pauses" }));
     expect(omissions.getByText(`Transition from ${binding.outgoing.sceneId} to ${binding.incoming.sceneId}`)).toBeTruthy();
     expect(omissions.getByText(/eligible listening review is unconfirmed/i)).toBeTruthy();
-    expect(omissions.getByText(/no eligible quiet interval/i)).toBeTruthy();
+    expect(omissions.getByText(/quiet interval ended too far before the first word of the next scene/i)).toBeTruthy();
     expect(omissions.getAllByText("Requested total silence: 1 second.")).toHaveLength(2);
     expect(omissions.getAllByText("Added silence: 0 seconds. Original audio preserved.")).toHaveLength(2);
     expect(omissions.queryByText(/verified natural silence/i)).toBeNull();

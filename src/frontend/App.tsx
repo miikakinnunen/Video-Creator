@@ -2145,6 +2145,7 @@ const pauseOmissionMessages: Record<Extract<ShellNarrationBoundaryOutcome, { out
   "detected-speech": "The proposed quiet interval contained speech.",
   "ambiguous-quiet-intervals": "Several quiet intervals remained ambiguous.",
   "excessive-displacement": "The candidate moved a speech edge beyond the allowed limit.",
+  "incoming-quiet-too-far": "The quiet interval ended too far before the first word of the next scene.",
   "no-quiet-interval": "No eligible quiet interval was found.",
   "review-unconfirmed": "An eligible listening review is unconfirmed.",
   "review-declined": "Listening review was declined."
@@ -2228,6 +2229,9 @@ function NarrationIssueDetails({ issue, apiClient, projectId }: {
       {issue.measuredDurationSeconds === undefined ? null : <p>Available display time: at most {issue.measuredDurationSeconds} seconds.</p>}
       {issue.requiredDurationSeconds === undefined ? null : <p>Required display time: {issue.requiredDurationSeconds} seconds.</p>}
       {issue.expectedSpokenText === undefined ? null : <p>Expected spoken wording: {issue.expectedSpokenText}</p>}
+      {issue.conflict === undefined && issue.expression && <p>Script text near the issue: {issue.expression}</p>}
+      {issue.conflict === undefined && issue.startSeconds !== undefined && issue.endSeconds !== undefined
+        && <p>Source support: {issue.startSeconds}–{issue.endSeconds} seconds.</p>}
       {issue.conflict === undefined ? null : <>
         {issue.sentenceBreakReview ? <>
           <p>Observed passage: {issue.sentenceBreakReview.observedPassage}</p>
