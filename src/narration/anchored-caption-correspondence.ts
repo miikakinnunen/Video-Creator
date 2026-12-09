@@ -1,4 +1,5 @@
 import { speechLexicalSpans } from "../shared/speech-lexical-spans.js";
+import { isDeepStrictEqual } from "node:util";
 import { projectMeasuredNumericText, parseMeasuredNumericText } from "../shared/measured-numeric-text.js";
 /** Pure algorithm-3 correspondence against original measurements. Owns matching
  * and anchor proof; effective text, persistence and caption allocation belong to
@@ -22,6 +23,7 @@ export interface AnchoredCorrespondenceGroup {
   readonly wordingAcceptance?: {
     readonly id: string; readonly position: "interior" | "sentence-start" | "sentence-end";
     readonly equivalentNumber?: true;
+    readonly confirmedSentenceBreak?: CaptionSentenceBreak;
   };
 }
 export type AnchoredCorrespondenceResult =
@@ -371,53 +373,6 @@ export function matchAnchoredCaptionCorrespondence(input: {
     const sentenceStart = Math.max(...[...edges].filter(e => e <= x));
     const sentenceEnd = Math.min(...[...edges].filter(e => e >= y));
     const interior = x !== sentenceStart && y !== sentenceEnd;
-    if (input.wordingAcceptances?.length && x < y && u < v) {
-      const source = observed.slice(u, v);
-      const wordIds = [...new Set(source.map(row => row.word.wordId))];
-      const phraseIds = [...new Set(source.map(row => row.phrase.phraseId))];
-      const approvedStart = approvedMatches[x].index!;
-      const approvedEnd = (approvedMatches[y]?.index ?? approvedText.length);
-      const acceptance = input.wordingAcceptances.find(({ conflict }) =>
-        conflict.approvedRange.tokenStart === x && conflict.approvedRange.tokenEnd === y &&
-        conflict.approvedRange.characterStart === approvedStart &&
-        conflict.approvedRange.characterEnd === approvedStart + approvedText.slice(approvedStart, approvedEnd).trimEnd().length &&
-        conflict.approvedText === approvedText.slice(approvedStart, approvedEnd).trimEnd() &&
-        conflict.observedText === [...new Map(source.map(row => [row.word.wordId, row.word.text])).values()].join(" ") &&
-        conflict.startSeconds === supportStart && conflict.endSeconds === end &&
-        wordIds.length === conflict.sourceWordIds.length && wordIds.every((id, index) => id === conflict.sourceWordIds[index]) &&
-        phraseIds.length === conflict.sourcePhraseIds.length && phraseIds.every((id, index) => id === conflict.sourcePhraseIds[index]) &&
-        (captionWordingReviewKind(conflict) === "equivalent-number" || canAcceptLexical && captionWordingReviewKind(conflict) === "wording"));
-      if (acceptance) {
-        // The diagnostic lists whole measured words even when an exact neighbor
-        // shares one of those measurements. Preserve that text and its support.
-        let first = i, last = i;
-        while (groups[first - 1]?.kind === "original" &&
-          observed[groups[first].observedStart - 1]?.word === observed[u].word &&
-          observed[groups[first - 1].observedStart]?.word === observed[u].word) first--;
-        while (groups[last + 1]?.kind === "original" &&
-          observed[groups[last].observedEnd]?.word === observed[v - 1].word &&
-          observed[groups[last + 1].observedEnd - 1]?.word === observed[v - 1].word) last++;
-        const { approvedStart, observedStart } = groups[first];
-        const { approvedEnd, observedEnd } = groups[last];
-        if (approvedStart >= sentenceStart && approvedEnd <= sentenceEnd &&
-          approvedEnd - approvedStart <= 4 && observedEnd - observedStart <= 4 &&
-          observed[observedStart - 1]?.word !== observed[observedStart].word &&
-          observed[observedEnd - 1].word !== observed[observedEnd]?.word) {
-          const position = approvedStart === sentenceStart ? "sentence-start" : approvedEnd === sentenceEnd ? "sentence-end" : "interior";
-          groups.splice(first, last - first + 1, {
-            approvedStart, approvedEnd, observedStart, observedEnd, kind: "replacement",
-            wordingAcceptance: { id: acceptance.acceptanceId, position,
-              ...(captionWordingReviewKind(acceptance.conflict) === "equivalent-number" ? { equivalentNumber: true as const } : {}) },
-            beforeAnchors: [], afterAnchors: []
-          });
-          i = first;
-          continue;
-        }
-      }
-    }
-    if (protectedDecade) return { ...reject(protectedCaptionMeaning), protectedNumericPhrase: true };
-    if (protectedMeaning) return reject(protectedCaptionMeaning);
-
     const checkSentenceEnvelope = (requiresReview: boolean): {
       blocked?: Extract<AnchoredCorrespondenceResult, { status: "blocked" }>;
       inferred?: readonly CaptionSentenceBreak[];
@@ -443,6 +398,57 @@ export function matchAnchoredCaptionCorrespondence(input: {
       const candidate = breaks.length === 1 && canAcceptLexical && x < y && u < v ? breaks[0]?.evidence : undefined;
       return { blocked: { ...rejection, unverifiedSentenceEnvelope: true, ...(candidate ? { sentenceBreakCandidate: candidate } : {}) } };
     };
+
+    if (input.wordingAcceptances?.length && x < y && u < v) {
+      const source = observed.slice(u, v);
+      const wordIds = [...new Set(source.map(row => row.word.wordId))];
+      const phraseIds = [...new Set(source.map(row => row.phrase.phraseId))];
+      const approvedStart = approvedMatches[x].index!;
+      const approvedEnd = (approvedMatches[y]?.index ?? approvedText.length);
+      const currentBreak = input.inferSentenceBreaks && input.wordingAcceptances.some(row => row.decision)
+        ? checkSentenceEnvelope(true).blocked?.sentenceBreakCandidate : undefined;
+      const acceptance = input.wordingAcceptances.find(({ conflict, decision }) =>
+        conflict.approvedRange.tokenStart === x && conflict.approvedRange.tokenEnd === y &&
+        conflict.approvedRange.characterStart === approvedStart &&
+        conflict.approvedRange.characterEnd === approvedStart + approvedText.slice(approvedStart, approvedEnd).trimEnd().length &&
+        conflict.approvedText === approvedText.slice(approvedStart, approvedEnd).trimEnd() &&
+        conflict.observedText === [...new Map(source.map(row => [row.word.wordId, row.word.text])).values()].join(" ") &&
+        conflict.startSeconds === supportStart && conflict.endSeconds === end &&
+        wordIds.length === conflict.sourceWordIds.length && wordIds.every((id, index) => id === conflict.sourceWordIds[index]) &&
+        phraseIds.length === conflict.sourcePhraseIds.length && phraseIds.every((id, index) => id === conflict.sourcePhraseIds[index]) &&
+        (decision ? currentBreak !== undefined && isDeepStrictEqual(currentBreak, conflict.sentenceBreakCandidate)
+          : captionWordingReviewKind(conflict) === "equivalent-number" || canAcceptLexical && captionWordingReviewKind(conflict) === "wording"));
+      if (acceptance) {
+        // The diagnostic lists whole measured words even when an exact neighbor
+        // shares one of those measurements. Preserve that text and its support.
+        let first = i, last = i;
+        while (groups[first - 1]?.kind === "original" &&
+          observed[groups[first].observedStart - 1]?.word === observed[u].word &&
+          observed[groups[first - 1].observedStart]?.word === observed[u].word) first--;
+        while (groups[last + 1]?.kind === "original" &&
+          observed[groups[last].observedEnd]?.word === observed[v - 1].word &&
+          observed[groups[last + 1].observedEnd - 1]?.word === observed[v - 1].word) last++;
+        const { approvedStart, observedStart } = groups[first];
+        const { approvedEnd, observedEnd } = groups[last];
+        if (approvedStart >= sentenceStart && approvedEnd <= sentenceEnd &&
+          approvedEnd - approvedStart <= 4 && observedEnd - observedStart <= 4 &&
+          observed[observedStart - 1]?.word !== observed[observedStart].word &&
+          observed[observedEnd - 1].word !== observed[observedEnd]?.word) {
+          const position = approvedStart === sentenceStart ? "sentence-start" : approvedEnd === sentenceEnd ? "sentence-end" : "interior";
+          groups.splice(first, last - first + 1, {
+            approvedStart, approvedEnd, observedStart, observedEnd, kind: "replacement",
+            wordingAcceptance: { id: acceptance.acceptanceId, position,
+              ...(acceptance.decision ? { confirmedSentenceBreak: currentBreak } : {}),
+              ...(captionWordingReviewKind(acceptance.conflict) === "equivalent-number" ? { equivalentNumber: true as const } : {}) },
+            beforeAnchors: [], afterAnchors: []
+          });
+          i = first;
+          continue;
+        }
+      }
+    }
+    if (protectedDecade) return { ...reject(protectedCaptionMeaning), protectedNumericPhrase: true };
+    if (protectedMeaning) return reject(protectedCaptionMeaning);
 
     const anchors: CaptionSpanAnchor[] = [];
     const anchorsBeyondMatch = new Set<CaptionSpanAnchor>();

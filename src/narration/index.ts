@@ -301,6 +301,8 @@ export interface AnchoredCaptionReplacement {
   readonly wordingAcceptanceId?: string;
   readonly equivalentNumberConfirmed?: true;
   readonly inferredSentenceBreaks?: readonly CaptionSentenceBreak[];
+  /** Original join re-derived when replaying the source-bound listening decision. */
+  readonly confirmedSentenceBreak?: CaptionSentenceBreak;
   readonly spanId: string;
   readonly segmentId: string;
   readonly approvedRange: ApprovedCaptionRange;
@@ -436,6 +438,7 @@ export interface CaptionReplacementDetail {
   readonly sourceWordIds: readonly string[];
   readonly replacementSpanId?: string;
   readonly inferredSentenceBreaks?: readonly CaptionSentenceBreak[];
+  readonly confirmedSentenceBreak?: CaptionSentenceBreak;
 }
 
 /** Structured warning surfaced without blocking narration/subtitle readiness by itself. */

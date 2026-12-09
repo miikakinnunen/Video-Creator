@@ -32,13 +32,13 @@ Why not an even split:
 
 ## 3. Confirm wording and sentence break
 
-- [ ] 3.1 Expose one eligible proposed break and a verified excerpt spanning the mismatch and break through the existing stage read and scoped audio operations. Exercise unavailable, stale, and ambiguous passages.
-- [ ] 3.2 Extend the current wording-review save and cached publication path with typed, source-bound confirmation. Verify idempotent and stale writes, replay after restart, existing wording and numeric reviews, and safe publication.
-- [ ] 3.3 Add the Narration review control with observed and proposed passages, complete-playback gating, stale-response handling and post-save refresh guidance. Preserve useful recovery for ineligible and unavailable cases.
+- [x] 3.1 Expose one eligible proposed break and a verified excerpt spanning the mismatch and break through the existing stage read and scoped audio operations. Exercise unavailable, stale, and ambiguous passages.
+- [x] 3.2 Extend the current wording-review save and cached publication path with typed, source-bound confirmation. Verify idempotent and stale writes, replay after restart, existing wording and numeric reviews, and safe publication.
+- [x] 3.3 Add the Narration review control with observed and proposed passages, complete-playback gating, stale-response handling and post-save refresh guidance. Preserve useful recovery for ineligible and unavailable cases.
 
 ## 4. Operator guidance and final verification
 
-- [ ] 4.1 Document automatic recovery, listening confirmation and retry guidance in the narration runtime guide. Exercise the normal browser flow from blocker through saved review, reload, refresh, subtitle export and progression.
-- [ ] 4.2 Run the affected suites, build and strict OpenSpec validation. Record both phases' runtime evidence and close the integration ledger obligations against it.
+- [x] 4.1 Document automatic recovery, listening confirmation and retry guidance in the narration runtime guide. Exercise the normal browser flow from blocker through saved review, reload, refresh, subtitle export and progression.
+- [x] 4.2 Run the affected suites, build and strict OpenSpec validation. Record both phases' runtime evidence and close the integration ledger obligations against it.
 
 [Integration closure ledger](integration-ledger.md)

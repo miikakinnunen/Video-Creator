@@ -197,12 +197,31 @@ An unlisted substitution can qualify at a sentence start, end or interior:
   identities/ranges. Reviewed spelling also needs individual word measurements
   when it would change caption wording.
 
-Every material correction retains a listening-review warning. Intended caption
-wording does **not** establish that the narration actually spoke the approved
-word, or that a scene boundary is safe to cut. Acoustic reference limitations
-and independent cut-confidence/PCM checks remain separate blockers. Review the
-audio and correct approved editorial/audio inputs through their normal workflow
-when needed; caption correction grants no acoustic confidence bypass.
+At a sentence edge, subtitle generation or cached refresh can recover an
+approved break that recognition marked differently. The automatic rule requires
+two consecutive exact original words on each side, unique placement in the
+approved and recognized text, and distinct, nonoverlapping measurements at the
+join. Successful recovery records the original words and times in the correction
+details and source caption JSON.
+
+If automatic correction is blocked but one safe break can be reviewed,
+Narration & Subtitles shows the observed and proposed passages. Choose **Listen
+to original audio** and play the complete excerpt across the mismatched wording
+and break. Then choose **Confirm wording and sentence break** and **Refresh
+captions from existing alignment**. The saved decision remains available after
+reload for the same approved script, recording and raw alignment. Refresh
+publishes the captions and retains the original recording and recognition.
+
+If the break is ambiguous or the full original excerpt is unavailable, use
+**Retry subtitle timing** for a recognition problem. Restore the original WAV
+and reload if the recording is temporarily unavailable. If the recording
+contains incorrect speech, regenerate only the affected segment and generate
+subtitle timing again.
+
+Correction details preserve the measured support for intended caption wording.
+Production scene cuts still require independent acoustic reference,
+cut-confidence and PCM checks. When those checks block progression, follow the
+scene-specific recovery guidance.
 
 To refresh an existing project without TTS or Whisper inference:
 

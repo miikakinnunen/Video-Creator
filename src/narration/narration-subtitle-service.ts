@@ -28,7 +28,7 @@ import type { ApprovalRecord } from "../approvals/index.js";
 import type { ArtifactApprovalMetadata, ScriptArtifact, ScriptSection } from "../artifacts/index.js";
 import type { ProviderId } from "../providers/provider-registry.js";
 import type { WorkspaceService } from "../workspace/workspace-service.js";
-import type { ShellNarrationStageDto } from "../shared/shell-contracts.js";
+import type { CaptionWordingDecision, ShellNarrationStageDto } from "../shared/shell-contracts.js";
 import { composeNarrationStage } from "./narration-stage.js";
 import { formatCaptionCues, type CaptionFormatterOptions } from "./caption-formatter.js";
 import { hashSpeechTiming, validateSpeechTiming } from "./speech-timing.js";
@@ -336,7 +336,7 @@ export interface NarrationSubtitleService {
    */
   readPreview(input: NarrationProjectInput): Promise<ReadNarrationPreviewResult>;
   readCaptionWarningAudio(input: NarrationProjectInput & { previewId: string; signal?: AbortSignal }): Promise<CaptionWarningAudioResult>;
-  acceptCaptionWording(input: NarrationProjectInput & { previewId: string }): Promise<
+  acceptCaptionWording(input: NarrationProjectInput & { previewId: string; decision?: CaptionWordingDecision }): Promise<
     { readonly status: "accepted" } | { readonly status: "stale" | "unavailable"; readonly message: string }>;
   /** Reads the unified current narration workflow model. */
   readStage(input: NarrationProjectInput): Promise<ShellNarrationStageDto>;
@@ -427,7 +427,12 @@ async function readStage(
   const state = workspace.status === "ready" ? await readActiveState(workspace.projectPath, input.projectId) : undefined;
   const conflictPreviews = workspace.status === "ready" && state && readiness.issues.some(issue => issue.conflict)
     ? await readCaptionConflictPreviews(workspace.projectPath, state) : [];
-  const savedWording = workspace.status === "ready" && conflictPreviews.some(preview => preview.wordingReviewKind)
+  const checkedPreviews = await Promise.all(conflictPreviews.map(async preview => {
+    if (!preview.sentenceBreakReview) return preview;
+    const audio = await readCaptionWarningAudio(dependencies, { ...input, previewId: preview.previewId });
+    return audio.status === "ready" ? preview : undefined;
+  }));
+  const savedWording = workspace.status === "ready" && checkedPreviews.some(preview => preview?.wordingReviewKind || preview?.sentenceBreakReview)
     ? await readCaptionWordingAcceptances(workspace.projectPath).catch(() => undefined) : undefined;
   const pendingScript = preview.status === "blocked" && workspace.status === "ready" && !state
     && (await dependencies.approvalReader.readScriptApproval(input)).status === "current"
@@ -487,11 +492,15 @@ async function readStage(
     artifacts,
     lastExportedAt: exports.map(({ generatedAt }) => generatedAt).sort().at(-1),
     issues: [...readiness.issues.map(issue => {
-      const preview = conflictPreviews.find(row => row.segmentId === issue.segmentId && isDeepStrictEqual(row.conflict, issue.conflict));
+      const preview = checkedPreviews.find(row => row?.segmentId === issue.segmentId && row && isDeepStrictEqual(row.conflict, issue.conflict));
+      const wordingReviewKind = preview?.sentenceBreakReview ? "wording-and-sentence-break" as const : preview?.wordingReviewKind;
       return preview ? { ...issue, audioPreviewId: preview.previewId,
-        ...(preview.wordingReviewKind && savedWording ? {
-          wordingReview: savedWording.some(row => row.acceptanceId === preview.previewId) ? "accepted" as const : "available" as const,
-          wordingReviewKind: preview.wordingReviewKind
+        ...(preview.sentenceBreakReview ? { sentenceBreakReview: preview.sentenceBreakReview } : {}),
+        ...(wordingReviewKind && savedWording ? {
+          wordingReview: savedWording.some(row => row.acceptanceId === preview.previewId &&
+            (!preview.sentenceBreakReview || row.decision === wordingReviewKind && isDeepStrictEqual(row.conflict, preview.conflict)))
+            ? "accepted" as const : "available" as const,
+          wordingReviewKind
         } : {}) } : issue;
     }), ...pacingIssues],
     ...(pacing ? { pacing } : {}),
@@ -516,25 +525,31 @@ async function currentCaptionConflict(dependencies: NarrationSubtitleServiceDepe
 
 const captionWordingMutations = createProjectVisualMutationCoordinator();
 async function acceptCaptionWording(dependencies: NarrationSubtitleServiceDependencies,
-  input: NarrationProjectInput & { previewId: string }): ReturnType<NarrationSubtitleService["acceptCaptionWording"]> {
+  input: Parameters<NarrationSubtitleService["acceptCaptionWording"]>[0]): ReturnType<NarrationSubtitleService["acceptCaptionWording"]> {
   const stale = { status: "stale" as const, message: "This caption mismatch can no longer be accepted. Refresh Narration & Subtitles." };
   try {
     const project = await dependencies.workspace.loadProject?.(input);
     if (project?.status !== "loaded") return stale;
     const { projectPath } = project.snapshot;
     const result = await captionWordingMutations.run({ projectPath }, async () => {
-      const current = await currentCaptionConflict(dependencies, input, projectPath);
-      if (!current?.preview.wordingReviewKind) return stale;
+      async function eligibleReview() {
+        const current = await currentCaptionConflict(dependencies, input, projectPath);
+        const preview = current?.preview;
+        if (input.decision ? preview?.sentenceBreakReview : preview?.wordingReviewKind && !preview.sentenceBreakReview) return current;
+      }
+      if (!await eligibleReview()) return stale;
       const audio = await inspectNarrationWithoutRecovery(() => readCaptionWarningAudio(dependencies, input));
       if (audio.status !== "ready") return { status: audio.status, message: audio.message };
-      const latest = await currentCaptionConflict(dependencies, input, projectPath);
-      if (!latest?.preview.wordingReviewKind) return stale;
+      const latest = await eligibleReview();
+      if (!latest) return stale;
       const { preview, scriptApprovalId } = latest;
-      await saveCaptionWordingAcceptance(projectPath, {
+      const binding = {
         acceptanceId: preview.previewId, projectId: input.projectId, scriptApprovalId,
         rawTimingHash: preview.rawTimingHash, segmentId: preview.segmentId,
         conflict: preview.conflict, acceptedAt: dependencies.now()
-      });
+      };
+      await saveCaptionWordingAcceptance(projectPath, input.decision
+        ? { ...binding, decision: input.decision, audioHash: preview.audioHash } : binding);
       return { status: "accepted" as const };
     });
     return result.status === "completed" ? result.value : { status: "unavailable", message: result.message };
@@ -998,15 +1013,18 @@ async function generateSubtitleTiming(
         approvedText: c.approvedText, startSeconds: c.startSeconds, endSeconds: c.endSeconds, sourceWordIds: [c.wordId],
         ...(c.inferredSentenceBreaks ? { inferredSentenceBreaks: c.inferredSentenceBreaks } : {}) })),
       ...(proof && "replacements" in proof ? proof.replacements
-        .filter(r => proof.schemaVersion === 2 || r.inferredSentenceBreaks)
+        .filter(r => proof.schemaVersion === 2 || r.inferredSentenceBreaks || r.confirmedSentenceBreak)
         .map(r => ({ segmentId: r.segmentId, observedText: r.observedText, approvedText: r.approvedText,
           startSeconds: r.startSeconds, endSeconds: r.endSeconds, sourceWordIds: r.sourceWordIds, replacementSpanId: r.spanId,
-          ...(r.inferredSentenceBreaks ? { inferredSentenceBreaks: r.inferredSentenceBreaks } : {}) })) : [])
+          ...(r.inferredSentenceBreaks ? { inferredSentenceBreaks: r.inferredSentenceBreaks } : {}),
+          ...(r.confirmedSentenceBreak ? { confirmedSentenceBreak: r.confirmedSentenceBreak } : {}) })) : [])
     ];
     const updated = buildStateFromExisting(dependencies, state, { cues, exports: [], captionFormattingIssues: [],
       warnings: [...state.warnings.filter(w => w.code !== "script-word-reconciled"),
         ...replacements.map(({ segmentId, ...replacement }) => ({ code: "script-word-reconciled" as const, segmentId, replacement,
-          message: `Intended caption corrected “${replacement.observedText}” to “${replacement.approvedText}” at ${replacement.startSeconds}s; listening review is required to confirm the spoken audio.` }))]
+          message: "confirmedSentenceBreak" in replacement
+            ? `Confirmed caption wording “${replacement.approvedText}” and sentence break using the original excerpt.`
+            : `Intended caption corrected “${replacement.observedText}” to “${replacement.approvedText}” at ${replacement.startSeconds}s; listening review is required to confirm the spoken audio.` }))]
     });
     const persisted = await persistStateAndManifest(dependencies, workspace.projectPath, updated, state);
     if (persisted.status === "blocked") return persisted;

@@ -80,8 +80,8 @@ local integration closure ledgers to relevant records here.
 | PIL-70 | Closed | Reviewed speech must survive timing and subtitle export | `resolve-narration-pronunciation-blockers` | archive |
 | PIL-71 | Closed | Reviewed pronunciation must preserve production evidence and freshness | `resolve-narration-pronunciation-blockers` | archive |
 | PIL-72 | Closed | Sentence-break inference reaches current caption generation and refresh | `recover-caption-sentence-boundaries` | archive |
-| PIL-73 | Open | Sentence-break review reaches source-bound confirmation and refresh | `recover-caption-sentence-boundaries` | active |
-| PIL-74 | In progress | Caption sentence-break decisions participate in downstream freshness | `recover-caption-sentence-boundaries` | active |
+| PIL-73 | Closed | Sentence-break review reaches source-bound confirmation and refresh | `recover-caption-sentence-boundaries` | archive |
+| PIL-74 | Closed | Caption sentence-break decisions participate in downstream freshness | `recover-caption-sentence-boundaries` | archive |
 
 
 <a id="pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline"></a>
@@ -220,27 +220,7 @@ PIL-71 is Closed; [current closure and proof](integration-ledger-closed.md#pil-7
 PIL-72 is Closed. [Current closure and proof](integration-ledger-closed.md#pil-72).
 
 <a id="pil-73"></a>
-## PIL-73: Sentence-break review reaches source-bound confirmation and refresh
-
-Status: Open
-Introduced by: `recover-caption-sentence-boundaries` proposal
-Needed by: `recover-caption-sentence-boundaries`
-Change record: [ICL-2](../openspec/changes/recover-caption-sentence-boundaries/integration-ledger.md#icl-2)
-Required closure:
-- Connect the backend candidate, bounded original audio, typed save route/client and Narration control to cached publication. Guard ambiguous, unavailable and stale evidence and preserve existing wording and numeric review modes.
-- Owner: Phase 2 tasks 3.1–4.1.
-Verification:
-- Planned browser and route scenarios for full playback, save, stale and duplicate requests, reload, cached refresh and ordinary recovery when an excerpt or candidate is unavailable.
+PIL-73 is Closed. [Current closure and proof](integration-ledger-closed.md#pil-73).
 
 <a id="pil-74"></a>
-## PIL-74: Caption sentence-break decisions participate in downstream freshness
-
-Status: In progress
-Introduced by: `recover-caption-sentence-boundaries` proposal
-Needed by: `recover-caption-sentence-boundaries`
-Change record: [ICL-3](../openspec/changes/recover-caption-sentence-boundaries/integration-ledger.md#icl-3)
-Required closure:
-- Carry the current caption identity from automatic inference and listening confirmation through production timeline and render-package freshness, and retain separate acoustic-cut verification and immutable approved history.
-- Owner: Phase 1 task 2.2 and Phase 2 task 4.2.
-Verification:
-- Automatic caption identity propagation, approved history preservation, and independent acoustic rejection verified. Phase 2 task 4.2 owns listening-confirmation freshness. [Downstream runtime evidence](../openspec/changes/recover-caption-sentence-boundaries/evidence/phase-1.md#task-22)
+PIL-74 is Closed. [Current closure and proof](integration-ledger-closed.md#pil-74).

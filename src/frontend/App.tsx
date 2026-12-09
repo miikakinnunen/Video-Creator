@@ -2099,7 +2099,7 @@ function narrationDiagnosticKey(value: ShellNarrationIssueDto | ShellNarrationWa
     return JSON.stringify([value.boundaryDiagnostic.diagnosticId, value.code, value.spanId]);
   }
   // The same wire diagnostic can arrive from independent reads with fields in a different order.
-  return JSON.stringify(value, (key, field: unknown) => key === "audioPreviewId" || key === "wordingReview" || key === "wordingReviewKind" ? undefined : isRecord(field) && !Array.isArray(field)
+  return JSON.stringify(value, (key, field: unknown) => key === "audioPreviewId" || key === "wordingReview" || key === "wordingReviewKind" || key === "sentenceBreakReview" ? undefined : isRecord(field) && !Array.isArray(field)
     ? Object.fromEntries(Object.entries(field).sort(([a], [b]) => a.localeCompare(b))) : field);
 }
 
@@ -2196,7 +2196,9 @@ function NarrationReplacementDetails({ apiClient, projectId, warning, historical
     <p>Original word IDs: {replacement.sourceWordIds.join(", ") || "none; supported by the original anchor gap"}</p>
     {replacement.inferredSentenceBreaks?.map(({ approvedTokenIndex, before, after }) =>
       <p key={approvedTokenIndex}>Inferred sentence break between original words {before.wordId} and {after.wordId} ({before.endSeconds.toFixed(3)}–{after.startSeconds.toFixed(3)} seconds).</p>)}
-    <p>Listen to this interval before accepting the spoken audio. Caption correction preserves the audio.</p>
+    {replacement.confirmedSentenceBreak
+      ? <p>Confirmed sentence break between original words {replacement.confirmedSentenceBreak.before.wordId} and {replacement.confirmedSentenceBreak.after.wordId}.</p>
+      : <p>Listen to this interval before accepting the spoken audio. Caption correction preserves the audio.</p>}
   </details>;
 }
 
@@ -2227,8 +2229,13 @@ function NarrationIssueDetails({ issue, apiClient, projectId }: {
       {issue.requiredDurationSeconds === undefined ? null : <p>Required display time: {issue.requiredDurationSeconds} seconds.</p>}
       {issue.expectedSpokenText === undefined ? null : <p>Expected spoken wording: {issue.expectedSpokenText}</p>}
       {issue.conflict === undefined ? null : <>
-        <p>Observed: {issue.conflict.observedText || "(no recognized words)"}</p>
-        <p>Approved: {issue.conflict.approvedText || "(no approved words)"}</p>
+        {issue.sentenceBreakReview ? <>
+          <p>Observed passage: {issue.sentenceBreakReview.observedPassage}</p>
+          <p>Proposed passage: {issue.sentenceBreakReview.approvedPassage}</p>
+        </> : <>
+          <p>Observed: {issue.conflict.observedText || "(no recognized words)"}</p>
+          <p>Approved: {issue.conflict.approvedText || "(no approved words)"}</p>
+        </>}
         <p>Reason: {issue.conflict.reason}</p>
         {issue.conflict.startSeconds === undefined || issue.conflict.endSeconds === undefined ? null
           : <p>Source support: {issue.conflict.startSeconds}–{issue.conflict.endSeconds} seconds.</p>}
@@ -2237,6 +2244,8 @@ function NarrationIssueDetails({ issue, apiClient, projectId }: {
         {issue.audioPreviewId && <CaptionWarningPlayer key={`${projectId}:${issue.audioPreviewId}`}
           apiClient={apiClient} projectId={projectId} previewId={issue.audioPreviewId} wordingReview={issue.wordingReview}
           wordingReviewKind={issue.wordingReviewKind} />}
+        {issue.conflict.sentenceBreakCandidate && !issue.wordingReview
+          && <p>Sentence-break confirmation is unavailable. Reload Narration &amp; Subtitles once the original recording is available.</p>}
         <p>Retry subtitle timing if recognition is wrong. If the speech is wrong, regenerate only the affected narration segment, then generate timing again.</p>
       </>}
       {issue.remediation === undefined ? null : <p>{issue.remediation}</p>}

@@ -486,12 +486,20 @@ export interface ShellPlaceholderDto {
   readonly waitingOnStage?: ReviewableArtifactStageId;
 }
 
+/** Explicit decision for the combined review. An omitted decision denotes an existing wording or number review. */
+export type CaptionWordingDecision = "wording-and-sentence-break";
+
 /** Narration/subtitle issue DTO safe for backend, frontend, and CLI display. */
 export interface ShellNarrationIssueDto extends NumericSpeechIssueDetails {
   /** Opaque binding for the original audio behind a current caption conflict. */
   readonly audioPreviewId?: string;
   readonly wordingReview?: "available" | "accepted";
-  readonly wordingReviewKind?: "wording" | "equivalent-number";
+  readonly wordingReviewKind?: "wording" | "equivalent-number" | CaptionWordingDecision;
+  /** Passages covered by the verified excerpt for a combined wording and break review. */
+  readonly sentenceBreakReview?: {
+    readonly observedPassage: string;
+    readonly approvedPassage: string;
+  };
   /** The timing reader verified the cache for this migration. The action revalidates it on use. */
   readonly alignmentRecovery?: "reuse-current";
   readonly boundaryId?: string;

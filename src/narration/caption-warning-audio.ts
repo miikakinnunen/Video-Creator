@@ -4,6 +4,7 @@ import { isDeepStrictEqual } from "node:util";
 import { containedProjectFile, readContainedProjectFile } from "../filesystem/contained-project-files.js";
 import { hashPcmFile, inspectPcmWave, pcmWaveHeader, readPcmBytes } from "../filesystem/pcm-wave.js";
 import { hashText } from "../schemas/manifest-serialization.js";
+import { speechLexicalSpans } from "../shared/speech-lexical-spans.js";
 import type { CaptionCorrespondenceConflict, NarrationStateFile, NarrationWarning, SpeechTimingSegment } from "./index.js";
 import { hashApprovedSpeechText, type ProductionSpeechTimingFailure } from "./production-speech-timing-service.js";
 import { hashSpeechTiming, validateReusableRawSpeechTiming } from "./speech-timing.js";
@@ -28,6 +29,7 @@ interface CaptionConflictPreview {
   readonly audioHash: string;
   readonly rawTimingHash: string;
   readonly wordingReviewKind?: ReturnType<typeof captionWordingReviewKind>;
+  readonly sentenceBreakReview?: { readonly observedPassage: string; readonly approvedPassage: string };
 }
 
 /** Match the saved blocker to its original alignment and the current narration version. */
@@ -56,17 +58,55 @@ export async function readCaptionConflictPreviews(projectPath: string, state: Na
           measured.audioArtifactRef !== segment.media.artifactRef || measured.durationSeconds !== segment.media.durationSeconds) return [];
       const range = measuredConflictRange(measured, conflict);
       if (!range) return [];
-      const previewId = hashText(JSON.stringify([projectId, version.version, version.hash, failure.rawTimingHash, segmentId, conflict]));
       const kind = captionWordingReviewKind(conflict);
       const reviewed = segment.speechPlan?.plan.sourceMap.some(mapping => mapping.selectionReason === "reviewed"
         && mapping.displayRange.start < conflict.approvedRange.characterEnd && mapping.displayRange.end > conflict.approvedRange.characterStart);
-      return [{ previewId, segmentId, conflict, range, audioHash: measured.inputAudioHash,
+      const sentenceBreak = !reviewed && code === "caption-correspondence-unresolved"
+        ? measuredSentenceBreakReview(measured, segment.text, conflict, range) : undefined;
+      const previewId = hashText(JSON.stringify([projectId, version.version, version.hash, failure.rawTimingHash, segmentId, conflict,
+        ...(sentenceBreak ? [state.scriptApproval.approvalId, measured.audioArtifactRef, measured.inputAudioHash] : [])]));
+      return [{ previewId, segmentId, conflict, range: sentenceBreak?.range ?? range, audioHash: measured.inputAudioHash,
+        ...(sentenceBreak ? { sentenceBreakReview: sentenceBreak.passages } : {}),
         rawTimingHash: failure.rawTimingHash, wordingReviewKind: !reviewed && (code === "caption-correspondence-unresolved" ||
           (code === "numeric-semantic-conflict" && kind === "equivalent-number")) ? kind : undefined }];
     });
   } catch {
     return [];
   }
+}
+
+function measuredSentenceBreakReview(segment: SpeechTimingSegment, approvedText: string,
+  conflict: CaptionCorrespondenceConflict, mismatch: ClipRange) {
+  const candidate = conflict.sentenceBreakCandidate;
+  if (!candidate || !conflict.sourceWordIds.length) return;
+  const words = segment.phrases.flatMap(phrase => (phrase.words ?? [])
+    .map(word => ({ ...word, phraseId: phrase.phraseId })));
+  const beforeIndex = words.findIndex(word => word.wordId === candidate.before.wordId && word.phraseId === candidate.before.phraseId);
+  if (beforeIndex < 0) return;
+  const before = words[beforeIndex], after = words[beforeIndex + 1];
+  if (!after || after.wordId !== candidate.after.wordId || after.phraseId !== candidate.after.phraseId ||
+      before.wordId === after.wordId || before.endSeconds !== candidate.before.endSeconds ||
+      after.startSeconds !== candidate.after.startSeconds || before.endSeconds > after.startSeconds ||
+      before.startSeconds >= before.endSeconds || after.startSeconds >= after.endSeconds) return;
+
+  const tokens = speechLexicalSpans(approvedText);
+  const left = tokens[candidate.approvedTokenIndex - 1], right = tokens[candidate.approvedTokenIndex];
+  if (!left || !right || candidate.approvedCharacterIndex < left.end || candidate.approvedCharacterIndex >= right.start ||
+      !/[.!?]/u.test(approvedText[candidate.approvedCharacterIndex])) return;
+
+  const firstWord = Math.min(beforeIndex, words.findIndex(word => word.wordId === conflict.sourceWordIds[0]));
+  const lastWord = Math.max(beforeIndex + 1, words.findIndex(word => word.wordId === conflict.sourceWordIds.at(-1)));
+  const range = { startSeconds: Math.min(mismatch.startSeconds, before.startSeconds),
+    endSeconds: Math.max(mismatch.endSeconds, after.endSeconds) };
+  if (firstWord < 0 || range.startSeconds < 0 || range.endSeconds > segment.durationSeconds) return;
+  const { characterStart, characterEnd } = conflict.approvedRange;
+  return {
+    range,
+    passages: {
+      observedPassage: words.slice(firstWord, lastWord + 1).map(word => word.text).join(" "),
+      approvedPassage: approvedText.slice(Math.min(characterStart, left.start), Math.max(characterEnd, right.end)).trim()
+    }
+  };
 }
 
 function measuredConflictRange(segment: SpeechTimingSegment, conflict: CaptionCorrespondenceConflict): ClipRange | undefined {

@@ -40,7 +40,7 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
     return blocked(undefined, "Script and measured section coverage differ.");
   const replacements: AnchoredCaptionReplacement[] = [], corrections: SpeechTimingCorrection[] = [], effectiveSegments: EffectiveCaptionSegment[] = [];
   let usedBundledSubstitution = false;
-  let usedInferredSentenceBreak = false;
+  let usedSentenceBreakSupport = false;
   // Retain the existing individually measured spelling and reviewed expression
   // family. Its frozen validator proves original anchors before any corrected
   // text is used here solely to recover that already-validated mapping.
@@ -88,9 +88,10 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
       return blocked(segment.segmentId, `${match.reason} Original ${original?.phrase.phraseId ?? "missing phrase"}/${original?.word.wordId ?? "anchor gap"} at ${conflict.startSeconds ?? "unknown"}-${conflict.endSeconds ?? "unknown"}s: observed “${conflict.observedText}”, approved[${match.approvedIndex}] “${conflict.approvedText}”.`, conflict);
     }
     if (match.usedBundledSubstitution) usedBundledSubstitution = true;
-    const inferredBreaks = match.groups.flatMap(group => group.inferredSentenceBreaks ?? []);
-    if (inferredBreaks.length) usedInferredSentenceBreak = true;
-    const inferredBreakWordIds = new Set(inferredBreaks.flatMap(row => [row.before.wordId, row.after.wordId]));
+    const supportedBreaks = match.groups.flatMap(group => group.wordingAcceptance?.confirmedSentenceBreak
+      ? [group.wordingAcceptance.confirmedSentenceBreak] : group.inferredSentenceBreaks ?? []);
+    if (supportedBreaks.length) usedSentenceBreakSupport = true;
+    const breakWordIds = new Set(supportedBreaks.flatMap(row => [row.before.wordId, row.after.wordId]));
     // Nonlexical measured words supply display text and timing, never anchors.
     // Locate them only in the exact approved gap between correspondence groups.
     const symbols: { word: SpeechTimingWord; phraseId: string; approvedRange: ApprovedCaptionRange }[] = [];
@@ -205,6 +206,7 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
             observedText: words.map(w => w.text).join(" "), sourceWordIds, sourcePhraseIds,
             startSeconds, endSeconds, beforeAnchors, afterAnchors, position, ...breakProof,
             ...(group.wordingAcceptance ? { wordingAcceptanceId: group.wordingAcceptance.id } : {}),
+            ...(group.wordingAcceptance?.confirmedSentenceBreak ? { confirmedSentenceBreak: group.wordingAcceptance.confirmedSentenceBreak } : {}),
             ...(group.wordingAcceptance?.equivalentNumber ? { equivalentNumberConfirmed: true as const } : {}),
             supportBasis: words.length ? "measured-words" : "anchor-gap", ...(sentenceEnvelope ? { sentenceEnvelope } : {}) });
           if (approvedText) units.push({ ...common, kind: "replacement-span", spanId });
@@ -217,7 +219,7 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
           return blocked(segment.segmentId, `A spelling replacement requires individual measured words: observed “${words[0].text}”, approved “${approvedText}”.`);
         const reviewedBundle = group.kind === "reviewed-equivalence" && (numeric || source.length !== group.approvedEnd - group.approvedStart);
         const legacyWord = words.length === 1 ? legacySegment?.phrases.flatMap(p => p.words ?? []).find(w => w.wordId === words[0].wordId) : undefined;
-        const text = options.numericPolicy || words.some(word => inferredBreakWordIds.has(word.wordId))
+        const text = options.numericPolicy || words.some(word => breakWordIds.has(word.wordId))
           ? approvedText : legacyWord?.text ?? (reviewedBundle ? words.map(w => w.text).join(" ") : approvedText);
         const existing = legacyCorrections.find(c => words.length === 1 && c.wordId === words[0].wordId);
         if (existing) corrections.push(existing);
@@ -244,7 +246,7 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
       ...(usedBundledSubstitution ? { bundledSubstitutionSupport: "whole-measured-word-v1" } : {}),
       ...(options.lookPastNumericEquivalences ? { numericAnchorContext: "verified-expression-v1" } : {}),
       ...(options.combineNearbyConflicts ? { nearbyConflictSupport: "exact-connector-v1" } : {}),
-      ...(usedInferredSentenceBreak ? { sentenceBreakSupport: "original-measured-context-v1" } : {}),
+      ...(usedSentenceBreakSupport ? { sentenceBreakSupport: "original-measured-context-v1" } : {}),
       maxConflictTokens: 4, maxSupportSeconds: 3, minimumOriginalAnchors: 4, anchorWindowTokens: 8
     }, corrections, replacements, effectiveSegments };
   const segments = raw.segments.map(segment => ({ ...segment, phrases: segment.phrases.map(phrase => {

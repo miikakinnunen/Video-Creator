@@ -1363,3 +1363,29 @@ Required closure:
 - Wire bounded break inference, proof replay and correction diagnostics through ordinary subtitle timing, cached refresh, preview/reload and subtitle exports. Preserve raw recognition, WAV bytes and earlier-policy artifacts.
 Verification:
 - Default timing, provider-free cached refresh, preview/reload and JSON/SRT/VTT expose verified sentence-break evidence while preserving WAV, raw alignment and earlier replay. [Runtime and closure evidence](../openspec/changes/recover-caption-sentence-boundaries/evidence/phase-1.md#task-21)
+
+<a id="pil-73"></a>
+## PIL-73: Sentence-break review reaches source-bound confirmation and refresh
+
+Status: Closed
+Introduced by: `recover-caption-sentence-boundaries` proposal
+Needed by: `recover-caption-sentence-boundaries`
+Change record: [ICL-2](../openspec/changes/recover-caption-sentence-boundaries/integration-ledger.md#icl-2)
+Required closure:
+- Connect the backend candidate, bounded original audio, typed save route/client and Narration control to cached publication. Guard ambiguous, unavailable and stale evidence and preserve existing wording and numeric review modes.
+- Owner: Phase 2 tasks 3.1–4.1.
+Verification:
+- Verified current and unavailable playback, source-bound confirmation, cached publication across restart, older review modes, and real browser progression through export. [Browser proof](../openspec/changes/recover-caption-sentence-boundaries/evidence/phase-2.md#task-41) · [Closure audit](../openspec/changes/recover-caption-sentence-boundaries/evidence/phase-2.md#integration-closure-audit)
+
+<a id="pil-74"></a>
+## PIL-74: Caption sentence-break decisions participate in downstream freshness
+
+Status: Closed
+Introduced by: `recover-caption-sentence-boundaries` proposal
+Needed by: `recover-caption-sentence-boundaries`
+Change record: [ICL-3](../openspec/changes/recover-caption-sentence-boundaries/integration-ledger.md#icl-3)
+Required closure:
+- Carry the current caption identity from automatic inference and listening confirmation through production timeline and render-package freshness, and retain separate acoustic-cut verification and immutable approved history.
+- Owner: Phase 1 task 2.2 and Phase 2 task 4.2.
+Verification:
+- Automatic and confirmed caption identities reach timeline and package freshness, preserve approved history and require independent cut evidence. [Automatic proof](../openspec/changes/recover-caption-sentence-boundaries/evidence/phase-1.md#task-22) · [Confirmed-break proof](../openspec/changes/recover-caption-sentence-boundaries/evidence/phase-2.md#confirmed-break-downstream-proof)

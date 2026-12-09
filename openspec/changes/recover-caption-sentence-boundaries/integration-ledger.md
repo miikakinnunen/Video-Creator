@@ -24,23 +24,23 @@ Verification:
 <a id="icl-2"></a>
 #### ICL-2: Sentence-break review reaches source-bound confirmation and refresh
 
-Status: Open
+Status: Closed
 Project row: PIL-73
 Source: [Design](design.md) and [implementation tasks](tasks.md)
 Needed by: Phase 2 tasks 3.1–4.1
 Required closure:
 - Connect the backend candidate, bounded original audio, typed save route/client and Narration control to cached publication. Guard ambiguous, unavailable and stale evidence and preserve existing wording and numeric review modes.
 Verification:
-- Planned browser and route scenarios for full playback, save, stale and duplicate requests, reload, cached refresh and ordinary recovery when an excerpt or candidate is unavailable.
+- Verified current and unavailable playback, the source-bound save, cached publication across restart, existing wording and numeric modes, and the real browser flow through subtitle export and progression. [Browser proof](evidence/phase-2.md#task-41) · [Closure audit](evidence/phase-2.md#integration-closure-audit)
 
 <a id="icl-3"></a>
 #### ICL-3: Caption sentence-break decisions participate in downstream freshness
 
-Status: In progress
+Status: Closed
 Project row: PIL-74
 Source: [Design](design.md) and [implementation tasks](tasks.md)
 Needed by: Phase 1 task 2.2 and Phase 2 task 4.2
 Required closure:
 - Carry the current caption identity from automatic inference and listening confirmation through production timeline and render-package freshness, and retain separate acoustic-cut verification and immutable approved history.
 Verification:
-- Automatic caption identity propagation, approved history preservation, and independent acoustic rejection verified. Phase 2 task 4.2 owns listening-confirmation freshness. [Downstream runtime evidence](evidence/phase-1.md#task-22)
+- Automatic and confirmed caption identities reach timeline and package freshness, preserve approved history and require independent cut evidence. [Automatic proof](evidence/phase-1.md#task-22) · [Confirmed-break proof](evidence/phase-2.md#confirmed-break-downstream-proof)

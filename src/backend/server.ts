@@ -646,11 +646,16 @@ export function createLocalShellServer(
     } finally { cancellation.dispose(); }
   });
 
-  server.post<{ Params: { projectId: string; previewId: string }; Body: { listened: true } }>(
+  server.post<{ Params: { projectId: string; previewId: string };
+    Body: { listened: true; decision?: import("../shared/shell-contracts.js").CaptionWordingDecision } }>(
     "/api/projects/:projectId/narration/caption-wording/:previewId/accept", async (request, reply) => {
-      if (!/^sha256:[a-f0-9]{64}$/.test(request.params.previewId) || request.body?.listened !== true || Object.keys(request.body).length !== 1)
+      const body = request.body;
+      if (!/^sha256:[a-f0-9]{64}$/.test(request.params.previewId) || body?.listened !== true ||
+          (body.decision !== undefined && body.decision !== "wording-and-sentence-break") ||
+          Object.keys(body).length !== (body.decision ? 2 : 1))
         return reply.code(400).send({ message: "Listen to the complete current excerpt before accepting the approved wording." });
-      const result = await dependencies.narration?.acceptCaptionWording?.(request.params);
+      const result = await dependencies.narration?.acceptCaptionWording?.(
+        body.decision ? { ...request.params, decision: body.decision } : request.params);
       if (!result) return reply.code(501).send({ message: "Caption wording review is unavailable." });
       return result.status === "accepted" ? result : reply.code(result.status === "stale" ? 409 : 503).send(result);
     });
