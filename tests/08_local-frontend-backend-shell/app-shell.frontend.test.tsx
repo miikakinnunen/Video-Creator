@@ -5,7 +5,7 @@ import { asProjectDiscovery } from "../33_narration-timeline-fix-and-loading-per
  * These tests exercise the React app through user-visible behavior with an
  * injected API client; they do not inspect component internals or project files.
  */
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { findProjectResumeButton, getWorkflowTab } from "../21_redesign-guided-frontend-workflow/helpers/project-browser.js";
 import { describe, expect, it, vi } from "vitest";
 
@@ -390,6 +390,62 @@ describe("App", () => {
     fireEvent.click(screen.getByRole("button", { name: "Refresh readiness" }));
     await waitFor(() => expect(readNarrationReadiness).toHaveBeenCalledWith("project-1"));
     expect(await screen.findByText("Narration audio is missing for required script segments.")).toBeTruthy();
+  });
+
+  it("locks narration submissions through generation and workflow refresh, including after a tab switch", async () => {
+    const dashboard = {
+      project: {
+        projectId: "project-1", folderName: "project-one", title: "Project One",
+        source: { kind: "topic" as const, value: "climate funding" },
+        updatedAt: "2026-06-30T12:01:00.000Z", lastValidStage: "narration_subtitles" as const, stages: []
+      },
+      selectedStage: "narration_subtitles" as const, providers: { selections: {}, providers: [] }, readiness: []
+    };
+    const generated = { status: "generated" as const, state: {} as never };
+    let finishGeneration!: (value: typeof generated) => void;
+    let finishRefresh!: (value: typeof dashboard) => void;
+    const generation = new Promise<typeof generated>(resolve => { finishGeneration = resolve; });
+    const refresh = new Promise<typeof dashboard>(resolve => { finishRefresh = resolve; });
+    const generateNarration = vi.fn(() => generation);
+    const regenerateNarrationSegment = vi.fn();
+    render(<App apiClient={createApiClient({
+      openProject: vi.fn().mockResolvedValueOnce(dashboard).mockReturnValueOnce(refresh),
+      readNarrationPreview: async () => ({ status: "ready", warnings: [], segments: [
+        { segmentId: "script-hook", sourceLabel: "hook", textPreview: "Hook text.", status: "pending", warnings: [] }
+      ] }),
+      generateNarration,
+      regenerateNarrationSegment
+    })} />);
+
+    fireEvent.click(await findProjectResumeButton("Project One"));
+    const generate = () => screen.getByRole<HTMLButtonElement>("button", { name: "Generate narration" });
+    const regenerate = () => screen.getByRole<HTMLButtonElement>("button", { name: "Regenerate script-hook" });
+    await screen.findByText("Hook text.");
+    act(() => {
+      fireEvent.click(generate());
+      fireEvent.click(generate());
+      fireEvent.click(regenerate());
+    });
+    expect(generateNarration).toHaveBeenCalledExactlyOnceWith("project-1");
+    expect(regenerateNarrationSegment).not.toHaveBeenCalled();
+    expect(screen.getByText("Generating narration…")).toBeTruthy();
+    expect(screen.queryByText("Loading Narration & Subtitles")).toBeNull();
+    expect(regenerate().disabled).toBe(true);
+
+    fireEvent.click(getWorkflowTab("Sources"));
+    fireEvent.click(getWorkflowTab("Narration & Subtitles"));
+    await screen.findByText("Hook text.");
+    expect(generate().disabled).toBe(true);
+    fireEvent.click(generate());
+    expect(generateNarration).toHaveBeenCalledTimes(1);
+
+    await act(async () => finishGeneration(generated));
+    expect(screen.getByText("Refreshing narration readiness…")).toBeTruthy();
+    expect(screen.queryByText("Generating narration…")).toBeNull();
+    expect(generate().disabled).toBe(true);
+    await act(async () => finishRefresh(dashboard));
+    expect(generate().disabled).toBe(false);
+    expect(screen.queryByText("Refreshing narration readiness…")).toBeNull();
   });
 
   it("shows narration recovery issues without leaving controls stale", async () => {

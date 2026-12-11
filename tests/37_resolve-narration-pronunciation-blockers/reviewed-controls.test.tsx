@@ -90,3 +90,21 @@ it("ignores a save from an earlier source and holds a stale revision until reloa
   fireEvent.click(screen.getByRole("button", { name: "Reload pronunciation state" }));
   await waitFor(() => expect(save.disabled).toBe(false));
 });
+
+it("surfaces saved wording when a refresh finds a blocker for its exact occurrence", async () => {
+  const model = state(reviewedPhrases.date.source, "hook");
+  const result = saved(model, { kind: "as-written" });
+  const apiClient = { readNumericSpeech: vi.fn(async () => result.state) } as unknown as ShellApiClient;
+  const props = { apiClient, projectId: "project", disabled: false, onChanged: async () => {} };
+  const { rerender } = render(<NumericSpeechPanel {...props} sourceVersion="before" />);
+  expect(await screen.findByRole("button", { name: "Optional pronunciation overrides (1)" })).toBeTruthy();
+  expect(screen.queryByRole("group", { name: /Pronunciation hook/ })).toBeNull();
+
+  const issue = { code: "numeric-pronunciation-required", message: "Review this wording against the recording.",
+    segmentId: "hook", expressionId: model.expressions[0].expression.expressionId };
+  rerender(<NumericSpeechPanel {...props} sourceVersion="after" issues={[issue]} />);
+  const card = within(await screen.findByRole("group", { name: /Pronunciation hook/ }));
+  expect(card.getByText("Action required: pronunciation review")).toBeTruthy();
+  expect(card.getByText(issue.message)).toBeTruthy();
+  await waitFor(() => expect(screen.queryByText("Loading pronunciation…")).toBeNull());
+});
