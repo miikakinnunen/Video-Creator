@@ -11,7 +11,7 @@ import { createShellApiClient } from "../../src/frontend/api-client.js";
 import { createNodeInspectionExecutor } from "../../src/render/node-inspection-executor.js";
 import type { InspectionDiagnosticEvent } from "../../src/diagnostics/read-inspection.js";
 import type { RenderPreflightResult } from "../../src/render/index.js";
-import type { RenderInspectionExecutor } from "../../src/render/render-inspection.js";
+import { renderInspectionBudgetMs, type RenderInspectionExecutor } from "../../src/render/render-inspection.js";
 import { createStoryboardRendererDependenciesFixture, renderFixtureProjectId as projectId } from "../10_storyboard-renderer-output/fixtures/render-fixtures.js";
 
 function deferred<T>() {
@@ -110,7 +110,7 @@ describe("default bounded inspection wiring", () => {
     const busy = await client.readRenderStage(projectId);
     expect(busy.preflight).toMatchObject({ state: "blocked", data: { blockingIssues: [expect.objectContaining({ code: "inspection-busy" })] } });
     expect(busy.outputs).toEqual({ state: "available", data: { status: "available", outputs: [output] } });
-    await vi.advanceTimersByTimeAsync(59_999);
+    await vi.advanceTimersByTimeAsync(renderInspectionBudgetMs - 1);
     let finished = false; void pending.then(() => { finished = true; });
     await vi.advanceTimersByTimeAsync(0); expect(finished).toBe(false);
     await vi.advanceTimersByTimeAsync(1);
@@ -118,7 +118,7 @@ describe("default bounded inspection wiring", () => {
     expect(events.filter(event => event.operation === "preflight" && event.event === "settled" && event.parentSpanId === undefined)
       .map(event => event.cancelled)).toContain(true);
     expect(response.preflight).toMatchObject({ state: "blocked", data: { blockingIssues: expect.arrayContaining([
-      expect.objectContaining({ code: "inspection-timeout", check: "disk", budgetMs: 60_000, elapsedMs: 60_000, recovery: "retry-readiness-check" })
+      expect.objectContaining({ code: "inspection-timeout", check: "disk", budgetMs: 300_000, elapsedMs: 300_000, recovery: "retry-readiness-check" })
     ]) } });
     expect(response.attempt.state).toBe("empty");
     expect(response.logs.state).toBe("available");

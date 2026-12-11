@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { renderInspectionBudgetMs } from "../../src/render/render-inspection.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "../../src/frontend/App.js";
 import type { ApprovalRecord } from "../../src/approvals/index.js";
@@ -157,7 +158,7 @@ describe.each(actions)("%s acknowledgment and independently owned refresh", acti
       const value = await read(...args);
       if (mode === "transport") throw new Error("Readiness connection failed. Retry the readiness check.");
       const failure = { ...busyResource, code: mode === "timeout" ? "inspection-timeout" : "inspection-busy",
-        elapsedMs: mode === "timeout" ? 60_000 : 5, message: mode === "timeout" ? "package-inspection timed out. Retry the readiness check." : busyResource.message };
+        elapsedMs: mode === "timeout" ? renderInspectionBudgetMs : 5, message: mode === "timeout" ? "package-inspection timed out. Retry the readiness check." : busyResource.message };
       return { ...value, packagePreview: { ...value.packagePreview, ...failure },
         packageReadiness: { ...value.packageReadiness, ...failure }, packageApproval: { ...value.packageApproval, ...failure } };
     });
@@ -177,7 +178,7 @@ describe.each(actions)("%s acknowledgment and independently owned refresh", acti
     expect(screen.getByText("Approval: saved-approval")).toBeTruthy();
     if (mode !== "transport") {
       expect(screen.getByText("Check: package-inspection")).toBeTruthy();
-      expect(screen.getByText("Budget: 60000 ms")).toBeTruthy();
+      expect(screen.getByText(`Budget: ${renderInspectionBudgetMs} ms`)).toBeTruthy();
     }
 
     const retryRelease = deferred();
@@ -767,7 +768,7 @@ function workflow(selectedTaskId: string | undefined, mutated: boolean, action: 
 }
 
 const busyResource = {
-  state: "unavailable", code: "inspection-busy", check: "package-inspection", budgetMs: 60_000,
+  state: "unavailable", code: "inspection-busy", check: "package-inspection", budgetMs: renderInspectionBudgetMs,
   recovery: "retry-readiness-check",
   message: "package-inspection: an earlier read is still checking or cleaning up. Retry the readiness check; no package mutation is needed."
 };

@@ -5,7 +5,7 @@ import { setTimeout as pause } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi, onTestFinished } from "vitest";
 import { createProductionRenderToolAdapters, type ProductionRenderToolAdaptersDependencies } from "../../src/render/production-render-tool-adapters.js";
-import { beginRenderInspection } from "../../src/render/render-inspection.js";
+import { renderInspectionBudgetMs, beginRenderInspection } from "../../src/render/render-inspection.js";
 import { runToolDiscovery, ToolDiscoveryFailure } from "../../src/render/node-tool-discovery.js";
 
 const project = { projectId: "discovery-project" };
@@ -28,7 +28,7 @@ describe("bounded tool discovery", () => {
     const run = vi.fn(async () => ({ exitCode: 0, stdout: "ffprobe version 7.1", stderr: "" }));
     let now = 0;
     const operation = beginRenderInspection(project, { policy: { now: () => now }, checkTool: () => tools(run).ffprobe.check(project),
-      read: async () => { now = 58_800; await tools(run).ffprobe.check(project); return ready; } });
+      read: async () => { now = renderInspectionBudgetMs - 1_200; await tools(run).ffprobe.check(project); return ready; } });
     await operation.result;
     await operation.settled;
     expect(run).toHaveBeenCalledWith({ command: "ffprobe", args: ["-version"] },
@@ -40,7 +40,7 @@ describe("bounded tool discovery", () => {
     let now = 0;
     let check: unknown;
     const operation = beginRenderInspection(project, { policy: { now: () => now }, checkTool: () => tools(run).ffmpeg.check(project),
-      read: async () => { now = 60_000; check = await tools(run).ffmpeg.check(project); return ready; } });
+      read: async () => { now = renderInspectionBudgetMs; check = await tools(run).ffmpeg.check(project); return ready; } });
     await operation.result;
     await operation.settled;
     expect(run).not.toHaveBeenCalled();

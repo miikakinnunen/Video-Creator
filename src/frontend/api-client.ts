@@ -39,6 +39,7 @@ import type {
   ShellProjectDiscoveryDto,
   ShellProductionWorkflowDto,
   ShellProviderSummaryDto,
+  ShellRenderAttemptObservationDto,
   ShellRenderLogsDto,
   ShellRenderOutputDiscoveryDto,
   ShellRenderPreflightDto,
@@ -208,6 +209,8 @@ export interface ShellApiClient extends BoundaryReviewClient {
   startRender(projectId: string): Promise<ShellStartRenderResponseDto>;
   /** Reads current or latest storyboard render status. */
   readRenderStatus(projectId: string): Promise<ShellRenderStatusDto>;
+  /** Observes the project's durable current attempt on an abortable, dedicated read. */
+  readRenderAttemptObservation(projectId: string, options?: { readonly signal?: AbortSignal }): Promise<ShellRenderAttemptObservationDto>;
   /** Reads preserved storyboard render logs. */
   readRenderLogs(projectId: string): Promise<ShellRenderLogsDto>;
   /** Discovers current storyboard render outputs for the Outputs tab. */
@@ -468,6 +471,21 @@ export function createShellApiClient(options: ShellApiClientOptions = {}): Shell
     readRenderPreflight: (projectId, options) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/render/preflight`, { signal: options?.signal }),
     startRender: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/render/start`, { method: "POST" }),
     readRenderStatus: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/render/status`),
+    async readRenderAttemptObservation(projectId, options) {
+      try {
+        return await request<ShellRenderAttemptObservationDto>(
+          fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/render/attempt-observation`, { signal: options?.signal }
+        );
+      } catch (error) {
+        if (error instanceof ShellApiError && error.statusCode === 503 && record(error.payload)) {
+          const { status, code, message, projectId: responseProjectId } = error.payload;
+          if (status === "unavailable" && code === "renderer-unavailable" && typeof message === "string" && responseProjectId === projectId) {
+            return { status, code, message, projectId };
+          }
+        }
+        throw error;
+      }
+    },
     readRenderLogs: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/render/logs`),
     discoverRenderOutputs: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/outputs`),
     buildOutputMediaUrl: (identity) => outputDeliveryUrl(baseUrl, identity, "video", "media"),

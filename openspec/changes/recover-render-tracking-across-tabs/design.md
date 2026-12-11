@@ -20,6 +20,8 @@ The shell currently polls the aggregate production workflow from the Render tab.
 
 Expose a typed project-scoped GET at `/api/projects/:projectId/render/attempt-observation` through the default renderer and shell client. Reuse durable attempt lookup and restart reconciliation. Return the project identity and the lifecycle status, attempt ID, stage, timestamps and recovery evidence when available. Model no attempt, blocked repository state and unavailable renderer explicitly. Keep the existing status route for callers that need its combined attempt/output response. The aggregate workflow would repeat package and quality inspection, and the existing status route would repeat output discovery. The new reader can use the current repository without either recurring cost.
 
+Steady-state observation performs zero writes. Discovery of a foreign-owned active attempt may run the existing restart repair, which durably records the interruption and appends its diagnostic log entry. This repair is the only permitted write on this GET.
+
 ### Let the selected project own the observer
 
 Seed it with authoritative active-attempt evidence from Start (including an existing active-attempt response) or a normal Render read. Keep one observer per selected project, with project, attempt and generation guards on every update. Existing project-open or stage data may seed observation only when it contains exact active-attempt evidence. Returning to a project can acquire a fresh seed. A recommendation, a coarse dashboard stage state, or absence of an attempt in a failed read gives no observation authority.

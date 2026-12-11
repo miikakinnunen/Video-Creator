@@ -17,6 +17,7 @@ import type { ShellPackageMutationFeedback } from "./app-state.js";
 import { usePackageAction, type PackageActionState, type PackageMutationRunner } from "./use-package-action.js";
 import { PackageEvidencePanel, type PackageEvidenceFreshness } from "./package-evidence-panel.js";
 import { assessmentRecord, isAssessmentStatus, trackAssessment, defaultAssessmentTrackingOptions, type AssessmentObservation, type AssessmentTrackingOptions } from "./assessment-tracker.js";
+import { isActiveRenderAttempt, readObservedRenderAttempt, useRenderObservation, type TrackedRenderAttempt } from "./use-render-observation.js";
 import { ShellApiError } from "./api-client.js";
 import type { ShellApiClient } from "./api-client.js";
 import { CaptionWarningPlayer } from "./caption-warning-player.js";
@@ -142,6 +143,7 @@ export function App({
 
   function returnToBrowser(): void {
     navigationRequest.current = ++requestSequence.current;
+    renderTracking.clear();
     writePackageTaskIdToUrl(undefined, "replace");
     dispatch({ type: "return-to-browser", requestId: navigationRequest.current });
   }
@@ -157,6 +159,8 @@ export function App({
   }, [apiClient]);
 
   const selectedProjectId = state.dashboard?.project.projectId;
+  const renderTracking = useRenderObservation(apiClient.readRenderAttemptObservation, selectedProjectId, state.selectedStage === "render", renderPollIntervalMs);
+  const { seed: seedRenderObservation, version: renderObservationVersion } = renderTracking;
   const packageTaskSelection = state.packageTaskSelection;
   const selectedPackageTaskId = packageTaskSelection !== undefined && packageTaskSelection.projectId === selectedProjectId
     ? packageTaskSelection.taskId
@@ -205,10 +209,15 @@ export function App({
 
     let active = true;
     const readSequence = ++stageReadSequence.current;
+    const navigation = navigationRequest.current;
+    const observationVersion = renderObservationVersion.current;
     dispatch({ type: "stage-action-start" });
     void loadStageData(apiClient, selectedProjectId, state.selectedStage, selectedPackageTaskId)
       .then((stageData) => {
         if (active && readSequence === stageReadSequence.current) {
+          if (state.selectedStage === "render" && navigation === navigationRequest.current) {
+            seedRenderObservation(selectedProjectId, readExactRenderAttempt(stageData, selectedProjectId), { version: observationVersion });
+          }
           dispatch({ type: "stage-load-success", stageData });
         }
       })
@@ -221,7 +230,7 @@ export function App({
     return () => {
       active = false;
     };
-  }, [apiClient, selectedPackageTaskId, selectedProjectId, state.selectedStage]);
+  }, [apiClient, renderObservationVersion, seedRenderObservation, selectedPackageTaskId, selectedProjectId, state.selectedStage]);
 
   useEffect(() => {
     if (selectedProjectId === undefined) return;
@@ -244,37 +253,6 @@ export function App({
     dispatch({ type: "select-package-task", projectId: selectedProjectId, taskId: recommendedTaskId });
     writePackageTaskIdToUrl(recommendedTaskId, "replace");
   }, [selectedPackageTaskId, selectedProjectId, state.selectedStage, state.stageData]);
-
-  useEffect(() => {
-    if (
-      selectedProjectId === undefined ||
-      state.selectedStage !== "render" ||
-      !isActiveRenderStageData(state.stageData)
-    ) {
-      return;
-    }
-
-    let active = true;
-    const timer = setTimeout(() => {
-      const readSequence = ++stageReadSequence.current;
-      void loadStageData(apiClient, selectedProjectId, "render", selectedPackageTaskId)
-        .then((stageData) => {
-          if (active && readSequence === stageReadSequence.current) {
-            dispatch({ type: "stage-load-success", stageData });
-          }
-        })
-        .catch((error: unknown) => {
-          if (active && readSequence === stageReadSequence.current) {
-            dispatch({ type: "route-error", message: safeShellErrorMessage(error) });
-          }
-        });
-    }, renderPollIntervalMs);
-
-    return () => {
-      active = false;
-      clearTimeout(timer);
-    };
-  }, [apiClient, renderPollIntervalMs, selectedPackageTaskId, selectedProjectId, state.selectedStage, state.stageData]);
 
   const projects = state.projectList?.projects ?? [];
   const loading = state.pendingActions.has("project-list");
@@ -365,8 +343,12 @@ export function App({
           : advance === "approval" && recommendedAtAction === actionStage
             ? dashboard.project.lastValidStage ?? dashboard.selectedStage : expectedStage;
       const packageTaskId = latest.packageTaskSelection?.projectId === projectId ? latest.packageTaskSelection.taskId : undefined;
+      const observationVersion = renderObservationVersion.current;
       const stageData = await loadStageData(apiClient, projectId, stageId, packageTaskId);
       if (currentState.current.dashboard?.project.projectId !== projectId || !observerCurrent()) return undefined;
+      if (stageId === "render" && currentState.current.selectedStage === expectedStage && readSequence === stageReadSequence.current) {
+        seedRenderObservation(projectId, readExactRenderAttempt(stageData, projectId), { version: observationVersion });
+      }
       dispatch(readSequence === stageReadSequence.current
         ? { type: "workflow-refresh-success", dashboard, expectedStage, stageId, stageData, requestId }
         : { type: "workflow-refresh-success", dashboard, requestId });
@@ -404,6 +386,7 @@ export function App({
 
   if (state.dashboard !== undefined) {
     const dashboard = state.dashboard;
+    const renderNavigation = navigationRequest.current;
     const stageLabel = formatStageLabel(state.selectedStage);
     const stageLoading = state.pendingActions.has("stage-action");
     const narrationActionLabel = state.selectedStage === "narration_subtitles" ? narrationPending.get(dashboard.project.projectId) : undefined;
@@ -476,6 +459,14 @@ export function App({
                 projectId={dashboard.project.projectId}
                 stageId={state.selectedStage}
                 stageData={state.stageData}
+                renderObservation={renderTracking.observation}
+                onResumeRenderTracking={renderTracking.resume}
+                onRenderStarted={(result) => {
+                  if (navigationRequest.current !== renderNavigation || currentState.current.dashboard?.project.projectId !== dashboard.project.projectId) return;
+                  if (isRecord(result) && (result.status === "started" || result.status === "active-attempt")) {
+                    seedRenderObservation(dashboard.project.projectId, result.attempt, "start");
+                  }
+                }}
                 initialImageSceneId={navigationTarget.current?.projectId === dashboard.project.projectId && navigationTarget.current.stageId === "storyboard" && navigationTarget.current.targetId.startsWith("scene-image-")
                   ? navigationTarget.current.targetId.slice("scene-image-".length) : undefined}
                 stageLoadFailed={state.routeError !== undefined && state.stageData === undefined}
@@ -612,6 +603,9 @@ interface StageContentProps {
   readonly projectId: string;
   readonly stageId: ShellStageId;
   readonly stageData: unknown;
+  readonly renderObservation?: TrackedRenderAttempt;
+  readonly onResumeRenderTracking: () => void;
+  readonly onRenderStarted: (result: unknown) => void;
   readonly stageLoadFailed: boolean;
   readonly actionDisabled: boolean;
   readonly narrationActionLabel?: string;
@@ -842,8 +836,7 @@ function stagePrimaryAction(props: StageContentProps): ReactElement | undefined 
       }
       if (next.technicalRenderAvailable) return <a className="vc-primary-action" href={next.action === "correct" ? "#quality-correction" : next.action === "review" ? "#quality-review" : "#quality-assessment"}>{next.label}</a>;
     }
-    const render = readRenderStageData(props.stageData);
-    return render.preflight.status === "ready" && !render.attemptActive
+    return canStartRender(props)
       ? <a className="vc-primary-action" href="#start-render">Start render</a>
       : undefined;
   }
@@ -2419,48 +2412,57 @@ function isNarrationSegmentPreview(value: unknown): value is ShellNarrationSegme
   );
 }
 
-function RenderTab({
-  apiClient,
-  projectId,
-  stageData,
-  actionDisabled,
-  readinessReadPending,
-  packageAuthorityBlocked,
-  onActionStart,
-  onActionComplete,
-  onActionError,
-  onRecovery,
-  selectedPackageTaskId,
-  onPackageTaskSelect,
-  packageMutationFeedback,
-  packageAction,
-  onPackageMutation,
-  onPackageReadinessRetry,
-  onPackageMutationFeedback,
-  assessmentTrackingOptions,
-  assessmentHistory,
-  assessmentResume,
-  onAssessmentStart,
-  onAssessmentRelease,
-  onAssessmentRefresh,
-  onNavigate
-}: StageContentProps): ReactElement {
+function RenderTab(props: StageContentProps): ReactElement {
+  const {
+    apiClient,
+    projectId,
+    stageData,
+    renderObservation,
+    onResumeRenderTracking,
+    onRenderStarted,
+    actionDisabled,
+    packageAuthorityBlocked,
+    onActionStart,
+    onActionComplete,
+    onActionError,
+    onRecovery,
+    selectedPackageTaskId,
+    onPackageTaskSelect,
+    packageMutationFeedback,
+    packageAction,
+    onPackageMutation,
+    onPackageReadinessRetry,
+    onPackageMutationFeedback,
+    assessmentTrackingOptions,
+    assessmentHistory,
+    assessmentResume,
+    onAssessmentStart,
+    onAssessmentRelease,
+    onAssessmentRefresh,
+    onNavigate
+  } = props;
   const data = readRenderStageData(stageData);
+  const observed = renderObservation?.attempt;
+  const status = observed === undefined ? data.status : {
+    status: observed.status,
+    attempt: observed,
+    stage: observed.stage,
+    lastStage: observed.lastStage,
+    completedAt: observed.completedAt,
+    outputRef: observed.status === "succeeded"
+      ? data.outputs.find((output) => output.attemptId === observed.attemptId)?.artifactRef : undefined,
+    recoveryMessage: observed.recovery?.message,
+    blockingIssues: observed.blockingIssues ?? []
+  };
   const blockingIssues = data.preflight.status === "unavailable" ? [] : data.preflight.blockingIssues;
   const warnings = data.preflight.status === "unavailable" ? [] : data.preflight.warnings;
-  const canStart = !actionDisabled && !readinessReadPending && !packageAuthorityBlocked
-    && (packageAction === undefined || packageAction.phase === "refreshed")
-    && packageMutationFeedback === undefined
-    && hasCurrentRenderAuthority(stageData, projectId, selectedPackageTaskId, packageAction?.identity);
-  const renderPresentation = data.status === undefined ? undefined : presentRenderAttempt({
-    status: data.status.status,
-    ...(data.status.attempt === undefined ? {} : { attemptId: data.status.attempt.attemptId }),
-    ...(data.status.stage === undefined ? {} : { stage: data.status.stage }),
-    ...(data.status.lastStage === undefined ? {} : { lastStage: data.status.lastStage }),
-    ...(data.status.completedAt === undefined ? {} : { completedAt: data.status.completedAt }),
-    ...(data.status.outputRef === undefined ? {} : { outputRef: data.status.outputRef }),
-    ...(data.status.recoveryMessage === undefined ? {} : { recoveryMessage: data.status.recoveryMessage }),
-    blockingIssueCodes: data.status.blockingIssues.map((issue) => issue.code)
+  const canStart = canStartRender(props);
+  const trackingPhase = renderObservation?.phase;
+  const lastObserved = trackingPhase === "retrying" || trackingPhase === "paused";
+  const renderPresentation = status === undefined ? undefined : presentRenderAttempt({
+    ...status,
+    attemptId: status.attempt?.attemptId,
+    blockingIssueCodes: status.blockingIssues.map((issue) => issue.code)
   });
 
   return (
@@ -2507,16 +2509,28 @@ function RenderTab({
         ))}
         {renderPresentation === undefined ? null : (
           <section aria-label="Render status" className="vc-work-inset">
-            <p>Status: {renderPresentation.label}</p>
+            <p>{lastObserved ? "Last observed status" : "Status"}: {renderPresentation.label}</p>
             {renderPresentation.attemptId === undefined ? null : <p>Attempt: {renderPresentation.attemptId}</p>}
-            {renderPresentation.currentStage === undefined ? null : <p>Current stage: {renderPresentation.currentStage}</p>}
+            {renderPresentation.currentStage === undefined ? null : <p>{lastObserved ? "Last observed stage" : "Current stage"}: {renderPresentation.currentStage}</p>}
+            {renderObservation !== undefined && trackingPhase !== "terminal" ? (
+              <>
+                <p role="status">{trackingPhase === "paused" ? "Render tracking paused"
+                  : trackingPhase === "retrying" ? "Retrying render tracking" : "Render tracking live"}</p>
+                <p>Last checked: <time dateTime={new Date(renderObservation.checkedAt).toISOString()}>
+                  {new Date(renderObservation.checkedAt).toLocaleTimeString()}
+                </time></p>
+                {trackingPhase === "paused"
+                  ? <button type="button" className="vc-secondary-action" onClick={onResumeRenderTracking}>Resume render tracking</button>
+                  : null}
+              </>
+            ) : null}
             {renderPresentation.completedAt === undefined ? null : <p>Completed at: {renderPresentation.completedAt}</p>}
             {renderPresentation.outputRef === undefined ? null : <p className="vc-work-reference">Output: {renderPresentation.outputRef}</p>}
             {renderPresentation.diagnosticLastStage === undefined ? null : (
               <p>Final step completed: {renderPresentation.diagnosticLastStage}</p>
             )}
             {renderPresentation.recoveryMessage === undefined ? null : <p>{renderPresentation.recoveryMessage}</p>}
-            {data.status?.blockingIssues.map((issue) => (
+            {status?.blockingIssues.map((issue) => (
               <p key={`status-${issue.code}-${issue.message}`}>{issue.message}</p>
             ))}
           </section>
@@ -2563,11 +2577,10 @@ function RenderTab({
   async function runRenderAction(): Promise<void> {
     onActionStart();
     try {
-      if (readProductionWorkflowStageData(stageData) === undefined) {
-        await apiClient.startRender(projectId);
-      } else {
-        await apiClient.startProductionRender(projectId);
-      }
+      const result = await (readProductionWorkflowStageData(stageData) === undefined
+        ? apiClient.startRender(projectId)
+        : apiClient.startProductionRender(projectId));
+      onRenderStarted(result);
       onActionComplete();
     } catch (error) {
       handleStageActionError(error, onActionError, onRecovery);
@@ -3801,7 +3814,19 @@ interface RenderStageDataView {
   };
   readonly outputs: readonly OutputSummaryView[];
   readonly resourceMessages: readonly string[];
-  readonly attemptActive: boolean;
+}
+
+function canStartRender(props: StageContentProps): boolean {
+  const { actionDisabled, readinessReadPending, packageAuthorityBlocked, packageAction, packageMutationFeedback,
+    stageData, projectId, selectedPackageTaskId, renderObservation } = props;
+  if (actionDisabled || readinessReadPending || packageAuthorityBlocked || packageMutationFeedback !== undefined
+    || (packageAction !== undefined && packageAction.phase !== "refreshed")) return false;
+  if (renderObservation !== undefined) {
+    const attempt = readObservedRenderAttempt(readExactRenderAttempt(stageData, projectId));
+    if (renderObservation.phase !== "terminal" || attempt?.attemptId !== renderObservation.attempt.attemptId
+      || attempt?.status !== renderObservation.attempt.status) return false;
+  }
+  return hasCurrentRenderAuthority(stageData, projectId, selectedPackageTaskId, packageAction?.identity);
 }
 
 /** Current route evidence grants authority. A saved identity can veto it, never grant it. */
@@ -3811,8 +3836,13 @@ function hasCurrentRenderAuthority(value: unknown, projectId: string, taskId?: s
   const attempt = readRenderStageResource(value.attempt);
   if (preflight?.state !== "available" || !isRecord(preflight.data) || preflight.data.status !== "ready"
     || !Array.isArray(preflight.data.blockingIssues) || preflight.data.blockingIssues.length !== 0
-    || !attempt || !["available", "empty"].includes(attempt.state) || !isRecord(attempt.data)
-    || !["none", "succeeded", "failed", "cancelled", "blocked"].includes(String(attempt.data.status))) return false;
+    || !attempt || !isRecord(attempt.data)) return false;
+  if (attempt.data.status === "none") {
+    if (attempt.state !== "empty" || attempt.data.attempt !== undefined) return false;
+  } else {
+    const evidence = readObservedRenderAttempt(attempt.data.attempt);
+    if (attempt.state !== "available" || evidence === undefined || evidence.status !== attempt.data.status || isActiveRenderAttempt(evidence)) return false;
+  }
   const approved = readRecord(preflight.data, "renderPackage");
   if (!approved || approved.projectId !== projectId || typeof approved.packageId !== "string"
     || typeof approved.packageVersion !== "number" || typeof approved.packageHash !== "string"
@@ -3848,8 +3878,7 @@ function readRenderStageData(value: unknown): RenderStageDataView {
         message: "Renderer stage data is unavailable."
       },
       outputs: [],
-      resourceMessages: [],
-      attemptActive: false
+      resourceMessages: []
     };
   }
 
@@ -3858,8 +3887,7 @@ function readRenderStageData(value: unknown): RenderStageDataView {
     return {
       preflight: { status: "unavailable", message: "Renderer stage data is unavailable." },
       outputs: [],
-      resourceMessages: [],
-      attemptActive: false
+      resourceMessages: []
     };
   }
   const preflightData = isRecord(preflightResource.data) ? preflightResource.data : undefined;
@@ -3883,7 +3911,6 @@ function readRenderStageData(value: unknown): RenderStageDataView {
   const outputsData = isRecord(outputsResource?.data) ? outputsResource.data : undefined;
   const attempt = attemptData !== undefined && isRecord(attemptData.attempt) ? attemptData.attempt : undefined;
   const attemptStatus = attemptData !== undefined && typeof attemptData.status === "string" ? attemptData.status : undefined;
-  const attemptActive = ["queued", "preparing", "rendering", "inspecting", "promoting"].includes(attemptStatus ?? "");
   const resourceMessages = [attemptResource, logsResource, outputsResource]
     .flatMap((resource) => resource?.state === "unavailable" && resource.message !== undefined ? [resource.message] : []);
   const outputs = outputsData !== undefined && Array.isArray(outputsData.outputs) ? outputsData.outputs.filter(isOutputSummaryView) : [];
@@ -3922,8 +3949,7 @@ function readRenderStageData(value: unknown): RenderStageDataView {
         }
       : {}),
     outputs,
-    resourceMessages,
-    attemptActive
+    resourceMessages
   };
 }
 
@@ -4403,15 +4429,12 @@ function readRecommendedPackageTaskId(stageData: unknown): string | undefined {
   return collection?.selection.state === "recommended" ? collection.selection.taskId : undefined;
 }
 
-function isActiveRenderStageData(value: unknown): boolean {
-  if (!isRecord(value)) {
-    return false;
-  }
-  const attemptResource = readRenderStageResource(value.attempt);
-  if (!isRecord(attemptResource?.data)) {
-    return false;
-  }
-  return ["queued", "preparing", "rendering", "inspecting", "promoting"].includes(String(attemptResource.data.status));
+function readExactRenderAttempt(value: unknown, projectId: string): unknown {
+  if (!isRecord(value) || readRecord(value, "productionWorkflow")?.projectId !== projectId) return undefined;
+  const resource = readRenderStageResource(value.attempt);
+  if (resource?.state !== "available" || !isRecord(resource.data)) return undefined;
+  const { attempt, status } = resource.data;
+  return isRecord(attempt) && attempt.status === status ? attempt : undefined;
 }
 
 function safeShellErrorMessage(error: unknown): string {

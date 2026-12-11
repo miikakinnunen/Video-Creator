@@ -9,6 +9,12 @@ The renderer SHALL expose a project-scoped read for current attempt observation 
 - **WHEN** the shell reads the current attempt for a project with an active or terminal attempt
 - **THEN** the response identifies the project and attempt and supplies its authoritative lifecycle status, stage, known timestamps and recovery evidence
 - **AND** the read does not run package preflight, read render logs, inspect quality, discover outputs, or start a render
+- **AND** steady-state observation performs zero writes
+
+#### Scenario: An active attempt from an earlier runtime requires restart repair
+
+- **WHEN** the current durable attempt is active and belongs to an earlier runtime
+- **THEN** the read uses the existing restart reconciliation to record the interruption and its diagnostic log entry and returns the repaired durable attempt
 
 #### Scenario: No trustworthy attempt evidence is available
 

@@ -82,19 +82,19 @@ local integration closure ledgers to relevant records here.
 | PIL-72 | Closed | Sentence-break inference reaches current caption generation and refresh | `recover-caption-sentence-boundaries` | archive |
 | PIL-73 | Closed | Sentence-break review reaches source-bound confirmation and refresh | `recover-caption-sentence-boundaries` | archive |
 | PIL-74 | Closed | Caption sentence-break decisions participate in downstream freshness | `recover-caption-sentence-boundaries` | archive |
-| PIL-75 | Open | Current-attempt observation reaches the default shell | `recover-render-tracking-across-tabs` | active |
+| PIL-75 | In progress | Current-attempt observation reaches the default shell | `recover-render-tracking-across-tabs` | active |
 | PIL-76 | Open | Terminal attempts reach the dashboard and visible output evidence | `recover-render-tracking-across-tabs` | active |
 
 ## PIL-75: Current-attempt observation reaches the default shell
 
-Status: Open
+Status: In progress
 Introduced by: `recover-render-tracking-across-tabs` proposal
 Needed by: `recover-render-tracking-across-tabs`
 Change record: [ICL-1](../openspec/changes/recover-render-tracking-across-tabs/integration-ledger.md#icl-1)
 Required closure:
 - Connect the durable current-attempt reader to the default renderer, typed route, abortable client and recoverable project observer. Preserve combined status compatibility and keep recurring observation independent of expensive reads and mutations.
 Verification:
-- Planned default route, client, mounted recovery and browser tests in Tasks 1.1–2.3 and 4.2.
+- [Section 1](../openspec/changes/recover-render-tracking-across-tabs/evidence/phase-1.md#section-1-checkpoint) verifies the default GET and abortable client. [Task 2.3](../openspec/changes/recover-render-tracking-across-tabs/evidence/phase-1.md#task-23) verifies mounted recovery and cancellation. Task 4.2 owns the cross-tab browser check.
 
 ## PIL-76: Terminal attempts reach the dashboard and visible output evidence
 

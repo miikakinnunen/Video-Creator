@@ -2,7 +2,7 @@ import { setImmediate as turn } from "node:timers/promises";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createStoryboardRendererService } from "../../src/render/storyboard-renderer-service.js";
 import type { RenderPreflightResult } from "../../src/render/index.js";
-import type { RenderInspectionExecutor } from "../../src/render/render-inspection.js";
+import { renderInspectionBudgetMs, type RenderInspectionExecutor } from "../../src/render/render-inspection.js";
 import { createStoryboardRendererDependenciesFixture, renderFixtureProjectId as projectId } from "../10_storyboard-renderer-output/fixtures/render-fixtures.js";
 
 function deferred<T>() {
@@ -130,7 +130,7 @@ describe("public preflight admission", () => {
     const first = service.readPreflight({ projectId, signal: controller.signal });
     await entered.promise;
     try {
-      if (reason === "timeout") await vi.advanceTimersByTimeAsync(60_000); else controller.abort();
+      if (reason === "timeout") await vi.advanceTimersByTimeAsync(renderInspectionBudgetMs); else controller.abort();
       const failed = await first;
       expect(failed).toMatchObject({ status: "blocked", blockingIssues: expect.arrayContaining([expect.objectContaining({
         code: reason === "timeout" ? "inspection-timeout" : "inspection-cancelled" })]) });
@@ -203,7 +203,7 @@ describe("public preflight admission", () => {
     const inspectionPolicy = { budgetMs: 0 };
     const service = createStoryboardRendererService({ ...createStoryboardRendererDependenciesFixture(), inspectionPolicy });
     await expect(service.readPreflight({ projectId })).rejects.toThrow("Inspection budget must be a positive finite number");
-    inspectionPolicy.budgetMs = 60_000;
+    inspectionPolicy.budgetMs = renderInspectionBudgetMs;
     expect(await service.readPreflight({ projectId })).toMatchObject({ status: "ready" });
   });
 });

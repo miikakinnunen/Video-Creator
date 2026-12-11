@@ -22,15 +22,15 @@ Why the task counts differ
 
 ## 1. Attempt-only status
 
-- [ ] 1.1 Characterize the original aggregate poll in the mounted shell and verify the existing status service's output-discovery dependency. Add route and service cases for available, no-attempt, recovery and unavailable states.
-- [ ] 1.2 Implement the durable current-attempt observation read with restart reconciliation. Register the typed GET in the default backend, including the missing-renderer outcome. Preserve the existing combined status, logs and outputs contracts.
-- [ ] 1.3 Add the typed shell client call with AbortSignal propagation. Prove through the public route/client that status observation does not invoke preflight, output discovery, logs, quality work or any mutation.
+- [x] 1.1 Characterize the original aggregate poll in the mounted shell and verify the existing status service's output-discovery dependency. Add route and service cases for available, no-attempt, recovery and unavailable states.
+- [x] 1.2 Implement the durable current-attempt observation read with restart reconciliation. Register the typed GET in the default backend, including the missing-renderer outcome. Preserve the existing combined status, logs and outputs contracts.
+- [x] 1.3 Add the typed shell client call with AbortSignal propagation. Prove through the public route/client that status observation skips preflight, output discovery, log reads and quality work, and that steady-state observation performs zero writes. Verify restart repair is the only write exception.
 
 ## 2. Bounded observation and recovery
 
-- [ ] 2.1 Implement the project/attempt-owned observer and replace aggregate progress polling in Render. Seed it from Start, existing-active responses and authoritative Render reads. Guard concurrent, superseded and mismatched observations.
-- [ ] 2.2 Show live, retrying and paused observation with a last-checked time, and implement read-only resume. Keep Start gated by current package authority and trustworthy attempt evidence.
-- [ ] 2.3 Use deterministic timers and deferred responses to verify retry/backoff/reset, request deadline and abort, ignored late responses, typed invalid evidence, paused state, and resume to success or failure without a second Start.
+- [x] 2.1 Implement the project/attempt-owned observer and replace aggregate progress polling in Render. Seed it from Start, existing-active responses and authoritative Render reads. Guard concurrent, superseded and mismatched observations.
+- [x] 2.2 Show live, retrying and paused observation with a last-checked time, and implement read-only resume. Keep Start gated by current package authority and trustworthy attempt evidence.
+- [x] 2.3 Use deterministic timers and deferred responses to verify retry/backoff/reset, request deadline and abort, ignored late responses, typed invalid evidence, paused state, and resume to success or failure without a second Start.
 
 ## 3. Cross-tab tracking and terminal reconciliation
 

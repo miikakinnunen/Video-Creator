@@ -24,6 +24,7 @@ import type {
 import type { GenerateNarrationResult, NarrationRenderPreflightResult } from "../narration/narration-subtitle-service.js";
 import type { ProviderId, ProviderStage } from "../providers/provider-registry.js";
 import type {
+  RenderAttemptObservationResult,
   RenderLogsResult,
   RenderOutputDiscoveryResult,
   RenderPreflightResult,
@@ -739,6 +740,11 @@ export type ShellStartRenderResponseDto = StartRenderResult;
 
 /** Route response for renderer status reads. */
 export type ShellRenderStatusDto = RenderStatusResult;
+
+/** Project-scoped observation response from the narrow renderer route. */
+export type ShellRenderAttemptObservationDto =
+  | RenderAttemptObservationResult
+  | (ShellRendererUnavailableDto & { readonly projectId: string });
 
 /** Route response for renderer log reads. */
 export type ShellRenderLogsDto = RenderLogsResult;

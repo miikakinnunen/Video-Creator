@@ -7,6 +7,7 @@ import { asProjectDiscovery } from "../33_narration-timeline-fix-and-loading-per
  */
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { findProjectResumeButton, getWorkflowTab } from "../21_redesign-guided-frontend-workflow/helpers/project-browser.js";
+import { qualityWorkflow } from "../24_repair-quality-assessment-tracking/fixtures.js";
 import { describe, expect, it, vi } from "vitest";
 
 import { App } from "../../src/frontend/App.js";
@@ -1701,11 +1702,9 @@ describe("App", () => {
     expect(screen.getByText("CLI diagnostic.")).toBeTruthy();
   });
 
-  it("polls a non-terminal aggregate attempt until terminal state", async () => {
-    let reads = 0;
+  it("seeds from the aggregate and observes the exact attempt until terminal state", async () => {
+    const attemptStatus = "rendering" as const;
     const readRenderStage = vi.fn(async () => {
-      reads += 1;
-      const attemptStatus = reads === 1 ? "rendering" as const : "succeeded" as const;
       return {
         preflight: {
           state: "available" as const,
@@ -1715,7 +1714,7 @@ describe("App", () => {
           state: "available" as const,
           data: {
             status: attemptStatus,
-            attempt: { attemptId: "render-attempt-3", status: attemptStatus, stage: attemptStatus === "rendering" ? "rendering" as const : "promotion" as const },
+            attempt: { attemptId: "render-attempt-3", status: attemptStatus, stage: "rendering" as const },
             blockingIssues: [], warnings: [], outputs: []
           }
         },
@@ -1723,6 +1722,11 @@ describe("App", () => {
         outputs: { state: "empty" as const, data: { status: "no-outputs-yet" as const, outputs: [] } }
       };
     });
+    const readRenderAttemptObservation = vi.fn(async () => ({
+      status: "available" as const,
+      projectId: "project-1",
+      attempt: { attemptId: "render-attempt-3", status: "succeeded" as const, lastStage: "promotion" as const }
+    }));
     render(
       <App
         renderPollIntervalMs={10}
@@ -1737,7 +1741,11 @@ describe("App", () => {
               selectedStage: "render", providers: { selections: {}, providers: [] }, readiness: []
             };
           },
-          readRenderStage
+          async readProductionWorkflow() {
+            return qualityWorkflow({ projectId: "project-1" });
+          },
+          readRenderStage,
+          readRenderAttemptObservation
         })}
       />
     );
@@ -1747,7 +1755,8 @@ describe("App", () => {
     await waitFor(() => {
       expect(screen.getByRole("region", { name: "Render status" }).textContent).toContain("Status: Render complete");
     });
-    await waitFor(() => expect(readRenderStage).toHaveBeenCalledTimes(2));
+    expect(readRenderAttemptObservation).toHaveBeenCalledTimes(1);
+    expect(readRenderStage).toHaveBeenCalledTimes(1);
   });
 
   it("renders a safe typed message instead of raw ShellApiError JSON", async () => {

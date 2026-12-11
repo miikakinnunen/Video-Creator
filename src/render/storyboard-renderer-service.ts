@@ -42,6 +42,7 @@ import {
   type RenderLogsResult,
   type RenderMaterializationEntryIdentity,
   type RenderMaterializationSummary,
+  type RenderAttemptObservationResult,
   type RenderAttemptSummary,
   type RenderCompositionPlanResult,
   type RenderPlanItem,
@@ -439,6 +440,8 @@ export interface StoryboardRendererService {
    * @returns No-attempt, in-progress, failed, or succeeded render status.
    */
   readStatus(input: RenderProjectInput): Promise<RenderStatusResult>;
+  /** Reads the durable current attempt. Existing restart repair may record an interruption. */
+  readAttemptObservation(input: RenderProjectInput): Promise<RenderAttemptObservationResult>;
   /**
    * Reads preserved render logs for the latest or requested attempt.
    *
@@ -612,6 +615,21 @@ export function createStoryboardRendererService(
         blockingIssues: [],
         warnings: [],
         outputs: []
+      };
+    },
+    async readAttemptObservation(input) {
+      await ensureReconciled(input);
+      const current = await dependencies.attemptRepository.readCurrent(input);
+      const { projectId } = input;
+      if (current.status === "none") return { status: "none", projectId };
+      if (current.status === "recovery") {
+        return { status: "blocked", projectId, issue: current.issue, attemptId: current.attemptId };
+      }
+
+      const { attemptId, status, stage, lastStage, queuedAt, startedAt, completedAt, recovery, blockingIssues, warnings } = current.attempt;
+      return {
+        status: "available", projectId,
+        attempt: { attemptId, status, stage, lastStage, queuedAt, startedAt, completedAt, recovery, blockingIssues, warnings }
       };
     },
     async readLogs(input) {

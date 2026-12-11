@@ -70,6 +70,7 @@ import type {
   ShellProjectSummaryDto,
   ShellProjectDiscoveryDto,
   ShellProviderSummaryDto,
+  ShellRenderAttemptObservationDto,
   ShellRenderStageDataDto,
   ShellRenderStageResourceDto,
   ShellRendererUnavailableDto,
@@ -811,6 +812,16 @@ export function createLocalShellServer(
 
     return dependencies.renderer.readStatus({ projectId: request.params.projectId });
   });
+
+  server.get<{ Params: { projectId: string }; Reply: ShellRenderAttemptObservationDto }>(
+    "/api/projects/:projectId/render/attempt-observation", async (request, reply) => {
+      const { projectId } = request.params;
+      if (dependencies.renderer?.readAttemptObservation === undefined) {
+        return reply.code(503).send({ ...createRendererUnavailableResponse(), projectId });
+      }
+
+      return dependencies.renderer.readAttemptObservation({ projectId });
+    });
 
   server.get<{ Params: { projectId: string } }>("/api/projects/:projectId/render/logs", async (request, reply) => {
     if (dependencies.renderer?.readLogs === undefined) {

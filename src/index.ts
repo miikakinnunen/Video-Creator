@@ -1084,6 +1084,8 @@ export type {
   RenderProjectInput,
   RenderStageName,
   RenderStatusResult,
+  RenderAttemptObservation,
+  RenderAttemptObservationResult,
   RenderStoryboardRead,
   RenderTimelineInvalidResult,
   RenderTimelineSummary,

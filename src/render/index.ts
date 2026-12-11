@@ -634,6 +634,18 @@ export interface RenderStatusResult {
   readonly outputs: readonly RenderOutputSummary[];
 }
 
+/** Lifecycle and recovery evidence for frequent observation of one durable attempt. */
+export type RenderAttemptObservation = Pick<RenderAttemptSummary,
+  "attemptId" | "status" | "stage" | "lastStage" | "queuedAt" | "startedAt" | "completedAt" |
+  "recovery" | "blockingIssues" | "warnings">;
+
+/** A blocked current read carries recovery information without asserting an attempt lifecycle. */
+export type RenderAttemptObservationResult = RenderProjectInput & (
+  | { readonly status: "available"; readonly attempt: RenderAttemptObservation }
+  | { readonly status: "none" }
+  | { readonly status: "blocked"; readonly issue: RenderIssue; readonly attemptId?: string }
+);
+
 /** One renderer log line safe for callers without internal path knowledge. */
 export interface RenderLogEntry {
   /** ISO timestamp when the log entry was recorded. */
