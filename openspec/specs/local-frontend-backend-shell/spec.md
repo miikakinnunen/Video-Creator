@@ -359,7 +359,7 @@ The system SHALL include focused backend route and frontend workflow smoke tests
 - **THEN** they cover project browser selection, stage tab navigation, source issue cards, provider display, inline artifact editing, approval/regeneration state, artifact import validation, and recovery display
 
 ### Requirement: Narration stage exposes one current workflow read model
-The system SHALL expose and render one narration-stage read model containing segment audio validity, measured duration, timing quality and cue count, active exports, invalidations, warnings, readiness, last successful action, effective scene pacing policy and its current/stale/blocked state, a machine-readable recommended next action, typed source-bound references for optional transition review, and omitted-pause outcomes. The stage SHALL load boundary candidates and saved decisions through the dedicated review operation when the user opens a transition. Current coherent omitted-pause successors SHALL remain eligible for package/render progression; the stage SHALL distinguish optional pacing improvement from hard prerequisites. Blocking failures and non-blocking caption-correction warnings SHALL have distinct presentation; identical diagnostic identities SHALL appear once without hiding distinct words or timestamps. Existing stale-script narration regeneration, timing-generation recovery and optional versus required numeric pronunciation presentation SHALL remain available; boundary review SHALL NOT replace those recovery actions or require confirmation of resolved words.
+The system SHALL expose and render one narration-stage read model containing segment audio validity, measured duration, timing quality and cue count, active exports, invalidations, warnings, readiness, last successful action, effective scene pacing policy and its current/stale/blocked state, a machine-readable recommended next action, typed source-bound references for optional transition review, and omitted-pause outcomes. The stage SHALL load boundary candidates and saved decisions through the dedicated review operation when the user opens a transition. Current coherent omitted-pause successors SHALL remain eligible for package/render progression; the stage SHALL distinguish optional pacing improvement from hard prerequisites. The stage SHALL expose backend eligibility and the original timed passage for a reviewable wording and sentence-break decision, together with the proposed break in the approved script and the corresponding observed passage. Blocking failures and non-blocking caption-correction warnings SHALL have distinct presentation; identical diagnostic identities SHALL appear once without hiding distinct words or timestamps. Existing stale-script narration regeneration, timing-generation recovery and optional versus required numeric pronunciation presentation SHALL remain available; boundary review SHALL NOT replace those recovery actions or require confirmation of resolved words.
 
 #### Scenario: Read current narration workflow
 - **WHEN** the Narration/Subtitles tab loads or refreshes after an action
@@ -418,6 +418,15 @@ The system SHALL expose and render one narration-stage read model containing seg
 #### Scenario: Resolved pronunciation remains optional
 - **WHEN** an occurrence has a resolved reading and no current occurrence-specific blocker or stale decision
 - **THEN** its pronunciation controls are labeled optional; an unresolved interpretation or genuine recording-specific issue is highlighted for its exact occurrence without marking unrelated resolved words as requiring confirmation
+
+#### Scenario: Review a proposed sentence break in Narration
+- **WHEN** an eligible caption blocker has one current proposed measured sentence break and needs listening review
+- **THEN** Narration shows the observed and proposed passages with their breaks, plays the original excerpt across the mismatch and break, and enables **Confirm wording and sentence break** after full playback
+- **AND** saving shows that the decision is ready to apply with **Refresh captions from existing alignment**, and stale candidates or replies cannot save or activate a decision for a changed source
+
+#### Scenario: Show ordinary recovery for an ineligible break
+- **WHEN** the backend cannot locate one safe reviewable passage or cannot serve its full original preview
+- **THEN** Narration explains the issue and offers **Retry subtitle timing** while retaining scoped segment regeneration for incorrect speech
 
 ### Requirement: Narration actions surface outcomes and invalidation
 The system SHALL return an action outcome plus the refreshed narration-stage model for every successful narration mutation and SHALL display what changed and what must happen next. It SHALL offer an explicit secondary refresh of source captions from current cached alignment without requesting TTS or speech-recognition inference, and SHALL retain ordinary timing generation as a separate action.

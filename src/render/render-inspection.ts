@@ -16,7 +16,7 @@ export type RenderInspectionOutcome = RenderPreflightResult & {
 };
 
 /** User-approved readiness budget; shared by parent, worker and workflow reads. */
-export const renderInspectionBudgetMs = 60_000;
+export const renderInspectionBudgetMs = 300_000;
 export interface RenderInspectionPolicy {
   readonly budgetMs?: number;
   readonly now?: () => number;

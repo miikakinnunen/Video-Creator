@@ -307,7 +307,7 @@ The system SHALL expose a minimal scriptable entrypoint for generating narration
 - **THEN** callers receive structured generation, preview, export, and readiness results without needing to know project-local narration filenames
 
 ### Requirement: Paced production audio derives from immutable source narration
-The system SHALL materialize inspected immutable PCM WAV chunks from explicit source sample ranges and schedule inserted silence according to the canonical pacing plan. It SHALL preserve original WAVs, source alignment and source-to-production provenance. Pause-only regeneration SHALL reuse current source audio/alignment without invoking TTS or alignment models.
+The system SHALL materialize inspected immutable PCM WAV chunks from explicit source sample ranges and schedule inserted silence according to the canonical pacing plan. It SHALL preserve original WAVs, source alignment and source-to-production provenance. Pause-only regeneration SHALL reuse current source audio/alignment without invoking TTS or alignment models. Acoustic refinement and listening review SHALL require a candidate quiet interval to end no more than 200 ms before the independently measured incoming word, subject to all other insertion checks.
 
 #### Scenario: Pause tuning preserves speech
 - **WHEN** the pause target changes from 1.0 to 1.2 seconds with current source alignment
@@ -316,6 +316,12 @@ The system SHALL materialize inspected immutable PCM WAV chunks from explicit so
 #### Scenario: Reject unusable derived media
 - **WHEN** a source chunk is missing, altered, unreadable or inconsistent with its declared source range
 - **THEN** production readiness is blocked with the affected media identity and recovery and no mixed successor is activated
+
+#### Scenario: Omit extra silence when a quiet interval ends too early
+- **WHEN** an incoming distance beyond 200 ms prevents using the quiet interval and no alternative insertion qualifies
+- **THEN** timeline generation SHALL use the omitted-pause fallback if current source audio, timing, scene mapping and other fallback prerequisites pass
+- **AND** Narration & Subtitles SHALL report the distance reason and zero added silence for that transition
+- **AND** invalid source ownership, invalid timing and other hard prerequisites SHALL still block generation
 
 ### Requirement: Caption allocation respects paced scene speech boundaries
 The system SHALL format production captions through the shared source-to-production map with selected scene speech boundaries constraining grouping. It SHALL preserve all effective caption units, original measured-word provenance and replacement-span support, final serialized readability, safe gaps, duration bounds and permitted synchronization slack. Outgoing captions SHALL clear by the scene switch, incoming captions SHALL NOT appear before the incoming scene, and no cue SHALL bridge an inserted scene pause. It SHALL distinguish source formatting inputs from paced production outputs to avoid cyclic readiness.
@@ -426,7 +432,7 @@ The system SHALL permit an isolated nonnumeric, non-negation one-to-one substitu
 - **THEN** source and paced captions use the same effective spelling and measured identities, retain raw recognition and expose one correction decision per replaced word
 
 ### Requirement: Anchored caption spans automatically use approved wording
-The system SHALL automatically replace a bounded unmatched recognition passage with the exact approved script passage between uniquely matched original contextual anchors. Algorithm 3 SHALL support one-to-many, many-to-one, short adjacent substitutions and bounded recognition insertions/omissions. Each mismatched side SHALL contain at most four lexical tokens and measured conflict support SHALL be positive and at most three seconds. Interior conflicts SHALL have original matching anchors on both sides and at least four exact original contextual words in total within eight neighboring lexical positions per side, uniquely placed in both complete section sequences. Sentence-edge conflicts SHALL require four exact original anchors on the available side and an independently established measured sentence envelope. Corrected tokens SHALL NOT supply anchor evidence. The system SHALL reject protected numeric-value/negation differences except existing reviewed equivalences, ambiguous placement, section-crossing correspondence, overlapping replacements, unsafe timing or absent positive support. Decisions SHALL preserve raw recognition/audio and bind approved character/token ranges, original anchors/measurements, measured outer support, policy and source identities. Replacement spans SHALL NOT claim measured internal word timestamps.
+The system SHALL automatically replace a bounded unmatched recognition passage with the exact approved script passage between uniquely matched original contextual anchors. Algorithm 3 SHALL support one-to-many, many-to-one, short adjacent substitutions and bounded recognition insertions/omissions. Each mismatched side SHALL contain at most four lexical tokens and measured conflict support SHALL be positive and at most three seconds. Interior conflicts SHALL have original matching anchors on both sides and at least four exact original contextual words in total within eight neighboring lexical positions per side, uniquely placed in both complete section sequences. Sentence-edge conflicts SHALL require four exact original anchors on the available side and an independently established measured sentence envelope. When recognizer punctuation alone leaves a sentence break unverified, the current policy SHALL allow the approved break to map between original measured words using two consecutive exact original words on each side, including the immediately adjacent words, within the existing context window. The placement SHALL be unique and ordered in both sequences and the adjacent words SHALL have distinct, nonoverlapping measurements. Each inferred break SHALL retain original neighboring word identities and measured support, and validation SHALL replay its recorded policy and evidence. Earlier proofs SHALL retain their original validation semantics. Corrected tokens SHALL NOT supply anchor evidence. The system SHALL reject protected numeric-value/negation differences except existing reviewed equivalences, ambiguous placement, section-crossing correspondence, overlapping replacements, unsafe timing or absent positive support. Decisions SHALL preserve raw recognition/audio and bind approved character/token ranges, original anchors/measurements, measured outer support, policy and source identities. Replacement spans SHALL NOT claim measured internal word timestamps.
 
 #### Scenario: Automatically repair two script words recognized as one
 - **WHEN** recognized “Two people pass him by to Samaritan stops.” uniquely corresponds to approved “Two people pass him by, but a Samaritan stops.” with qualifying original context
@@ -478,13 +484,31 @@ The system SHALL automatically replace a bounded unmatched recognition passage w
 - **WHEN** current raw alignment is explicitly refreshed into algorithm-3 spans and the backend restarts
 - **THEN** source JSON/SRT/VTT retain identical approved text and timing, raw recognition/audio remain unchanged, cached refresh invokes no models, and changed downstream identities request normal regeneration
 
+#### Scenario: Recover a period recognized as a comma
+- **WHEN** an edge mismatch corresponds to approved “Kaysing pointed to the empty sky. One theory says …” and recognized “Cacing pointed to the empty sky, one theory says …” with unique original timed words around the break and otherwise eligible correspondence
+- **THEN** timing generation and cached caption refresh publish the approved name and period with evidence for the inferred break, preserving the original “Cacing” and comma in raw alignment
+- **AND** the current proof replays after restart and the verified caption text reaches subtitle exports without new inference on cached refresh
+
+#### Scenario: A sentence break has multiple placements or shares a measurement
+- **WHEN** the proposed break maps to multiple placements, falls inside a single measured word, or lacks safe measured support
+- **THEN** the system SHALL report the unresolved conflict with existing recovery guidance and preserve the original measurements
+
 ### Requirement: Operators can confirm bounded caption mismatches against original audio
-The system SHALL offer listening review for eligible caption blockers with current measured support. A nonnumeric wording decision SHALL require a bounded mismatch with insufficient exact context for automatic correction. Numeric confirmation SHALL require exactly one complete supported number on each side with identical meaning and surrounding lexical wording. Changed numbers, signs, units, decade qualifiers and negation SHALL remain blocked. Review SHALL preserve sentence and section containment, safe measured support and bounded replacement size.
+The system SHALL offer listening review for eligible caption blockers with current measured support. A nonnumeric wording decision SHALL require a bounded mismatch with insufficient exact context for automatic correction or a single unverified sentence break with a unique, safe measured candidate. For the latter, the review SHALL require explicit confirmation of the wording and break together after playback of the original excerpt covering the mismatch and original words on both sides of the break. The decision SHALL bind the candidate and original measurements to the current project, segment, approved script, verified recording and raw timing. Ambiguous placement, conflicting break evidence or unavailable excerpt coverage SHALL leave ordinary timing or narration recovery available. Numeric confirmation SHALL require exactly one complete supported number on each side with identical meaning and surrounding lexical wording. Changed numbers, signs, units, decade qualifiers and negation SHALL remain blocked. Review SHALL preserve sentence and section containment, safe measured support and bounded replacement size.
 
 #### Scenario: Apply a listening decision during cached caption refresh
 - **WHEN** the operator listens to the original excerpt, explicitly confirms the mismatch and refreshes captions from existing alignment
 - **THEN** the system uses the approved wording over the verified original support and preserves the registered recording, raw recognition and editorial approvals without invoking synthesis or recognition
 - **AND** the decision remains usable across restart only for the same project, approved script, segment, raw timing and measured conflict
+
+#### Scenario: Confirm an equivalent possessive number
+- **WHEN** the approved and recognized forms differ in the presentation of a single cardinal number and both retain the possessive ending, as with approved `eleven’s` and recognized `11's`
+- **THEN** the system offers **Confirm equivalent number** after playback of the original excerpt if the measured span meets the existing review conditions
+- **AND** cached caption refresh applies the approved possessive wording over the original measured interval after confirmation
+
+#### Scenario: Block a changed value or missing possessive ending
+- **WHEN** approved `eleven’s` is recognized as `12's` or `11`
+- **THEN** the conflict remains blocked and ineligible for numeric confirmation
 
 #### Scenario: Preserve an exact neighbor that shares a measured word
 - **WHEN** a listening-confirmed mismatch shares a measured word with adjacent exact text, such as a recognized “a super” interval in the approved “a superstring” passage
@@ -493,6 +517,11 @@ The system SHALL offer listening review for eligible caption blockers with curre
 #### Scenario: Keep caption decisions separate from anchor and cut evidence
 - **WHEN** a listening-confirmed caption span is used for refreshed captions or production timing
 - **THEN** the span retains its original measured word and phrase identities and supplies no independent automatic anchor evidence or scene cut
+
+#### Scenario: Confirm an eligible proposed break and name
+- **WHEN** a single safe measured break is uniquely identified but lacks sufficient exact context for automatic break inference and the operator confirms the displayed wording and break after listening
+- **THEN** cached caption refresh applies the decision using the original measurements and replays the saved confirmation across reload
+- **AND** a changed break, script approval, recording, or alignment requires current evidence before applying a decision
 
 ### Requirement: Missing indefinite articles may share following-word support
 For policy `following-measured-word-v1`, the system SHALL bundle a single missing
