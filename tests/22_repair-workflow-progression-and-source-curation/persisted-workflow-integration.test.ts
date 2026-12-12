@@ -135,6 +135,11 @@ it("curates discovered sources and progresses persisted editorial and narration 
       await assertStage(projectId, next);
       await restart();
       await assertStage(projectId, next);
+      expect(await client.readActiveArtifacts(projectId)).toMatchObject({
+        approvals: expect.arrayContaining([expect.objectContaining({
+          stage, status: "current", artifactVersion: metadata.artifactVersion, artifactHash: metadata.artifactHash
+        })])
+      });
     }
     expect(await client.generateNarration(projectId)).toMatchObject({ status: "succeeded", stage: { recommendedNextAction: "generate-timing" } });
     expect(await client.generateSubtitleTiming(projectId)).toMatchObject({ status: "succeeded", stage: { recommendedNextAction: "export-subtitles" } });

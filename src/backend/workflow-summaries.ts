@@ -314,6 +314,10 @@ function createApprovalSummary(
     stage,
     status: result.status,
     ...(stage === "storyboard" && result.status === "current" ? { approvalId: result.approval.approvalId } : {}),
+    ...(result.status === "current" ? {
+      artifactVersion: result.approval.artifactVersion,
+      artifactHash: result.approval.artifactHash
+    } : {}),
     canApprove: artifactReadiness === "ready" && result.status !== "current",
     canRequestRegeneration: result.status !== "current",
     issues: []

@@ -80,7 +80,7 @@ import type {
   UploadSourceScreenshotRequestBody
 } from "../shared/index.js";
 import type { SourceCollection, SourceReadinessResult, SourceRecord } from "../sources/index.js";
-import type { SourceDiscoveryCaptureService } from "../sources/source-discovery-capture-service.js";
+import { calculateSourceReadiness, type SourceDiscoveryCaptureService } from "../sources/source-discovery-capture-service.js";
 import type { ProjectSummary, WorkspaceService } from "../workspace/workspace-service.js";
 
 /** Dependencies injected into the local shell server factory. */
@@ -331,14 +331,14 @@ export function createLocalShellServer(
         return reply.code(501).send(createSourceWorkflowUnavailableResponse());
       }
 
-      return sourceOperationResponse(
-        dependencies,
-        request.params.projectId,
-        await dependencies.sources.captureSources({
-          projectId: request.params.projectId,
-          sourceIds: request.body.sourceIds
-        })
-      );
+      const { projectId } = request.params;
+      const result = await dependencies.sources.captureSources({ projectId, sourceIds: request.body.sourceIds });
+      if (result.status !== "captured") return sourceOperationResponse(dependencies, projectId, result);
+
+      return {
+        result,
+        workflow: createSourceWorkflowReadModel(projectId, result.collection, calculateSourceReadiness(result.collection))
+      };
     }
   );
 
@@ -1122,7 +1122,7 @@ function createSourceWorkflowRow(source: SourceRecord): ShellSourceWorkflowRowDt
   return {
     sourceId: source.sourceId,
     url: source.url,
-    ...(source.title === undefined ? {} : { title: source.title }),
+    ...(typeof source.title === "string" ? { title: source.title } : {}),
     status: source.status,
     origin: source.origin,
     ...(source.attribution?.resolvedUrl === undefined ? {} : { resolvedUrl: source.attribution.resolvedUrl }),

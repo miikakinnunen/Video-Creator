@@ -6,27 +6,32 @@ Project ledger entries [PIL-79](../../../planning/integration-ledger.md#pil-79) 
 
 #### ICL-1: Pending source capture returns the persisted batch independently of follow-up reads
 
-Status: Open
+Status: In progress
 Project row: PIL-79
 Source: Issue 6 and the capture route audit
 Needed by: `acknowledge-editorial-and-source-saves`
 Required closure:
 - Build the pending capture POST's workflow snapshot from its persisted collection using canonical source readiness. Preserve the existing response envelope and per-source results when independent source reads fail. Tasks 1.2 and 3.3 own the route and shell wiring.
 Verification:
-- Planned route test with unavailable subsequent source workflow reads, plus mounted capture coverage for confirmed empty, successful and issue-bearing batches, retained issues and one mutation across refresh retry. Tasks 1.2, 3.3 and 4.1 own verification.
+- Task 1.2 verified the registered capture route returns the persisted batch and canonical workflow with independent readers unavailable. [Task 1.2 evidence](evidence/phase-1.md#task-12)
+- Task 3.3 owns mounted capture feedback and recovery. Task 4.1 owns integrated request-count proof.
 
 <a id="icl-2"></a>
 
 #### ICL-2: Covered mutation outcomes reach shell feedback and read-only recovery
 
-Status: Open
+Status: In progress
 Project row: PIL-80
 Source: Issue 6 and the shell reconciliation audit
 Needed by: `acknowledge-editorial-and-source-saves`
 Required closure:
 - Connect Script edits, editorial approvals including the generated-image branch, and pending source capture to action-specific outcomes and current dashboard/stage reads. Preserve draft input, evidence, approval advancement and explicit navigation. For an uncertain write, reconcile the originating target before another submission. Tasks 1.1 and sections 2–3 own closure.
 Verification:
-- Planned mounted cases in `tests/22_repair-workflow-progression-and-source-curation/workflow-reconciliation.frontend.test.tsx` and generated-image review tests cover delayed reads, retained acknowledgments, failed or superseded reads, ambiguous write recovery, and retry request counts. Section 4 owns final verification.
+- Task 1.1 verified confirmed, explicitly rejected, and unknown outcomes at the frontend boundary. [Task 1.1 evidence](evidence/phase-1.md#task-11)
+- Task 2.1 verified the synchronous submission guard and retained target identity at the mounted shell boundary. [Task 2.1 evidence](evidence/phase-1.md#task-21)
+- Task 2.2 verified independent read outcomes and read-only retry at the mounted shell boundary. [Task 2.2 evidence](evidence/phase-1.md#task-22)
+- Task 2.3 verified exact-target readback, automatic advancement, and explicit navigation precedence. [Task 2.3 evidence](evidence/phase-1.md#task-23)
+- Tasks 3.1–3.3 own operator wiring, with Section 4 owning final verification.
 
 ## Proposal audits
 

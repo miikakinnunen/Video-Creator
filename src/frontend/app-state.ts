@@ -67,6 +67,9 @@ export type ShellAppAction = (
   | { readonly type: "package-readiness-result"; readonly value: ShellProductionPackageReadinessDto; readonly taskId?: string }
   | { readonly type: "package-dashboard-result"; readonly dashboard: ShellDashboardDto; readonly taskId?: string }
   | { readonly type: "render-refresh-dashboard"; readonly dashboard: ShellDashboardDto }
+  | { readonly type: "workflow-action-dashboard-result"; readonly dashboard: ShellDashboardDto; readonly requestId: number }
+  | { readonly type: "workflow-action-advance"; readonly projectId: string; readonly expectedStage: ShellStageId;
+      readonly stageId: ShellStageId; readonly stageData: unknown }
   | { readonly type: "render-refresh-evidence"; readonly projectId: string; readonly stageId: ShellStageId;
       readonly taskId?: string; readonly stagePatch?: Record<string, unknown>; readonly workflowPatch?: Record<string, unknown> }
   | { readonly type: "create-project-start" }
@@ -143,6 +146,9 @@ export function shellAppReducer(state: ShellAppState, action: ShellAppAction): S
       if (state.dashboard?.project.projectId !== action.dashboard.project.projectId || state.packageTaskSelection?.taskId !== action.taskId) return state;
       return { ...state, dashboard: action.dashboard, recovery: action.dashboard.recovery,
         ...withProject(state, action.dashboard.project, action.requestId) };
+    case "workflow-action-dashboard-result":
+      if (action.requestId < (state.projectRevisions?.[action.dashboard.project.projectId] ?? 0)) return state;
+      // Fall through to the current-project projection update.
     case "render-refresh-dashboard":
       if (state.dashboard?.project.projectId !== action.dashboard.project.projectId) return state;
       return { ...state, dashboard: action.dashboard, recovery: action.dashboard.recovery,
@@ -259,6 +265,9 @@ export function shellAppReducer(state: ShellAppState, action: ShellAppAction): S
         routeError: undefined,
         pendingActions: state.stageActionToken === undefined ? removePending(state.pendingActions, "stage-action") : state.pendingActions
       };
+    case "workflow-action-advance":
+      if (state.dashboard?.project.projectId !== action.projectId || state.selectedStage !== action.expectedStage) return state;
+      return { ...state, selectedStage: action.stageId, stageData: action.stageData, routeError: undefined };
     case "stage-action-complete":
       if (state.stageActionToken !== action.token) return state;
       return { ...state, stageActionToken: undefined, pendingActions: removePending(state.pendingActions, "stage-action") };

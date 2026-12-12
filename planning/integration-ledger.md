@@ -86,8 +86,8 @@ local integration closure ledgers to relevant records here.
 | PIL-76 | Closed | Terminal attempts reach the dashboard and visible output evidence | `recover-render-tracking-across-tabs` | archive |
 | PIL-77 | Closed | Structured blocker destinations reach the canonical workflow reads | `show-workflow-blocker-owners` | archive |
 | PIL-78 | Closed | Workflow blocker owners and recovery sections are reachable in the default shell | `show-workflow-blocker-owners` | archive |
-| PIL-79 | Open | Pending source capture returns the persisted batch independently of follow-up reads | `acknowledge-editorial-and-source-saves` | active |
-| PIL-80 | Open | Covered mutation outcomes reach shell feedback and read-only recovery | `acknowledge-editorial-and-source-saves` | active |
+| PIL-79 | In progress | Pending source capture returns the persisted batch independently of follow-up reads | `acknowledge-editorial-and-source-saves` | active |
+| PIL-80 | In progress | Covered mutation outcomes reach shell feedback and read-only recovery | `acknowledge-editorial-and-source-saves` | active |
 
 <a id="pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline"></a>
 PIL-38 is Closed; its full record and current proof are in the [project archive](integration-ledger-closed.md#pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline).
@@ -240,24 +240,24 @@ PIL-78 is Closed. [Current closure and proof](integration-ledger-closed.md#pil-7
 
 ## PIL-79: Pending source capture returns the persisted batch independently of follow-up reads
 
-Status: Open
+Status: In progress
 Introduced by: `acknowledge-editorial-and-source-saves` proposal integration audit
 Needed by: `acknowledge-editorial-and-source-saves`
 Change record: [ICL-1](../openspec/changes/acknowledge-editorial-and-source-saves/integration-ledger.md#icl-1)
 Required closure:
 - Return pending capture's persisted batch and compatible workflow snapshot from the normal source route. Preserve the per-source outcomes and operator recovery if a later read fails.
 Verification:
-- Planned backend route and mounted Sources tests cover failed follow-up reads, batch outcomes and read-only retry. Tasks 1.2, 3.3 and 4.1 own verification.
+- Task 1.2 verified the registered capture route returns both persisted results and workflow while independent readers fail. Task 3.3 owns mounted recovery and task 4.1 owns integrated request-count proof. [Task 1.2 evidence](../openspec/changes/acknowledge-editorial-and-source-saves/evidence/phase-1.md#task-12)
 
 <a id="pil-80"></a>
 
 ## PIL-80: Covered mutation outcomes reach shell feedback and read-only recovery
 
-Status: Open
+Status: In progress
 Introduced by: `acknowledge-editorial-and-source-saves` proposal integration audit
 Needed by: `acknowledge-editorial-and-source-saves`
 Change record: [ICL-2](../openspec/changes/acknowledge-editorial-and-source-saves/integration-ledger.md#icl-2)
 Required closure:
 - Wire Script saves, editorial approvals and pending source capture to confirmed, rejected or unknown mutation feedback. Keep current dashboard and stage reconciliation reachable with a read-only retry under the shell's navigation and request guards.
 Verification:
-- Planned mounted shell and generated-image tests cover saved results during failed reads, unknown-result readback, preserved drafts and evidence, navigation, and no repeat mutation on retry. Section 4 owns final verification.
+- Phase 1 tasks verified outcome classification, the synchronous action lifecycle, independent read outcomes and retry, and exact-target readback with navigation safeguards. Tasks 3.1–3.3 own operator wiring, and Section 4 owns final verification. [Boundary evidence](../openspec/changes/acknowledge-editorial-and-source-saves/evidence/phase-1.md#task-11), [Readback and navigation evidence](../openspec/changes/acknowledge-editorial-and-source-saves/evidence/phase-1.md#task-23)

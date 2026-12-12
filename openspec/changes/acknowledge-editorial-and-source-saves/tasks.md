@@ -20,14 +20,14 @@ Why not an even split:
 
 ## 1. Mutation response contracts
 
-- [ ] 1.1 Model affirmative edit, approval, and capture outcomes using the existing service discriminants and submitted identities. Preserve actionable domain rejection details and classify ambiguous write failures as unknown. Cover explicit rejection, malformed responses, and backend failures with uncertain commit status.
-- [ ] 1.2 Build the successful capture response's existing workflow snapshot from its persisted collection using the canonical readiness logic. Add route coverage for the compatible envelope and successful capture when subsequent source reads fail.
+- [x] 1.1 Model affirmative edit, approval, and capture outcomes using the existing service discriminants and submitted identities. Preserve actionable domain rejection details and classify ambiguous write failures as unknown. Cover explicit rejection, malformed responses, and backend failures with uncertain commit status.
+- [x] 1.2 Build the successful capture response's existing workflow snapshot from its persisted collection using the canonical readiness logic. Add route coverage for the compatible envelope and successful capture when subsequent source reads fail.
 
 ## 2. Shell action and refresh ownership
 
-- [ ] 2.1 Add named mutation progress and outcome state with a synchronous in-flight guard, target identity, and current project and navigation ownership. Retain an unknown action while its target can still be revisited in the session.
-- [ ] 2.2 Extend existing workflow reconciliation with current, failed, and superseded outcomes for dashboard and stage reads. Apply successful reads under the existing guards, preserve readable evidence, surface **Refresh status**, and provide a read-only retry for the required observations.
-- [ ] 2.3 Support readback of the exact originating target for an unknown result, even if an approval changes the recommended stage. Preserve canonical advancement and explicit tab selection. Verify delayed, failed, superseded, and partially successful refreshes.
+- [x] 2.1 Add named mutation progress and outcome state with a synchronous in-flight guard, target identity, and current project and navigation ownership. Retain an unknown action while its target can still be revisited in the session.
+- [x] 2.2 Extend existing workflow reconciliation with current, failed, and superseded outcomes for dashboard and stage reads. Apply successful reads under the existing guards, preserve readable evidence, surface **Refresh status**, and provide a read-only retry for the required observations.
+- [x] 2.3 Support readback of the exact originating target for an unknown result, even if an approval changes the recommended stage. Preserve canonical advancement and explicit tab selection. Verify delayed, failed, superseded, and partially successful refreshes.
 
 ## 3. Wire the operator actions
 

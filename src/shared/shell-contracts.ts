@@ -431,6 +431,9 @@ export interface ShellApprovalSummaryDto {
   readonly status: ApprovalReadStatus;
   /** Current storyboard approval used for explicitly confirming a new image result. */
   readonly approvalId?: string;
+  /** Artifact identity bound to a verified current approval. */
+  readonly artifactVersion?: number;
+  readonly artifactHash?: string;
   /** Whether approval can be submitted for the current artifact state. */
   readonly canApprove: boolean;
   /** Whether regeneration can be requested for this stage. */

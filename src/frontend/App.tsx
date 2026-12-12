@@ -15,6 +15,9 @@ import { representativeSampleProjectId } from "../production-workflow/representa
 import { initialShellAppState, shellAppReducer } from "./app-state.js";
 import type { ShellPackageMutationFeedback } from "./app-state.js";
 import { usePackageAction, type PackageActionState, type PackageMutationRunner } from "./use-package-action.js";
+import { useWorkflowAction, type WorkflowActionReconciler } from "./use-workflow-action.js";
+import { WorkflowActionFeedback } from "./workflow-action-feedback.js";
+import { observeWorkflowRead, reconcileWorkflowAction } from "./workflow-reconciliation.js";
 import { PackageEvidencePanel, type PackageEvidenceFreshness } from "./package-evidence-panel.js";
 import { assessmentRecord, isAssessmentStatus, trackAssessment, defaultAssessmentTrackingOptions, type AssessmentObservation, type AssessmentTrackingOptions } from "./assessment-tracker.js";
 import { isActiveRenderAttempt, readObservedRenderAttempt, useRenderObservation, type TrackedRenderAttempt } from "./use-render-observation.js";
@@ -114,7 +117,7 @@ export function App({
   const stageReadSequence = useRef(0);
   const pendingStageRead = useRef<number | undefined>(undefined);
   const visibleRenderRefresh = useRef<{ readonly scope: object; readonly sequence: number } | undefined>(undefined);
-  const adoptedPackageTaskRead = useRef<{ projectId: string; stageId: ShellStageId; taskId: string; generation: number } | undefined>(undefined);
+  const adoptedStageRead = useRef<{ projectId: string; stageId: ShellStageId; taskId?: string; generation: number } | undefined>(undefined);
   const [navigationTarget, setNavigationTarget] = useState<{
     projectId: string; stageId: ShellStageId; targetId: string; fallbackToPanel: boolean
   }>();
@@ -145,6 +148,8 @@ export function App({
   const requestSequence = useRef(0);
   const navigationRequest = useRef(0);
   const workflowRequest = useRef(0);
+  const workflowStageNavigation = useRef(0);
+  const actionNavigation = () => Math.max(navigationRequest.current, workflowStageNavigation.current);
 
   async function refreshProjects(isActive: () => boolean = () => true): Promise<void> {
     const requestId = ++requestSequence.current;
@@ -176,6 +181,10 @@ export function App({
   }, [apiClient]);
 
   const selectedProjectId = state.dashboard?.project.projectId;
+  const workflowAction = useWorkflowAction({
+    projectId: selectedProjectId, stageId: state.selectedStage, navigation: actionNavigation(),
+    projectNavigation: navigationRequest.current, recommendedStage: state.dashboard?.project.lastValidStage
+  }, refreshActionWorkflow);
   const renderTracking = useRenderObservation(apiClient.readRenderAttemptObservation, selectedProjectId, renderPollIntervalMs);
   const { seed: seedRenderObservation, version: renderObservationVersion } = renderTracking;
   const terminalAttempt = renderTracking.observation?.phase === "terminal" ? renderTracking.observation.attempt : undefined;
@@ -221,10 +230,9 @@ export function App({
       return;
     }
 
-    const adopted = adoptedPackageTaskRead.current;
-    adoptedPackageTaskRead.current = undefined;
-    // The preceding response already resolved this recommended task. Adopting
-    // that exact selection does not need another project-wide inspection.
+    const adopted = adoptedStageRead.current;
+    adoptedStageRead.current = undefined;
+    // The preceding read already loaded evidence for this exact selection.
     if (adopted?.projectId === selectedProjectId && adopted.stageId === state.selectedStage
       && adopted.taskId === selectedPackageTaskId && adopted.generation === stageReadSequence.current) return;
 
@@ -366,7 +374,7 @@ export function App({
     if (selectedProjectId === undefined || selectedPackageTaskId !== undefined) return;
     const recommendedTaskId = readRecommendedPackageTaskId(state.stageData);
     if (recommendedTaskId === undefined) return;
-    adoptedPackageTaskRead.current = { projectId: selectedProjectId, stageId: state.selectedStage,
+    adoptedStageRead.current = { projectId: selectedProjectId, stageId: state.selectedStage,
       taskId: recommendedTaskId, generation: stageReadSequence.current };
     dispatch({ type: "select-package-task", projectId: selectedProjectId, taskId: recommendedTaskId });
     writePackageTaskIdToUrl(recommendedTaskId, "replace");
@@ -424,6 +432,7 @@ export function App({
 
   function navigateToStage(stageId: ShellStageId, targetId?: string, fallbackToPanel = false): void {
     const projectId = currentState.current.dashboard?.project.projectId;
+    workflowStageNavigation.current = ++requestSequence.current;
     setNavigationTarget(projectId === undefined || targetId === undefined
       ? undefined
       : { projectId, stageId, targetId, fallbackToPanel });
@@ -499,6 +508,73 @@ export function App({
     } finally {
       if (pendingStageRead.current === readSequence) pendingStageRead.current = undefined;
     }
+  }
+
+  async function refreshActionWorkflow(...[action, requested, ownsAction, previous]: Parameters<WorkflowActionReconciler>) {
+    const { projectId } = action.target;
+    const projectNavigation = navigationRequest.current;
+    const stageNavigation = actionNavigation();
+    const latest = currentState.current;
+    const stage = latest.selectedStage;
+    const taskId = latest.packageTaskSelection?.taskId;
+    let dashboardSequence = workflowRequest.current;
+    let stageSequence = stageReadSequence.current;
+    const sameProject = () => navigationRequest.current === projectNavigation &&
+      currentState.current.dashboard?.project.projectId === projectId;
+    const sameStage = () => sameProject() && stageReadSequence.current === stageSequence &&
+      actionNavigation() === stageNavigation && currentState.current.selectedStage === stage &&
+      currentState.current.packageTaskSelection?.taskId === taskId;
+    const ownsStage = () => ownsAction() && sameStage();
+    const refreshAllowed = action.status === "unknown" ? action.context.stageId === stage : action.context.projectNavigation === projectNavigation;
+    if (!ownsAction() || !sameProject() || !refreshAllowed) return { outcomes: {} };
+
+    return reconcileWorkflowAction({
+      action, requested, previous,
+      dashboard: () => {
+        const requestId = ++requestSequence.current;
+        dashboardSequence = workflowRequest.current = requestId;
+        const fresh = () => sameProject() && workflowRequest.current === requestId &&
+          requestId >= (currentState.current.projectRevisions?.[projectId] ?? 0);
+        return observeWorkflowRead(async () => {
+          const dashboard = await apiClient.openProject(projectId);
+          if (dashboard.project.projectId !== projectId) throw new Error("The dashboard response belongs to another project.");
+          return dashboard;
+        }, () => ownsAction() && fresh(),
+        dashboard => dispatch({ type: "workflow-action-dashboard-result", dashboard, requestId }), safeShellErrorMessage, fresh);
+      },
+      stage: async () => {
+        stageSequence = ++stageReadSequence.current;
+        const observationVersion = renderObservationVersion.current;
+        const outcome = await observeWorkflowRead(
+          () => readWorkflowActionStage(apiClient, projectId, stage, taskId), ownsStage,
+          stageData => {
+            if (stage === "render") seedRenderObservation(projectId, readExactRenderAttempt(stageData, projectId), { version: observationVersion });
+            dispatch({ type: "stage-load-success", stageData });
+          }, safeShellErrorMessage, sameStage
+        );
+        if (ownsStage() && pendingStageRead.current !== undefined) {
+          pendingStageRead.current = undefined;
+          if (outcome.status === "failed") dispatch({ type: "stage-action-complete" });
+        }
+        return outcome;
+      },
+      canAdvance: () => ownsStage() && action.context.navigation === stageNavigation &&
+        workflowRequest.current === dashboardSequence,
+      advance: (destination, originData) => {
+        const sharesEditorialRead = (stage === "research_brief" || stage === "script") &&
+          (destination === "research_brief" || destination === "script");
+        const observationVersion = renderObservationVersion.current;
+        return observeWorkflowRead(
+          () => sharesEditorialRead ? Promise.resolve(originData) : readWorkflowActionStage(apiClient, projectId, destination, taskId),
+          () => ownsStage() && workflowRequest.current === dashboardSequence,
+          stageData => {
+            adoptedStageRead.current = { projectId, stageId: destination, taskId, generation: stageSequence };
+            if (destination === "render") seedRenderObservation(projectId, readExactRenderAttempt(stageData, projectId), { version: observationVersion });
+            dispatch({ type: "workflow-action-advance", projectId, expectedStage: stage, stageId: destination, stageData });
+          }, safeShellErrorMessage
+        );
+      }
+    });
   }
 
   function startNarrationAction(projectId: string, label: string) {
@@ -626,6 +702,7 @@ export function App({
               aria-label={`${stageLabel} stage`}
             >
               {stageLoading && narrationActionLabel === undefined ? <p role="status">Loading {stageLabel}</p> : null}
+              <WorkflowActionFeedback action={workflowAction.action} onRetry={workflowAction.retry} />
               <RenderRefreshFeedback label="dashboard" refresh={dashboardRefresh} />
               <RenderRefreshFeedback label={state.selectedStage === "render" ? "Render evidence" : "Review & Publish evidence"} refresh={evidenceRefresh} />
               <RenderRefreshFeedback label="output discovery" refresh={outputRefresh} />
@@ -4648,6 +4725,23 @@ async function loadStageData(
   }
 
   return apiClient.readReadiness(projectId);
+}
+
+async function readWorkflowActionStage(
+  apiClient: ShellApiClient, projectId: string, stage: ShellStageId, taskId?: string
+): Promise<unknown> {
+  const data = await loadStageData(apiClient, projectId, stage, taskId);
+  if (!isRecord(data) || (typeof data.projectId === "string" && data.projectId !== projectId)) {
+    throw new Error("The stage response could not be verified for this project.");
+  }
+  const editorial = readRecord(data, "editorialResource");
+  if (editorial?.state === "unavailable") throw new Error(String(editorial.message));
+  if ((stage === "sources" && (data.status !== "ready" || !Array.isArray(data.sources))) ||
+      (reviewableArtifactStageIds.some(stageId => stageId === stage) && !Array.isArray(data.artifacts))) {
+    const detail = typeof data.message === "string" ? data.message : "Current stage evidence is unavailable.";
+    throw new Error(detail);
+  }
+  return data;
 }
 
 function readPackageTaskIdFromUrl(): string | undefined {
