@@ -3,7 +3,7 @@
  * This module owns browser-visible workflow rendering and action wiring, but it
  * delegates backend communication to an injected API client.
  */
-import { useEffect, useReducer, useRef, useState } from "react";
+import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { ReactElement } from "react";
 
@@ -18,6 +18,8 @@ import { usePackageAction, type PackageActionState, type PackageMutationRunner }
 import { PackageEvidencePanel, type PackageEvidenceFreshness } from "./package-evidence-panel.js";
 import { assessmentRecord, isAssessmentStatus, trackAssessment, defaultAssessmentTrackingOptions, type AssessmentObservation, type AssessmentTrackingOptions } from "./assessment-tracker.js";
 import { isActiveRenderAttempt, readObservedRenderAttempt, useRenderObservation, type TrackedRenderAttempt } from "./use-render-observation.js";
+import { useRenderRefresh } from "./use-render-refresh.js";
+import { renderInspectionBudgetMs } from "../shared/render-read-budgets.js";
 import { ShellApiError } from "./api-client.js";
 import type { ShellApiClient } from "./api-client.js";
 import { CaptionWarningPlayer } from "./caption-warning-player.js";
@@ -75,6 +77,9 @@ import {
   type ShellStageId
 } from "../shared/index.js";
 
+const outputRefreshBudgetMs = 5_000;
+const renderRefreshBudgetMs = renderInspectionBudgetMs + outputRefreshBudgetMs;
+
 /** Props required to render the local shell app. */
 export interface AppProps {
   /** API client dependency used for all backend route calls. */
@@ -105,6 +110,8 @@ export function App({
   const currentState = useRef(state);
   currentState.current = state;
   const stageReadSequence = useRef(0);
+  const pendingStageRead = useRef<number | undefined>(undefined);
+  const visibleRenderRefresh = useRef<{ readonly scope: object; readonly sequence: number } | undefined>(undefined);
   const adoptedPackageTaskRead = useRef<{ projectId: string; stageId: ShellStageId; taskId: string; generation: number } | undefined>(undefined);
   const navigationTarget = useRef<{ projectId: string; stageId: ShellStageId; targetId: string } | undefined>(undefined);
   useEffect(() => {
@@ -159,8 +166,12 @@ export function App({
   }, [apiClient]);
 
   const selectedProjectId = state.dashboard?.project.projectId;
-  const renderTracking = useRenderObservation(apiClient.readRenderAttemptObservation, selectedProjectId, state.selectedStage === "render", renderPollIntervalMs);
+  const renderTracking = useRenderObservation(apiClient.readRenderAttemptObservation, selectedProjectId, renderPollIntervalMs);
   const { seed: seedRenderObservation, version: renderObservationVersion } = renderTracking;
+  const terminalAttempt = renderTracking.observation?.phase === "terminal" ? renderTracking.observation.attempt : undefined;
+  const terminalAttemptId = terminalAttempt?.attemptId;
+  const latestTerminalAttempt = useRef(terminalAttempt);
+  latestTerminalAttempt.current = terminalAttempt;
   const packageTaskSelection = state.packageTaskSelection;
   const selectedPackageTaskId = packageTaskSelection !== undefined && packageTaskSelection.projectId === selectedProjectId
     ? packageTaskSelection.taskId
@@ -207,8 +218,10 @@ export function App({
     if (adopted?.projectId === selectedProjectId && adopted.stageId === state.selectedStage
       && adopted.taskId === selectedPackageTaskId && adopted.generation === stageReadSequence.current) return;
 
+    if (latestTerminalAttempt.current !== undefined && (state.selectedStage === "render" || state.selectedStage === "outputs")) return;
     let active = true;
     const readSequence = ++stageReadSequence.current;
+    pendingStageRead.current = readSequence;
     const navigation = navigationRequest.current;
     const observationVersion = renderObservationVersion.current;
     dispatch({ type: "stage-action-start" });
@@ -225,12 +238,107 @@ export function App({
         if (active && readSequence === stageReadSequence.current) {
           dispatch({ type: "route-error", message: safeShellErrorMessage(error) });
         }
+      })
+      .finally(() => {
+        if (pendingStageRead.current === readSequence) pendingStageRead.current = undefined;
       });
 
     return () => {
       active = false;
     };
   }, [apiClient, renderObservationVersion, seedRenderObservation, selectedPackageTaskId, selectedProjectId, state.selectedStage]);
+
+  const terminalScope = useMemo(() => terminalAttemptId === undefined || selectedProjectId === undefined ? undefined : {
+    apiClient, projectId: selectedProjectId, attemptId: terminalAttemptId
+  }, [apiClient, selectedProjectId, terminalAttemptId]);
+  const visibleScope = useMemo(() => terminalScope !== undefined && (state.selectedStage === "render" || state.selectedStage === "outputs")
+    ? { ...terminalScope, stageId: state.selectedStage, taskId: selectedPackageTaskId }
+    : undefined, [selectedPackageTaskId, state.selectedStage, terminalScope]);
+
+  const dashboardRefresh = useRenderRefresh(terminalScope, renderRefreshBudgetMs, () => {
+    const requestId = ++requestSequence.current;
+    const workflowAtStart = workflowRequest.current;
+    const isCurrent = bindTerminalRefresh(() => workflowAtStart === workflowRequest.current);
+    return { isCurrent, read: async (signal, mayPublish) => {
+      const projectId = terminalScope!.projectId;
+      const dashboard = await apiClient.openProject(projectId, { signal });
+      if (!mayPublish()) return;
+      if (dashboard.project.projectId !== projectId) throw new Error("The dashboard response belongs to another project.");
+      dispatch({ type: "render-refresh-dashboard", dashboard, requestId });
+    } };
+  });
+
+  const evidenceRefresh = useRenderRefresh(visibleScope, renderRefreshBudgetMs, () => {
+    const scope = visibleScope!;
+    const isCurrent = claimVisibleRenderRefresh(scope);
+    const observationVersion = renderObservationVersion.current;
+    return { isCurrent, read: async (signal, mayPublish) => {
+      const workflow = await apiClient.readProductionWorkflow(scope.projectId, scope.taskId,
+        { includeRender: scope.stageId === "render", signal });
+      if (!mayPublish()) return;
+      if (workflow.projectId !== scope.projectId) throw new Error("The workflow response belongs to another project.");
+      const { render, ...productionWorkflow } = workflow;
+      const refreshedAttempt = readObservedRenderAttempt(readExactRenderAttempt({ ...render, productionWorkflow }, scope.projectId));
+      const sameAttempt = refreshedAttempt?.attemptId === scope.attemptId;
+      const attemptIsCurrent = refreshedAttempt !== undefined && (!sameAttempt || refreshedAttempt.status === terminalAttempt?.status);
+      if (scope.stageId === "render" && attemptIsCurrent) {
+        seedRenderObservation(scope.projectId, refreshedAttempt, { version: observationVersion });
+      }
+      const stagePatch = scope.stageId === "render" && render !== undefined ? { ...render } : undefined;
+      const inspectionIssue = stagePatch?.preflight?.state === "blocked"
+        ? stagePatch.preflight.data.blockingIssues.find((issue) => issue.code.startsWith("inspection-")) : undefined;
+      if (stagePatch !== undefined && inspectionIssue !== undefined) {
+        stagePatch.preflight = { state: "unavailable", code: "inspection-check-failed", message: inspectionIssue.message };
+      }
+      if (stagePatch !== undefined && !attemptIsCurrent) {
+        stagePatch.attempt = { state: "unavailable", code: "render-subread-failed", message: "Current attempt evidence is not available yet." };
+      }
+      dispatch({ ...scope, type: "render-refresh-evidence", stagePatch, workflowPatch: productionWorkflow });
+      const unavailable = [...Object.values(stagePatch ?? {}), ...Object.values(productionWorkflow)]
+        .find((resource) => isRecord(resource) && resource.state === "unavailable");
+      if (isRecord(unavailable) && typeof unavailable.message === "string") throw new Error(unavailable.message);
+      if (scope.stageId === "render" && !attemptIsCurrent) throw new Error("Current attempt evidence is not available yet.");
+    } };
+  });
+
+  const outputRefresh = useRenderRefresh(visibleScope?.stageId === "outputs" ? visibleScope : undefined, outputRefreshBudgetMs, () => {
+    const scope = visibleScope!;
+    const isCurrent = claimVisibleRenderRefresh(scope);
+    return { isCurrent, read: async (signal, mayPublish) => {
+      const discovery = await apiClient.discoverRenderOutputs(scope.projectId, { signal });
+      if (!mayPublish()) return;
+      if (!["available", "no-outputs-yet"].includes(discovery.status) || !Array.isArray(discovery.outputs)) {
+        throw new Error("Output discovery is unavailable.");
+      }
+      if (terminalAttempt?.status === "succeeded" && !discovery.outputs.some((output) => output.attemptId === scope.attemptId)) {
+        throw new Error("The completed attempt’s output has not been discovered yet.");
+      }
+      if (discovery.status === "no-outputs-yet" && readOutputsStageData(currentState.current.stageData).outputs.length > 0) {
+        throw new Error("Previously discovered outputs are still visible. Retry to confirm current availability.");
+      }
+      dispatch({ ...scope, type: "render-refresh-evidence", stagePatch: {
+        outputs: { state: discovery.status === "available" ? "available" : "empty", data: discovery }
+      } });
+    } };
+  });
+
+  function bindTerminalRefresh(isLatest: () => boolean): () => boolean {
+    const version = renderObservationVersion.current, navigation = navigationRequest.current;
+    return () => version === renderObservationVersion.current && navigation === navigationRequest.current && isLatest();
+  }
+
+  function claimVisibleRenderRefresh(scope: NonNullable<typeof visibleScope>): () => boolean {
+    if (visibleRenderRefresh.current?.scope !== scope) {
+      if (pendingStageRead.current === stageReadSequence.current) {
+        pendingStageRead.current = undefined;
+        dispatch({ type: "stage-action-complete" });
+      }
+      visibleRenderRefresh.current = { scope, sequence: ++stageReadSequence.current };
+    }
+    const sequence = visibleRenderRefresh.current.sequence;
+    return bindTerminalRefresh(() => stageReadSequence.current === sequence && currentState.current.selectedStage === scope.stageId
+      && currentState.current.packageTaskSelection?.taskId === scope.taskId);
+  }
 
   useEffect(() => {
     if (selectedProjectId === undefined) return;
@@ -330,7 +438,10 @@ export function App({
     const readSequence = ++stageReadSequence.current;
     dispatch({ type: "workflow-refresh-start", requestId });
     const recommendedAtAction = state.dashboard?.project.lastValidStage;
-    if (observer === undefined) dispatch({ type: "stage-action-start" });
+    if (observer === undefined) {
+      pendingStageRead.current = readSequence;
+      dispatch({ type: "stage-action-start" });
+    }
     const observerCurrent = () => workflowRequest.current === requestId && navigationRequest.current === navigation && (observer === undefined || (!observer.signal.aborted && currentState.current.stageActionToken === observer.token && currentState.current.selectedStage === actionStage));
     let dashboard: ShellDashboardDto | undefined;
     try {
@@ -360,6 +471,8 @@ export function App({
         dispatch({ type: "route-error", message: safeShellErrorMessage(error) });
       }
       return undefined;
+    } finally {
+      if (pendingStageRead.current === readSequence) pendingStageRead.current = undefined;
     }
   }
 
@@ -394,6 +507,16 @@ export function App({
     const workflow = presentWorkflow({
       dashboard: { ...dashboard, selectedStage: state.selectedStage }
     });
+    const renderObservation = renderTracking.observation;
+    const observedAttempt = renderObservation?.attempt;
+    const observedRender = observedAttempt === undefined ? undefined : presentRenderAttempt({
+      ...observedAttempt,
+      blockingIssueCodes: observedAttempt.blockingIssues?.map((issue) => issue.code)
+    });
+    const trackingLabel = renderObservation === undefined || renderObservation.phase === "terminal"
+      ? undefined : renderTrackingLabel(renderObservation.phase);
+    const retainedObservation = renderObservation?.phase === "paused" || renderObservation?.phase === "retrying";
+    const recommendedStage = dashboard.project.lastValidStage ?? "sources";
 
     return (
       <WorkspaceShell
@@ -414,12 +537,31 @@ export function App({
               open={workflowNavigationOpen}
               onToggle={(event) => setWorkflowNavigationOpen(event.currentTarget.open)}
             >
-              <summary>Choose production step: {workflow.steps.find((step) => step.selected)?.label ?? stageLabel}</summary>
+              <summary>
+                <span>
+                  Choose production step: {workflow.steps.find((step) => step.selected)?.label ?? stageLabel}
+                  {workflowNavigationOpen || observedRender === undefined ? null : (
+                    <small className="vc-workflow-disclosure__status">{retainedObservation ? trackingLabel : observedRender.label}</small>
+                  )}
+                </span>
+              </summary>
               <div role="tablist" aria-label="Production steps">
                 {workflow.steps.map((step) => (
                   <WorkflowStep
                     key={step.stageId}
                     step={step}
+                    recommended={step.stageId === recommendedStage}
+                    currentLabel={step.stageId === "render" ? (recommendedStage === "render" ? "Recommended step" : "Workflow pending") : undefined}
+                    detail={step.stageId === "render" && renderObservation !== undefined && observedRender !== undefined ? (
+                      <>
+                        <small aria-live="polite">
+                          {retainedObservation ? "Last observed: " : ""}{observedRender.label}
+                          {observedRender.currentStage === undefined ? "" : ` · ${observedRender.currentStage}`}
+                          {trackingLabel === undefined ? "" : ` · ${trackingLabel}`}
+                        </small>
+                        <small>Last checked: <RenderCheckTime checkedAt={renderObservation.checkedAt} /></small>
+                      </>
+                    ) : undefined}
                     onSelect={(stageId) => {
                       dispatch({ type: "select-stage", stageId });
                     }}
@@ -427,6 +569,9 @@ export function App({
                 ))}
               </div>
             </details>
+            {renderObservation?.phase === "paused" && state.selectedStage !== "render" ? (
+              <button type="button" className="vc-secondary-action" onClick={renderTracking.resume}>Resume render tracking</button>
+            ) : null}
           </>
         )}
         content={(
@@ -454,6 +599,9 @@ export function App({
               aria-label={`${stageLabel} stage`}
             >
               {stageLoading && narrationActionLabel === undefined ? <p role="status">Loading {stageLabel}</p> : null}
+              <RenderRefreshFeedback label="dashboard" refresh={dashboardRefresh} />
+              <RenderRefreshFeedback label={state.selectedStage === "render" ? "Render evidence" : "Review & Publish evidence"} refresh={evidenceRefresh} />
+              <RenderRefreshFeedback label="output discovery" refresh={outputRefresh} />
               <StageContent
                 apiClient={apiClient}
                 projectId={dashboard.project.projectId}
@@ -473,7 +621,7 @@ export function App({
                 actionDisabled={recoveryActive}
                 narrationActionLabel={narrationActionLabel}
                 onNarrationActionStart={(label) => startNarrationAction(dashboard.project.projectId, label)}
-                readinessReadPending={stageLoading || state.routeError !== undefined}
+                readinessReadPending={stageLoading || state.routeError !== undefined || evidenceRefresh.phase !== undefined}
                 packageAuthorityBlocked={packageAction.authorityBlocked}
                 workflow={workflow}
                 onNavigate={(stageId, targetId) => {
@@ -2412,6 +2560,31 @@ function isNarrationSegmentPreview(value: unknown): value is ShellNarrationSegme
   );
 }
 
+function renderTrackingLabel(phase: Exclude<TrackedRenderAttempt["phase"], "terminal">): string {
+  if (phase === "paused") return "Render tracking paused";
+  if (phase === "retrying") return "Retrying render tracking";
+  return "Render tracking live";
+}
+
+function RenderCheckTime({ checkedAt }: { readonly checkedAt: number }): ReactElement {
+  const checkTime = new Date(checkedAt);
+  return <time dateTime={checkTime.toISOString()}>{checkTime.toLocaleTimeString()}</time>;
+}
+
+function RenderRefreshFeedback({ label, refresh }: {
+  readonly label: string;
+  readonly refresh: ReturnType<typeof useRenderRefresh>;
+}): ReactElement | null {
+  if (refresh.phase === undefined) return null;
+  if (refresh.phase === "checking") return <p role="status">Refreshing {label}…</p>;
+  return (
+    <div className="vc-work-inset vc-work-inset--warning">
+      <p role="status">Could not refresh {label}. {refresh.message}</p>
+      <button type="button" className="vc-secondary-action" onClick={refresh.retry}>Retry {label} refresh</button>
+    </div>
+  );
+}
+
 function RenderTab(props: StageContentProps): ReactElement {
   const {
     apiClient,
@@ -2512,13 +2685,10 @@ function RenderTab(props: StageContentProps): ReactElement {
             <p>{lastObserved ? "Last observed status" : "Status"}: {renderPresentation.label}</p>
             {renderPresentation.attemptId === undefined ? null : <p>Attempt: {renderPresentation.attemptId}</p>}
             {renderPresentation.currentStage === undefined ? null : <p>{lastObserved ? "Last observed stage" : "Current stage"}: {renderPresentation.currentStage}</p>}
-            {renderObservation !== undefined && trackingPhase !== "terminal" ? (
+            {renderObservation !== undefined && renderObservation.phase !== "terminal" ? (
               <>
-                <p role="status">{trackingPhase === "paused" ? "Render tracking paused"
-                  : trackingPhase === "retrying" ? "Retrying render tracking" : "Render tracking live"}</p>
-                <p>Last checked: <time dateTime={new Date(renderObservation.checkedAt).toISOString()}>
-                  {new Date(renderObservation.checkedAt).toLocaleTimeString()}
-                </time></p>
+                <p role="status">{renderTrackingLabel(renderObservation.phase)}</p>
+                <p>Last checked: <RenderCheckTime checkedAt={renderObservation.checkedAt} /></p>
                 {trackingPhase === "paused"
                   ? <button type="button" className="vc-secondary-action" onClick={onResumeRenderTracking}>Resume render tracking</button>
                   : null}
@@ -3978,20 +4148,24 @@ function OutputsTab({
   apiClient,
   projectId,
   stageData,
+  renderObservation,
   onNavigate
 }: StageContentProps): ReactElement {
   const discovery = readOutputsStageData(stageData);
-  const workflow = readProductionWorkflowStageData(stageData);
-  const quality = workflow === undefined ? undefined : presentQualityOutput(workflow);
-  const target = quality?.action === "correct" ? "quality-correction" : quality?.action === "review" ? "quality-review" : "quality-assessment";
-  const navigationLabel = quality?.action === "correct" ? "Open Render correction guidance" : quality?.action === "review" ? "Open Render human review" : "Open Render quality assessment";
-  const [selectedArtifactId, setSelectedArtifactId] = useState<string | undefined>();
-  const [copyFeedback, setCopyFeedback] = useState<{ readonly artifactId: string; readonly message: string } | undefined>();
-  const selectedOutput = discovery.outputs.find((output) => output.artifactId === selectedArtifactId) ?? discovery.outputs[0];
+  const [selectedOutputKey, setSelectedOutputKey] = useState<string | undefined>();
+  const [copyFeedback, setCopyFeedback] = useState<{ readonly outputKey: string; readonly message: string } | undefined>();
+  const selectedOutput = discovery.outputs.find((output) => outputSelectionKey(output) === selectedOutputKey) ?? discovery.outputs[0];
+  const displayedOutputKey = selectedOutput === undefined ? undefined : outputSelectionKey(selectedOutput);
   const selectedIdentity = selectedOutput?.attemptId === undefined || selectedOutput.outputHash === undefined
     ? undefined
     : { projectId, attemptId: selectedOutput.attemptId, outputHash: selectedOutput.outputHash };
+  const workflow = readProductionWorkflowStageData(stageData);
+  const quality = selectedIdentity === undefined || workflow === undefined || !matchesOutputQuality(workflow, selectedIdentity)
+    ? undefined : presentQualityOutput(workflow);
+  const target = quality?.action === "correct" ? "quality-correction" : quality?.action === "review" ? "quality-review" : "quality-assessment";
+  const navigationLabel = quality?.action === "correct" ? "Open Render correction guidance" : quality?.action === "review" ? "Open Render human review" : "Open Render quality assessment";
   const selectedVtt = selectedOutput?.subtitleArtifactRefs.find((artifactRef) => artifactRef.toLowerCase().endsWith(".vtt"));
+  const latestAttempt = renderObservation?.phase === "terminal" ? renderObservation.attempt : discovery.latestAttempt;
   if (discovery.status === "unavailable") {
     return (
       <section aria-label="Render outputs" className="vc-stage-workspace">
@@ -4051,59 +4225,65 @@ function OutputsTab({
               Copy project-relative path
             </button>
           </ActionGroup>
-          {copyFeedback?.artifactId === selectedOutput.artifactId ? <p role="status">{copyFeedback.message}</p> : null}
+          {copyFeedback !== undefined && copyFeedback.outputKey === displayedOutputKey ? <p role="status">{copyFeedback.message}</p> : null}
         </section>
       )}
       {discovery.outputs.length === 0 ? null : <>
         <h3>Successful technical renders</h3>
         <div className="vc-output-list">
-          {discovery.outputs.map((output) => (
-            <article key={output.artifactId} aria-label={`${output.artifactId} output`} className="vc-work-panel output-card" data-selected={selectedOutput?.artifactId === output.artifactId}>
-              <header className="vc-work-panel__heading">
-                <h4>{output.artifactId}</h4>
-                <button
-                  type="button"
-                  aria-label={`Select ${output.artifactId}`}
-                  aria-pressed={selectedOutput?.artifactId === output.artifactId}
-                  onClick={() => setSelectedArtifactId(output.artifactId)}
-                >
-                  {selectedOutput?.artifactId === output.artifactId ? "Selected output" : "View output"}
-                </button>
-              </header>
-              <div role="group" aria-label="Output metadata" className="output-metadata">
-                <p>Classification: {formatOutputClassification(output)}</p>
-                {output.attemptId === undefined ? null : <p>Attempt: {output.attemptId}</p>}
-                <p>Storyboard version: {output.sourceStoryboardVersion}</p>
-                <p>Rendered at: {output.renderedAt}</p>
-                {output.inspection?.measuredDurationSeconds === undefined ? null : (
-                  <p>Duration: {formatDuration(output.inspection.measuredDurationSeconds)}</p>
-                )}
-                {output.sizeBytes === undefined ? null : <p>Size: {formatFileSize(output.sizeBytes)}</p>}
-                <p className="vc-work-reference">Path: <span>{output.artifactRef}</span></p>
-                {output.subtitleArtifactRefs.map((subtitleRef) => (
-                  <p className="vc-work-reference" key={subtitleRef}>Caption: <span>{subtitleRef}</span></p>
-                ))}
-                {output.qualityAssessment?.reportId === undefined ? null : (
-                  <p>Quality report: {output.qualityAssessment.reportId}</p>
-                )}
-                {output.qualityAssessment?.decisionId === undefined ? null : (
-                  <p>Publish decision: {output.qualityAssessment.decisionId}</p>
-                )}
-                {output.qualityAssessment?.staleReasons?.map((reason) => (
-                  <p key={reason}>Stale reason: {reason}</p>
-                ))}
-              </div>
-            </article>
-          ))}
+          {discovery.outputs.map((output) => {
+            const outputKey = outputSelectionKey(output);
+            const selected = displayedOutputKey === outputKey;
+            const outputLabel = discovery.outputs.some((other) => other !== output && other.artifactId === output.artifactId)
+              ? `${output.artifactId} from ${output.attemptId ?? output.artifactRef}` : output.artifactId;
+            return (
+              <article key={outputKey} aria-label={`${outputLabel} output`} className="vc-work-panel output-card" data-selected={selected}>
+                <header className="vc-work-panel__heading">
+                  <h4>{output.artifactId}</h4>
+                  <button
+                    type="button"
+                    aria-label={`Select ${outputLabel}`}
+                    aria-pressed={selected}
+                    onClick={() => setSelectedOutputKey(outputKey)}
+                  >
+                    {selected ? "Selected output" : "View output"}
+                  </button>
+                </header>
+                <div role="group" aria-label="Output metadata" className="output-metadata">
+                  <p>Classification: {formatOutputClassification(output)}</p>
+                  {output.attemptId === undefined ? null : <p>Attempt: {output.attemptId}</p>}
+                  <p>Storyboard version: {output.sourceStoryboardVersion}</p>
+                  <p>Rendered at: {output.renderedAt}</p>
+                  {output.inspection?.measuredDurationSeconds === undefined ? null : (
+                    <p>Duration: {formatDuration(output.inspection.measuredDurationSeconds)}</p>
+                  )}
+                  {output.sizeBytes === undefined ? null : <p>Size: {formatFileSize(output.sizeBytes)}</p>}
+                  <p className="vc-work-reference">Path: <span>{output.artifactRef}</span></p>
+                  {output.subtitleArtifactRefs.map((subtitleRef) => (
+                    <p className="vc-work-reference" key={subtitleRef}>Caption: <span>{subtitleRef}</span></p>
+                  ))}
+                  {output.qualityAssessment?.reportId === undefined ? null : (
+                    <p>Quality report: {output.qualityAssessment.reportId}</p>
+                  )}
+                  {output.qualityAssessment?.decisionId === undefined ? null : (
+                    <p>Publish decision: {output.qualityAssessment.decisionId}</p>
+                  )}
+                  {output.qualityAssessment?.staleReasons?.map((reason) => (
+                    <p key={reason}>Stale reason: {reason}</p>
+                  ))}
+                </div>
+              </article>
+            );
+          })}
         </div>
       </>}
-      {discovery.latestAttempt === undefined ? null : (
+      {latestAttempt === undefined ? null : (
         <section aria-label="Render attempt history" className="vc-work-panel">
           <h3>Render attempt history</h3>
-          <p>Attempt: <span>{discovery.latestAttempt.attemptId}</span></p>
-          <p>Status: {formatMetadataValue(discovery.latestAttempt.status)}</p>
+          <p>Attempt: <span>{latestAttempt.attemptId}</span></p>
+          <p>Status: {formatMetadataValue(latestAttempt.status)}</p>
           <InspectorRegion summary="Raw attempt diagnostics">
-            <p>{discovery.latestAttempt.status}</p>
+            <p>{latestAttempt.status}</p>
           </InspectorRegion>
         </section>
       )}
@@ -4111,14 +4291,35 @@ function OutputsTab({
   );
 
   async function copySelectedPath(output: OutputSummaryView): Promise<void> {
+    const outputKey = outputSelectionKey(output);
     try {
       if (navigator.clipboard?.writeText === undefined) throw new Error("Clipboard unavailable");
       await navigator.clipboard.writeText(output.artifactRef);
-      setCopyFeedback({ artifactId: output.artifactId, message: "Path copied" });
+      setCopyFeedback({ outputKey, message: "Path copied" });
     } catch {
-      setCopyFeedback({ artifactId: output.artifactId, message: "Could not copy path; select the displayed path manually." });
+      setCopyFeedback({ outputKey, message: "Could not copy path; select the displayed path manually." });
     }
   }
+}
+
+function outputSelectionKey(output: OutputSummaryView): string {
+  return output.attemptId !== undefined && output.outputHash !== undefined
+    ? JSON.stringify([output.attemptId, output.outputHash])
+    : JSON.stringify([output.artifactId, output.artifactRef]);
+}
+
+function matchesOutputQuality(workflow: ShellProductionWorkflowDto, identity: {
+  readonly projectId: string;
+  readonly attemptId: string;
+  readonly outputHash: string;
+}): boolean {
+  const output = workflow.technicalRender.state === "available" ? workflow.technicalRender.value.outputs[0] : undefined;
+  if (workflow.projectId !== identity.projectId || output?.attemptId !== identity.attemptId || output.outputHash !== identity.outputHash) return false;
+  const reportOutput = workflow.qualityReport.state === "available" ? workflow.qualityReport.value.inputs.output : undefined;
+  const assessmentOutput = workflow.qualityAssessment?.state === "available" ? workflow.qualityAssessment.value.input.output : undefined;
+  return [reportOutput, assessmentOutput].every((evidence) => evidence === undefined || (
+    evidence.projectId === identity.projectId && evidence.attemptId === identity.attemptId && evidence.outputHash === identity.outputHash
+  ));
 }
 
 interface OutputsStageDataView {

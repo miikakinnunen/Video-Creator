@@ -71,7 +71,7 @@ The build and focused tests passed. A mounted test holds generation and readines
 
 ## Issue 3 — Render tracking stops after a failed poll and leaves a running label
 
-**Status** — Drafted an OpenSpec proposal, [`recover-render-tracking-across-tabs`](../../openspec/changes/recover-render-tracking-across-tabs/proposal.md)
+**Status** — Implemented and archived in [`recover-render-tracking-across-tabs`](../../openspec/changes/archive/2026-12-12-recover-render-tracking-across-tabs/ARCHITECTURE.md)
 
 **Description**  
 With a render in progress, a simulated failed status response produced “Render could not be updated” alongside “Status: Render in progress.” Automatic reads stopped. A response that stays pending has no frontend deadline in this polling path.
@@ -90,7 +90,7 @@ Track render observation by project and attempt. On a read error or deadline, pr
 
 ## Issue 4 — Leaving Render hides active work and can leave Review & Publish stale
 
-**Status** — Drafted an OpenSpec proposal, [`recover-render-tracking-across-tabs`](../../openspec/changes/recover-render-tracking-across-tabs/proposal.md)
+**Status** — Implemented and archived in [`recover-render-tracking-across-tabs`](../../openspec/changes/archive/2026-12-12-recover-render-tracking-across-tabs/ARCHITECTURE.md)
 
 **Description**  
 Opening another tab stops automatic render observation. Review & Publish reads its own snapshot on entry and can keep saying “No outputs yet” if the render finishes afterward. The sidebar also uses “In progress” for the recommended step, including when there is no active job.

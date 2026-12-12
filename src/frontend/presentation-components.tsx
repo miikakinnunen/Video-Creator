@@ -121,11 +121,16 @@ export function ProjectCard({
 
 export interface WorkflowStepProps {
   readonly step: WorkflowStepPresentation;
+  readonly recommended?: boolean;
+  readonly currentLabel?: string;
+  readonly detail?: ReactNode;
   readonly onSelect: (stageId: ShellStageId) => void;
 }
 
-export function WorkflowStep({ step, onSelect }: WorkflowStepProps): ReactElement {
-  const stateLabel = statusLabels[step.status];
+export function WorkflowStep({ step, recommended, currentLabel, detail, onSelect }: WorkflowStepProps): ReactElement {
+  const stateLabel = step.status === "current" && currentLabel !== undefined ? currentLabel : statusLabels[step.status];
+  const showRecommendation = recommended && stateLabel !== "Recommended step";
+  const descriptionId = `vc-workflow-tab-${step.stageId}-description`;
   return (
     <button
       id={`vc-workflow-tab-${step.stageId}`}
@@ -133,6 +138,7 @@ export function WorkflowStep({ step, onSelect }: WorkflowStepProps): ReactElemen
       role="tab"
       className="vc-workflow-step"
       aria-label={`${step.number} ${step.label} ${stateLabel}`}
+      aria-describedby={showRecommendation || detail !== undefined ? descriptionId : undefined}
       aria-selected={step.selected}
       aria-controls={`vc-stage-panel-${step.stageId}`}
       tabIndex={step.selected ? 0 : -1}
@@ -146,6 +152,12 @@ export function WorkflowStep({ step, onSelect }: WorkflowStepProps): ReactElemen
       <span>
         <strong>{step.label}</strong>
         <small>{stateLabel}</small>
+        {showRecommendation || detail !== undefined ? (
+          <span id={descriptionId}>
+            {showRecommendation ? <small>Recommended step</small> : null}
+            {detail}
+          </span>
+        ) : null}
       </span>
     </button>
   );

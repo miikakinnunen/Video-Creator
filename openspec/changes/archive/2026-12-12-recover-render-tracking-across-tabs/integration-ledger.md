@@ -1,12 +1,12 @@
 # Integration Closure Ledger
 
-Project [active ledger](../../../planning/integration-ledger.md) and [archive](../../../planning/integration-ledger-closed.md).
+Project [active ledger](../../../../planning/integration-ledger.md) and [archive](../../../../planning/integration-ledger-closed.md).
 
 <a id="icl-1"></a>
 
 #### ICL-1: Current-attempt observation reaches the default shell
 
-Status: In progress
+Status: Closed
 Project row: PIL-75
 Source: Issues 3–4 and the attempt-only route in the design
 Needed by: recover-render-tracking-across-tabs
@@ -14,13 +14,13 @@ Required closure:
 - Wire durable attempt lookup and restart reconciliation through the default renderer, typed GET, abortable shell client and project observer. Preserve the existing combined status and output contracts.
 - Prove active, terminal, absent, blocked and unavailable responses. Keep steady-state observation free from package, output, log, quality and mutation work. Existing restart repair may record the interruption and its diagnostic log entry. Prove pause and resume use reads alone.
 Verification:
-- [Section 1](evidence/phase-1.md#section-1-checkpoint) verified the default GET, restart recovery and isolated abortable client. [Tasks 2.2](evidence/phase-1.md#task-22) and [2.3](evidence/phase-1.md#task-23) verified mounted retry, deadlines, pause, read-only resume and Start authority. Task 4.2 owns the cross-tab browser check.
+- Default route and Chrome verified cross-tab tracking, narrow keyboard recovery, and read-only resume of the same attempt. [Runtime proof and checklist](evidence/phase-2.md#subject-specific-closure-checklist)
 
 <a id="icl-2"></a>
 
 #### ICL-2: Terminal attempts reach the dashboard and visible output evidence
 
-Status: Open
+Status: Closed
 Project row: PIL-76
 Source: Issue 4 and the terminal reconciliation design
 Needed by: recover-render-tracking-across-tabs
@@ -28,7 +28,7 @@ Required closure:
 - Publish verified terminal state independently of the canonical dashboard and selected evidence reads. Preserve read ownership across project, stage, attempt, package task and output changes.
 - Prove refreshed Review & Publish outputs, retained historical selection, partial read recovery, package launch authority and exact-output quality. Reuse the shipped contracts tracked by PIL-21, PIL-22, PIL-24, PIL-62 and PIL-63.
 Verification:
-- Planned in Tasks 3.1–4.2. Proof is pending implementation.
+- Chrome verified terminal discovery and playable media while Review & Publish stayed selected. Mounted regressions verified independent failures and retries, exact historical selection, and launch and publication authority. [Runtime proof and checklist](evidence/phase-2.md#subject-specific-closure-checklist)
 
 ## Proposal audits
 

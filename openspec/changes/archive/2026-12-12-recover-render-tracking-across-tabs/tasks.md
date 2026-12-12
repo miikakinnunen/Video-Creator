@@ -34,11 +34,11 @@ Why the task counts differ
 
 ## 3. Cross-tab tracking and terminal reconciliation
 
-- [ ] 3.1 Keep the observer active across tabs in the same project and expose its state and recovery in the Render navigator at wide and narrow widths. Label a recommended step separately. Verify project exit, project switch and supersession cancel the previous observer.
-- [ ] 3.2 Independently reconcile dashboard, selected Render evidence and visible output discovery as applicable after a terminal observation. Preserve prior evidence through failed or delayed reads and provide read-only retries. Honor the existing server readiness allowance and protect newer read and navigation ownership.
-- [ ] 3.3 Update Review & Publish after output discovery while retaining any explicit historical selection that still exists. Keep quality evidence exact to its output and test completion, delayed output or readiness, terminal failure with prior outputs, and late responses after scope changes.
+- [x] 3.1 Keep the observer active across tabs in the same project and expose its state and recovery in the Render navigator at wide and narrow widths. Label a recommended step separately. Verify project exit, project switch and supersession cancel the previous observer.
+- [x] 3.2 Independently reconcile dashboard, selected Render evidence and visible output discovery as applicable after a terminal observation. Preserve prior evidence through failed or delayed reads and provide read-only retries. Honor the existing server readiness allowance and protect newer read and navigation ownership.
+- [x] 3.3 Update Review & Publish after output discovery while retaining any explicit historical selection that still exists. Keep quality evidence exact to its output and test completion, delayed output or readiness, terminal failure with prior outputs, and late responses after scope changes.
 
 ## 4. Regression and integration verification
 
-- [ ] 4.1 Run renderer and shell service/route/client tests, the mounted shell poll tests, Review & Publish output presentation tests, and package-readiness, assessment and publication regressions. Run the TypeScript build and check the diff.
-- [ ] 4.2 Exercise the normal local backend and browser for status reachability, cross-tab recovery and terminal output refresh. Check keyboard access and narrow navigation. Record the results against both integration obligations.
+- [x] 4.1 Run renderer and shell service/route/client tests, the mounted shell poll tests, Review & Publish output presentation tests, and package-readiness, assessment and publication regressions. Run the TypeScript build and check the diff.
+- [x] 4.2 Exercise the normal local backend and browser for status reachability, cross-tab recovery and terminal output refresh. Check keyboard access and narrow navigation. Record the results against both integration obligations.

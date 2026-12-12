@@ -1,6 +1,6 @@
 ## Why
 
-A failed render poll can leave “Render in progress” on screen after tracking has stopped. Switching tabs also stops tracking, so Review & Publish can keep showing an old output list after the render finishes. This change addresses [Issues 3 and 4](../../../planning/issues/2026-12-11-workflow-feedback-issues.md#issue-3--render-tracking-stops-after-a-failed-poll-and-leaves-a-running-label).
+A failed render poll can leave “Render in progress” on screen after tracking has stopped. Switching tabs also stops tracking, so Review & Publish can keep showing an old output list after the render finishes. This change addresses [Issues 3 and 4](../../../../planning/issues/2026-12-11-workflow-feedback-issues.md#issue-3--render-tracking-stops-after-a-failed-poll-and-leaves-a-running-label).
 
 ## What Changes
 

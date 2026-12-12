@@ -1088,6 +1088,10 @@ article {
   display: none;
 }
 
+.vc-workflow-disclosure__status {
+  display: block;
+}
+
 .vc-workspace-shell__workflow .vc-workflow-step {
   grid-template-columns: 1.375rem minmax(0, 1fr);
   border: 1px solid transparent;

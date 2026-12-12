@@ -1389,3 +1389,29 @@ Required closure:
 - Owner: Phase 1 task 2.2 and Phase 2 task 4.2.
 Verification:
 - Automatic and confirmed caption identities reach timeline and package freshness, preserve approved history and require independent cut evidence. [Automatic proof](../openspec/changes/recover-caption-sentence-boundaries/evidence/phase-1.md#task-22) · [Confirmed-break proof](../openspec/changes/recover-caption-sentence-boundaries/evidence/phase-2.md#confirmed-break-downstream-proof)
+
+<a id="pil-75"></a>
+
+## PIL-75: Current-attempt observation reaches the default shell
+
+Status: Closed
+Introduced by: `recover-render-tracking-across-tabs` proposal
+Needed by: `recover-render-tracking-across-tabs`
+Change record: [ICL-1](../openspec/changes/archive/2026-12-12-recover-render-tracking-across-tabs/integration-ledger.md#icl-1)
+Required closure:
+- Connect the durable current-attempt reader to the default renderer, typed route, abortable client and recoverable project observer. Preserve combined status compatibility and keep recurring observation independent of expensive reads and mutations.
+Verification:
+- Default HTTP and installed Chrome verified active and terminal status, cross-tab tracking, narrow keyboard resume and zero browser mutations. Earlier route and mounted evidence covers restart repair, steady-state isolation and cancellation. [Runtime proof and checklist](../openspec/changes/archive/2026-12-12-recover-render-tracking-across-tabs/evidence/phase-2.md#subject-specific-closure-checklist)
+
+<a id="pil-76"></a>
+
+## PIL-76: Terminal attempts reach the dashboard and visible output evidence
+
+Status: Closed
+Introduced by: `recover-render-tracking-across-tabs` proposal
+Needed by: `recover-render-tracking-across-tabs`
+Change record: [ICL-2](../openspec/changes/archive/2026-12-12-recover-render-tracking-across-tabs/integration-ledger.md#icl-2)
+Required closure:
+- Reconcile the canonical dashboard and selected render/output evidence independently on confirmed terminal status. Preserve navigation, historical output selection, prior readable evidence, and launch and quality authority.
+Verification:
+- Chrome retained Review & Publish through live terminal output discovery and playable media. Mounted and service regressions verified independent retries, prior evidence, exact historical selection, and package and publication authority. [Runtime proof and checklist](../openspec/changes/archive/2026-12-12-recover-render-tracking-across-tabs/evidence/phase-2.md#subject-specific-closure-checklist)

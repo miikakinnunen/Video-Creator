@@ -31,6 +31,7 @@ it("labels retained evidence during retries and pauses, and resumes without anot
   await tick(3_000);
   expect(screen.getByText("Render tracking paused")).toBeTruthy();
   expect(readRenderAttemptObservation).toHaveBeenCalledTimes(3);
+  expect(readProductionWorkflow).toHaveBeenCalledTimes(1);
   expect(screen.getByRole("button", { name: "Start render" })).toHaveProperty("disabled", true);
 
   readRenderAttemptObservation.mockResolvedValue(observation({ ...initialAttempt, status: "failed" }));
@@ -38,7 +39,7 @@ it("labels retained evidence during retries and pauses, and resumes without anot
   await tick(0);
   expect(screen.getByText("Status: Render failed")).toBeTruthy();
   expect(readRenderAttemptObservation).toHaveBeenCalledTimes(4);
-  expect(readProductionWorkflow).toHaveBeenCalledTimes(1);
+  expect(readProductionWorkflow).toHaveBeenCalledTimes(2);
   expect(startProductionRender).not.toHaveBeenCalled();
 });
 
@@ -81,7 +82,8 @@ it("replaces a previous terminal observation when a manual refresh finds the new
   const first = { ...initialAttempt, status: "succeeded", stage: undefined } as const;
   const next = { ...initialAttempt, attemptId: "attempt-new", status: "failed" } as const;
   const readProductionWorkflow = vi.fn(async () => renderWorkflow(next, true))
-    .mockResolvedValueOnce(renderWorkflow(initialAttempt, true));
+    .mockResolvedValueOnce(renderWorkflow(initialAttempt, true))
+    .mockResolvedValueOnce(renderWorkflow(first, true));
   const readRenderAttemptObservation = vi.fn(async () => observation(first));
   await mountRender({ readProductionWorkflow, readRenderAttemptObservation });
   await tick(1_000);

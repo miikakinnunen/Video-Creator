@@ -8,6 +8,7 @@ import {
   type RenderAttemptObservation
 } from "../render/index.js";
 import type { ShellApiClient } from "./api-client.js";
+import { readWithDeadline } from "./read-with-deadline.js";
 
 export interface TrackedRenderAttempt {
   readonly projectId: string;
@@ -43,7 +44,6 @@ export function readObservedRenderAttempt(value: unknown): RenderAttemptObservat
 export function useRenderObservation(
   read: ShellApiClient["readRenderAttemptObservation"],
   projectId: string | undefined,
-  enabled: boolean,
   intervalMs: number
 ) {
   const [tracked, setTracked] = useState<TrackedRenderAttempt>();
@@ -82,7 +82,7 @@ export function useRenderObservation(
   const activeAttemptId = attempt !== undefined && observation?.phase !== "paused" && isActiveRenderAttempt(attempt)
     ? attempt.attemptId : undefined;
   useEffect(() => {
-    if (!enabled || projectId === undefined || activeAttemptId === undefined || typeof read !== "function") return;
+    if (projectId === undefined || activeAttemptId === undefined || typeof read !== "function") return;
     const observationProjectId = projectId;
     const observedVersion = version.current;
     const controller = new AbortController();
@@ -94,7 +94,7 @@ export function useRenderObservation(
 
     async function poll() {
       try {
-        const response = await readBeforeDeadline((signal) => read(observationProjectId, { signal }), controller.signal);
+        const response = await readWithDeadline((signal) => read(observationProjectId, { signal }), controller.signal, observationDeadlineMs);
         if (!ownsAttempt()) return;
         const attempt = response?.projectId === observationProjectId && response.status === "available"
           ? readObservedRenderAttempt(response.attempt) : undefined;
@@ -120,7 +120,7 @@ export function useRenderObservation(
       clearTimeout(timer);
       controller.abort();
     };
-  }, [activeAttemptId, enabled, intervalMs, projectId, publish, read]);
+  }, [activeAttemptId, intervalMs, projectId, publish, read]);
 
   function resume() {
     const previous = current.current;
@@ -131,28 +131,6 @@ export function useRenderObservation(
   }
 
   return { observation, seed, version, resume, clear: () => publish(undefined) };
-}
-
-/** Bounds one request even when its transport ignores the abort signal. */
-async function readBeforeDeadline<T>(read: (signal: AbortSignal) => Promise<T>, lifetime: AbortSignal): Promise<T> {
-  const deadline = new AbortController();
-  const signal = AbortSignal.any([lifetime, deadline.signal]);
-  const timer = setTimeout(() => deadline.abort(), observationDeadlineMs);
-  let onAbort: (() => void) | undefined;
-  try {
-    return await new Promise((resolve, reject) => {
-      signal.throwIfAborted();
-      onAbort = () => reject(signal.reason);
-      signal.addEventListener("abort", onAbort, { once: true });
-      Promise.resolve().then(() => {
-        signal.throwIfAborted();
-        return read(signal);
-      }).then(resolve, reject);
-    });
-  } finally {
-    clearTimeout(timer);
-    if (onAbort !== undefined) signal.removeEventListener("abort", onAbort);
-  }
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

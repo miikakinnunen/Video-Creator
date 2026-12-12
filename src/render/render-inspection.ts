@@ -4,6 +4,9 @@ import type { RenderIssue, RenderPreflightResult, RenderProjectInput, RenderTool
 import { createInspectionDiagnosticRelay, traceDiagnostic, type InspectionDiagnosticEvent } from "../diagnostics/read-inspection.js";
 import type { RenderPackageReadinessResult } from "../render-package/index.js";
 import type { ReadApprovalResult } from "../approvals/approval-workflow-service.js";
+import { renderInspectionBudgetMs } from "../shared/render-read-budgets.js";
+
+export { renderInspectionBudgetMs } from "../shared/render-read-budgets.js";
 
 export interface RenderPackageInspectionResult {
   readonly preflight: RenderPreflightResult;
@@ -15,8 +18,6 @@ export type RenderInspectionOutcome = RenderPreflightResult & {
   readonly packageInspection?: Omit<RenderPackageInspectionResult, "preflight">;
 };
 
-/** User-approved readiness budget; shared by parent, worker and workflow reads. */
-export const renderInspectionBudgetMs = 300_000;
 export interface RenderInspectionPolicy {
   readonly budgetMs?: number;
   readonly now?: () => number;

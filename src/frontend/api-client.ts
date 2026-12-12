@@ -137,7 +137,7 @@ export interface ShellApiClient extends BoundaryReviewClient {
   /** Creates a project and returns the backend creation response. */
   createProject(body: CreateShellProjectRequestBody): Promise<{ readonly project: ShellProjectListDto["projects"][number] }>;
   /** Opens a project dashboard by project ID. */
-  openProject(projectId: string): Promise<ShellDashboardDto>;
+  openProject(projectId: string, options?: { readonly signal?: AbortSignal }): Promise<ShellDashboardDto>;
   /** Selects a project and returns its dashboard state. */
   selectProject(projectId: string): Promise<ShellDashboardDto>;
   /** Resumes a project stage, defaulting to the backend's last valid stage. */
@@ -214,7 +214,7 @@ export interface ShellApiClient extends BoundaryReviewClient {
   /** Reads preserved storyboard render logs. */
   readRenderLogs(projectId: string): Promise<ShellRenderLogsDto>;
   /** Discovers current storyboard render outputs for the Outputs tab. */
-  discoverRenderOutputs(projectId: string): Promise<ShellRenderOutputDiscoveryDto>;
+  discoverRenderOutputs(projectId: string, options?: { readonly signal?: AbortSignal }): Promise<ShellRenderOutputDiscoveryDto>;
   /** Builds an identity-based URL for browser MP4 playback. */
   buildOutputMediaUrl(identity: ShellOutputIdentity): string;
   /** Builds an identity-based URL for one associated caption track. */
@@ -348,7 +348,7 @@ export function createShellApiClient(options: ShellApiClientOptions = {}): Shell
     discoverProjects: () => request(fetchImpl, baseUrl, "/api/projects/discovery"),
     listProjects: () => request(fetchImpl, baseUrl, "/api/projects"),
     createProject: (body) => request(fetchImpl, baseUrl, "/api/projects", { method: "POST", body }),
-    openProject: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}`),
+    openProject: (projectId, options) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}`, { signal: options?.signal }),
     selectProject: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/select`, { method: "POST" }),
     resumeProject: (projectId, body) =>
       request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/resume`, { method: "POST", body }),
@@ -487,7 +487,7 @@ export function createShellApiClient(options: ShellApiClientOptions = {}): Shell
       }
     },
     readRenderLogs: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/render/logs`),
-    discoverRenderOutputs: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/outputs`),
+    discoverRenderOutputs: (projectId, options) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/outputs`, { signal: options?.signal }),
     buildOutputMediaUrl: (identity) => outputDeliveryUrl(baseUrl, identity, "video", "media"),
     buildOutputCaptionUrl: ({ captionKind, ...identity }) => outputDeliveryUrl(baseUrl, identity, captionKind, "media"),
     buildOutputDownloadUrl: ({ artifactKind, ...identity }) => outputDeliveryUrl(baseUrl, identity, artifactKind, "download"),

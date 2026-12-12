@@ -1756,7 +1756,7 @@ describe("App", () => {
       expect(screen.getByRole("region", { name: "Render status" }).textContent).toContain("Status: Render complete");
     });
     expect(readRenderAttemptObservation).toHaveBeenCalledTimes(1);
-    expect(readRenderStage).toHaveBeenCalledTimes(1);
+    expect(readRenderStage).toHaveBeenCalledTimes(2);
   });
 
   it("renders a safe typed message instead of raw ShellApiError JSON", async () => {

@@ -82,30 +82,8 @@ local integration closure ledgers to relevant records here.
 | PIL-72 | Closed | Sentence-break inference reaches current caption generation and refresh | `recover-caption-sentence-boundaries` | archive |
 | PIL-73 | Closed | Sentence-break review reaches source-bound confirmation and refresh | `recover-caption-sentence-boundaries` | archive |
 | PIL-74 | Closed | Caption sentence-break decisions participate in downstream freshness | `recover-caption-sentence-boundaries` | archive |
-| PIL-75 | In progress | Current-attempt observation reaches the default shell | `recover-render-tracking-across-tabs` | active |
-| PIL-76 | Open | Terminal attempts reach the dashboard and visible output evidence | `recover-render-tracking-across-tabs` | active |
-
-## PIL-75: Current-attempt observation reaches the default shell
-
-Status: In progress
-Introduced by: `recover-render-tracking-across-tabs` proposal
-Needed by: `recover-render-tracking-across-tabs`
-Change record: [ICL-1](../openspec/changes/recover-render-tracking-across-tabs/integration-ledger.md#icl-1)
-Required closure:
-- Connect the durable current-attempt reader to the default renderer, typed route, abortable client and recoverable project observer. Preserve combined status compatibility and keep recurring observation independent of expensive reads and mutations.
-Verification:
-- [Section 1](../openspec/changes/recover-render-tracking-across-tabs/evidence/phase-1.md#section-1-checkpoint) verifies the default GET and abortable client. [Task 2.3](../openspec/changes/recover-render-tracking-across-tabs/evidence/phase-1.md#task-23) verifies mounted recovery and cancellation. Task 4.2 owns the cross-tab browser check.
-
-## PIL-76: Terminal attempts reach the dashboard and visible output evidence
-
-Status: Open
-Introduced by: `recover-render-tracking-across-tabs` proposal
-Needed by: `recover-render-tracking-across-tabs`
-Change record: [ICL-2](../openspec/changes/recover-render-tracking-across-tabs/integration-ledger.md#icl-2)
-Required closure:
-- Reconcile the canonical dashboard and selected render/output evidence independently on confirmed terminal status. Preserve navigation, historical output selection, prior readable evidence, and launch and quality authority.
-Verification:
-- Planned mounted cross-tab, selection, partial-read and scope-race tests and browser/workflow verification in Tasks 3.1–4.2.
+| PIL-75 | Closed | Current-attempt observation reaches the default shell | `recover-render-tracking-across-tabs` | archive |
+| PIL-76 | Closed | Terminal attempts reach the dashboard and visible output evidence | `recover-render-tracking-across-tabs` | archive |
 
 <a id="pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline"></a>
 PIL-38 is Closed; its full record and current proof are in the [project archive](integration-ledger-closed.md#pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline).

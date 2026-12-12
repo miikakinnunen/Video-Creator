@@ -66,6 +66,9 @@ export type ShellAppAction = (
   | { readonly type: "package-readiness-start" }
   | { readonly type: "package-readiness-result"; readonly value: ShellProductionPackageReadinessDto; readonly taskId?: string }
   | { readonly type: "package-dashboard-result"; readonly dashboard: ShellDashboardDto; readonly taskId?: string }
+  | { readonly type: "render-refresh-dashboard"; readonly dashboard: ShellDashboardDto }
+  | { readonly type: "render-refresh-evidence"; readonly projectId: string; readonly stageId: ShellStageId;
+      readonly taskId?: string; readonly stagePatch?: Record<string, unknown>; readonly workflowPatch?: Record<string, unknown> }
   | { readonly type: "create-project-start" }
   | { readonly type: "open-project-start"; readonly projectId?: string }
   | { readonly type: "open-project-error"; readonly projectId: string; readonly message: string }
@@ -140,6 +143,22 @@ export function shellAppReducer(state: ShellAppState, action: ShellAppAction): S
       if (state.dashboard?.project.projectId !== action.dashboard.project.projectId || state.packageTaskSelection?.taskId !== action.taskId) return state;
       return { ...state, dashboard: action.dashboard, recovery: action.dashboard.recovery,
         ...withProject(state, action.dashboard.project, action.requestId) };
+    case "render-refresh-dashboard":
+      if (state.dashboard?.project.projectId !== action.dashboard.project.projectId) return state;
+      return { ...state, dashboard: action.dashboard, recovery: action.dashboard.recovery,
+        ...withProject(state, action.dashboard.project, action.requestId) };
+    case "render-refresh-evidence": {
+      if (state.dashboard?.project.projectId !== action.projectId || state.selectedStage !== action.stageId
+        || state.packageTaskSelection?.taskId !== action.taskId) return state;
+      const currentStageData = isRecord(state.stageData) ? state.stageData : {};
+      return { ...state, stageData: {
+        ...currentStageData, ...readableResourceUpdates(currentStageData, action.stagePatch),
+        ...(action.workflowPatch === undefined ? {} : {
+          productionWorkflow: readableResourceUpdates(
+            isRecord(currentStageData.productionWorkflow) ? currentStageData.productionWorkflow : {}, action.workflowPatch)
+        })
+      } };
+    }
     case "open-project-start":
       return {
         ...state,
@@ -222,12 +241,13 @@ export function shellAppReducer(state: ShellAppState, action: ShellAppAction): S
         || action.requestId !== undefined && state.workflowRequest !== action.requestId) return state;
       // A tab chosen while the read was pending owns its content and selection.
       const stillSelected = state.selectedStage === action.expectedStage && action.stageId !== undefined;
+      const currentProjection = action.requestId === undefined
+        || action.requestId >= (state.projectRevisions?.[action.dashboard.project.projectId] ?? 0);
       return {
         ...state,
-        dashboard: action.dashboard,
-        ...withProject(state, action.dashboard.project, action.requestId),
+        ...(currentProjection ? { dashboard: action.dashboard, recovery: action.dashboard.recovery,
+          ...withProject(state, action.dashboard.project, action.requestId) } : {}),
         ...(stillSelected ? { selectedStage: action.stageId, stageData: action.stageData } : {}),
-        recovery: action.dashboard.recovery,
         routeError: undefined,
         pendingActions: state.stageActionToken === undefined ? removePending(state.pendingActions, "stage-action") : state.pendingActions
       };
@@ -251,6 +271,14 @@ function addPending(actions: ReadonlySet<ShellActionKey>, action: ShellActionKey
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
+}
+
+function readableResourceUpdates(previous: Record<string, unknown>, incoming?: Record<string, unknown>): Record<string, unknown> {
+  const updated: Record<string, unknown> = {};
+  for (const [key, resource] of Object.entries(incoming ?? {})) {
+    updated[key] = isRecord(resource) && resource.state === "unavailable" ? previous[key] ?? resource : resource;
+  }
+  return updated;
 }
 
 function removePending(actions: ReadonlySet<ShellActionKey>, action: ShellActionKey): ReadonlySet<ShellActionKey> {
