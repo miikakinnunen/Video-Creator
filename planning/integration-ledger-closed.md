@@ -1415,3 +1415,29 @@ Required closure:
 - Reconcile the canonical dashboard and selected render/output evidence independently on confirmed terminal status. Preserve navigation, historical output selection, prior readable evidence, and launch and quality authority.
 Verification:
 - Chrome retained Review & Publish through live terminal output discovery and playable media. Mounted and service regressions verified independent retries, prior evidence, exact historical selection, and package and publication authority. [Runtime proof and checklist](../openspec/changes/archive/2026-12-12-recover-render-tracking-across-tabs/evidence/phase-2.md#subject-specific-closure-checklist)
+
+<a id="pil-77"></a>
+
+## PIL-77: Structured blocker destinations reach the canonical workflow reads
+
+Status: Closed
+Introduced by: `show-workflow-blocker-owners` proposal
+Needed by: `show-workflow-blocker-owners`
+Change record: [ICL-1](../openspec/changes/archive/2026-12-12-show-workflow-blocker-owners/integration-ledger.md#icl-1)
+Required closure:
+- Expose supported blocker owners through canonical workflow readiness and dashboard reads under default startup. Preserve approval and resume semantics.
+Verification:
+- Default HTTP reads delivered flag, Sources, and Script approval destinations. The persisted pacing test verified Storyboard approval recovery, and projection and route tests preserved diagnostics, actionability, and resume authority. [Canonical readiness closure](../openspec/changes/archive/2026-12-12-show-workflow-blocker-owners/evidence/phase-1.md#canonical-readiness-closure).
+
+<a id="pil-78"></a>
+
+## PIL-78: Workflow blocker owners and recovery sections are reachable in the default shell
+
+Status: Closed
+Introduced by: `show-workflow-blocker-owners` proposal
+Needed by: `show-workflow-blocker-owners`
+Change record: [ICL-2](../openspec/changes/archive/2026-12-12-show-workflow-blocker-owners/integration-ledger.md#icl-2)
+Required closure:
+- Expose the owning tab and waiting state in workflow navigation and make the recovery section reachable through explicit, read-only navigation. Refresh guidance after resolution and retain render tracking and stage selection.
+Verification:
+- Default Chrome at 390 px verified keyboard recovery, section focus, cue removal and continuity of render tracking without browser mutations. Mounted tests verified focus fallback and cancellation, labels through refresh and resolution, and preservation of explicit selection. [Default shell recovery closure](../openspec/changes/archive/2026-12-12-show-workflow-blocker-owners/evidence/phase-1.md#default-shell-recovery-closure).

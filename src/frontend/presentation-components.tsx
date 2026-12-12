@@ -131,13 +131,14 @@ export function WorkflowStep({ step, recommended, currentLabel, detail, onSelect
   const stateLabel = step.status === "current" && currentLabel !== undefined ? currentLabel : statusLabels[step.status];
   const showRecommendation = recommended && stateLabel !== "Recommended step";
   const descriptionId = `vc-workflow-tab-${step.stageId}-description`;
+  const recoveryLabels = step.recoveryLabels ?? [];
   return (
     <button
       id={`vc-workflow-tab-${step.stageId}`}
       type="button"
       role="tab"
       className="vc-workflow-step"
-      aria-label={`${step.number} ${step.label} ${stateLabel}`}
+      aria-label={[`${step.number} ${step.label} ${stateLabel}`, ...recoveryLabels].join(", ")}
       aria-describedby={showRecommendation || detail !== undefined ? descriptionId : undefined}
       aria-selected={step.selected}
       aria-controls={`vc-stage-panel-${step.stageId}`}
@@ -152,6 +153,7 @@ export function WorkflowStep({ step, recommended, currentLabel, detail, onSelect
       <span>
         <strong>{step.label}</strong>
         <small>{stateLabel}</small>
+        {recoveryLabels.map((label) => <small key={label}>{label}</small>)}
         {showRecommendation || detail !== undefined ? (
           <span id={descriptionId}>
             {showRecommendation ? <small>Recommended step</small> : null}
@@ -236,10 +238,16 @@ export function GuidancePanel({ guidance, onAction }: GuidancePanelProps): React
 export interface ActionGroupProps {
   readonly label: string;
   readonly children: ReactNode;
+  readonly focusTargetId?: string;
 }
 
-export function ActionGroup({ label, children }: ActionGroupProps): ReactElement {
-  return <div className="vc-action-group" role="group" aria-label={label}>{children}</div>;
+export function ActionGroup({ label, children, focusTargetId }: ActionGroupProps): ReactElement {
+  return (
+    <div className="vc-action-group" role="group" aria-label={label} id={focusTargetId}
+      tabIndex={focusTargetId === undefined ? undefined : -1}>
+      {children}
+    </div>
+  );
 }
 
 export interface EmptyStateProps {
@@ -339,6 +347,7 @@ export interface SelectedStageCompositionProps {
   readonly guidance: WorkflowGuidancePresentation;
   readonly prerequisites?: readonly PrerequisiteItem[];
   readonly primaryAction?: ReactNode;
+  readonly recoveryActions?: ReactNode;
   readonly workingContent: ReactNode;
   readonly diagnostics?: ReactNode;
 }
@@ -354,6 +363,7 @@ export function SelectedStageComposition({
   guidance,
   prerequisites,
   primaryAction,
+  recoveryActions,
   workingContent,
   diagnostics
 }: SelectedStageCompositionProps): ReactElement {
@@ -375,6 +385,7 @@ export function SelectedStageComposition({
         <div>
           <h3 id={`${headingId}-guidance`}>Recommended next action</h3>
           <p>{guidance.summary}</p>
+          {recoveryActions}
         </div>
         {primaryAction === undefined ? null : <div className="vc-selected-stage__primary-action">{primaryAction}</div>}
       </section>

@@ -2,7 +2,7 @@
 
 When a Script review flag blocks approval of the editorial bundle, Script and the tabs waiting on it can all show “Blocked.” Operators need to see where they can act, even when they are inspecting another stage or the workflow selector is collapsed.
 
-This change addresses [Issue 5](../../../planning/issues/2026-12-11-workflow-feedback-issues.md#issue-5--the-sidebar-obscures-which-tab-owns-a-blocker).
+This change addresses [Issue 5](../../../../planning/issues/2026-12-11-workflow-feedback-issues.md#issue-5--the-sidebar-obscures-which-tab-owns-a-blocker).
 
 ## What Changes
 

@@ -14,7 +14,7 @@ import type { ProductionWorkflowReadModel, ProductionWorkflowResource } from "..
 import {
   reviewableArtifactStageIds,
   type ReviewableArtifactStageId, type ShellNarrationStageDto, type ShellStageId,
-  type ShellStageReadinessDto, type ShellValidationIssueDto, type ShellWorkflowProjectionDto
+  type ShellRecoveryDestinationDto, type ShellStageReadinessDto, type ShellValidationIssueDto, type ShellWorkflowProjectionDto
 } from "../shared/index.js";
 
 /** Read outcomes are keyed by stage so a failed approval read retains its identity. */
@@ -42,10 +42,11 @@ export function projectShellWorkflow(input: ShellWorkflowProjectionInput): Shell
       return sources.status === "stale" && input.artifacts.state === "available"
         ? { ...editorial, status: "stale" as const, actionable: false,
             summary: "Source collection changed; reapprove sources and regenerate the editorial bundle.",
-            issues: [...editorial.issues, { code: "stale-source-readiness", message: "Current source approval is stale." }] }
+            issues: [...editorial.issues, { code: "stale-source-readiness", message: "Current source approval is stale." }],
+            recoveryDestinations: [...(sources.recoveryDestinations ?? []), ...(editorial.recoveryDestinations ?? [])] }
         : editorial;
     }),
-    narrationCard(input.narration),
+    narrationCard(input.narration, input.approvals, input.artifacts.state === "available"),
     ...productionCards(input.production, input.rendererStatus)
   ];
   let prerequisitesComplete = true;
@@ -74,10 +75,23 @@ function card(stageId: ShellStageId, status: ShellStageReadinessDto["status"], s
   return { stageId, status, summary, issues, actionable };
 }
 
+function withRecoveryDestinations(
+  readiness: ShellStageReadinessDto,
+  destinations: readonly ShellRecoveryDestinationDto[]
+): ShellStageReadinessDto {
+  return destinations.length === 0 ? readiness : { ...readiness, recoveryDestinations: destinations };
+}
+
 function resourceProblem<T>(stageId: ShellStageId, resource: ProductionWorkflowResource<T>): ShellStageReadinessDto | undefined {
   if (resource.state === "unavailable") return card(stageId, "unavailable", resource.message, [{ code: resource.code, message: resource.message }]);
   if (resource.state === "blocked") return card(stageId, "blocked", `${stageId} needs recovery.`, resource.issues);
   return undefined;
+}
+
+function needsEditorialApproval(approval: ProductionWorkflowResource<ReadApprovalResult>): boolean {
+  if (approval.state !== "available") return false;
+  const status = approval.value.status;
+  return status === "missing" || status === "stale" || status === "invalidated" || status === "superseded";
 }
 
 function sourceCard(resource: ShellWorkflowProjectionInput["sources"]): ShellStageReadinessDto {
@@ -91,7 +105,10 @@ function sourceCard(resource: ShellWorkflowProjectionInput["sources"]): ShellSta
   const readiness = result.readiness;
   const issues = Object.entries(readiness.issueBuckets).flatMap(([code, ids]) => ids?.length
     ? [{ code, message: `${ids.length} source(s) in ${code} state.` }] : []);
-  if (readiness.approval.status === "stale") return card("sources", "stale", "Source collection changed; approve the current sources again.", issues, true);
+  if (readiness.approval.status === "stale") {
+    return withRecoveryDestinations(card("sources", "stale", "Source collection changed; approve the current sources again.", issues, true),
+      [{ ownerStageId: "sources", section: "source-approval" }]);
+  }
   if (readiness.approval.status === "approved") return card("sources", "completed", "Current source collection is approved.", issues, true);
   return card("sources", readiness.ready.length + readiness.partial.length > 0 ? "ready" : "blocked",
     "Capture or curate sources, then approve the current collection.", issues, true);
@@ -105,13 +122,18 @@ function editorialCard(stageId: ReviewableArtifactStageId, artifacts: ShellWorkf
   const readiness = artifacts.value;
   const issues = readiness.issues.filter((issue) => issue.artifactKind === undefined || issue.artifactKind === stageId);
   const flags = readiness.unresolvedBlockingFlags.filter((flag) => flag.artifactKind === stageId);
+  const bundleApprovalBlocked = readiness.status === "blocked" && needsEditorialApproval(approval);
+  const affectedFlags = bundleApprovalBlocked ? readiness.unresolvedBlockingFlags : flags;
+  const destinations = reviewableArtifactStageIds.flatMap((ownerStageId): ShellRecoveryDestinationDto[] =>
+    affectedFlags.some((flag) => flag.artifactKind === ownerStageId) ? [{ ownerStageId, section: "review-flags" }] : []);
   const diagnostics: readonly ShellValidationIssueDto[] = [
     ...issues,
     ...flags.map((flag) => ({ code: "unresolved-review-flag", field: flag.path, message: flag.message }))
   ];
   if (diagnostics.length > 0 || readiness.status === "stale" || (readiness.status === "blocked" &&
     readiness.issues.length === 0 && readiness.unresolvedBlockingFlags.length === 0)) {
-    return card(stageId, readiness.status === "stale" ? "stale" : "blocked", "Review artifact blockers; update sources and regenerate when evidence changed.", diagnostics);
+    return withRecoveryDestinations(card(stageId, readiness.status === "stale" ? "stale" : "blocked",
+      "Review artifact blockers; update sources and regenerate when evidence changed.", diagnostics), destinations);
   }
   const approvalProblem = resourceProblem(stageId, approval);
   if (approvalProblem) return approvalProblem;
@@ -126,21 +148,29 @@ function editorialCard(stageId: ReviewableArtifactStageId, artifacts: ShellWorkf
       ...readiness.issues.flatMap((issue) => issue.artifactKind === undefined ? [] : [issue.artifactKind]),
       ...readiness.unresolvedBlockingFlags.map((flag) => flag.artifactKind)
     ])];
-    return card(stageId, "blocked", `Resolve blockers in ${affected.join(", ")} before approving this bundle.`, [
+    return withRecoveryDestinations(card(stageId, "blocked", `Resolve blockers in ${affected.join(", ")} before approving this bundle.`, [
       { code: "blocked-artifact-readiness", message: "Artifact service requires the whole bundle to be ready before approval." }
-    ]);
+    ]), destinations);
   }
   return card(stageId, result.status === "missing" ? "ready" : "stale",
     result.status === "missing" ? "Review and approve the current artifact." : "Artifact approval is no longer current; review and approve again.", [], true);
 }
 
-function narrationCard(resource: ShellWorkflowProjectionInput["narration"]): ShellStageReadinessDto {
+const scriptApprovalIssueCodes = new Set([
+  "missing-script-approval", "stale-script-approval", "invalid-script-approval", "superseded-script-approval"
+]);
+
+function narrationCard(
+  resource: ShellWorkflowProjectionInput["narration"],
+  approvals: ShellWorkflowProjectionInput["approvals"],
+  hasEditorialBundle: boolean
+): ShellStageReadinessDto {
   const problem = resourceProblem("narration_subtitles", resource);
   if (problem) return problem;
   if (resource.state !== "available") return card("narration_subtitles", "blocked", "Generate narration and a current production timeline.");
   const value = resource.value;
   const complete = value.recommendedNextAction === "ready-for-render" || value.recommendedNextAction === "prepare-package";
-  return card("narration_subtitles", complete ? "completed" : value.readiness.status === "stale" ? "stale" : "blocked",
+  const readiness = card("narration_subtitles", complete ? "completed" : value.readiness.status === "stale" ? "stale" : "blocked",
     complete ? value.recommendedNextAction === "prepare-package" ? "Paced narration and timeline are ready. Prepare a successor package." : "Production narration and timeline are ready for render."
       : value.recommendedNextAction === "review-numeric-speech"
         ? "Review numeric speech recovery in Narration; saved pronunciation does not establish a safe cut."
@@ -148,6 +178,19 @@ function narrationCard(resource: ShellWorkflowProjectionInput["narration"]): She
         ? "Review caption failure details before retrying subtitle timing."
         : `Next narration action: ${value.recommendedNextAction}.`,
     [...value.issues, ...value.warnings.filter(w => w.code !== "script-word-reconciled")], true);
+  if (value.recommendedNextAction === "generate-audio" && needsEditorialApproval(approvals.script) &&
+    (value.issues.some((issue) => scriptApprovalIssueCodes.has(issue.code)) ||
+      // Initial generation may report missing audio before it reports a Script approval issue.
+      (hasEditorialBundle && value.readiness.issues.some((issue) => issue.code === "missing-audio")))) {
+    return withRecoveryDestinations(readiness, [{ ownerStageId: "script", section: "editorial-approval" }]);
+  }
+  const recoveringPacing = value.recommendedNextAction === "review-pacing-failure" ||
+    (value.recommendedNextAction === "generate-timeline" && value.pacing?.status === "stale");
+  if (recoveringPacing && needsEditorialApproval(approvals.storyboard) &&
+    value.pacing?.issues.some((issue) => issue.code === "missing-storyboard-approval" || issue.code === "stale-storyboard-approval")) {
+    return withRecoveryDestinations(readiness, [{ ownerStageId: "storyboard", section: "editorial-approval" }]);
+  }
+  return readiness;
 }
 
 function productionCards(resource: ShellWorkflowProjectionInput["production"], rendererStatus: ShellWorkflowProjectionInput["rendererStatus"]): readonly ShellStageReadinessDto[] {

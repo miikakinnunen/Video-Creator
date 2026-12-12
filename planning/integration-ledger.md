@@ -84,8 +84,8 @@ local integration closure ledgers to relevant records here.
 | PIL-74 | Closed | Caption sentence-break decisions participate in downstream freshness | `recover-caption-sentence-boundaries` | archive |
 | PIL-75 | Closed | Current-attempt observation reaches the default shell | `recover-render-tracking-across-tabs` | archive |
 | PIL-76 | Closed | Terminal attempts reach the dashboard and visible output evidence | `recover-render-tracking-across-tabs` | archive |
-| PIL-77 | Open | Structured blocker destinations reach the canonical workflow reads | `show-workflow-blocker-owners` | active |
-| PIL-78 | Open | Workflow blocker owners and recovery sections are reachable in the default shell | `show-workflow-blocker-owners` | active |
+| PIL-77 | Closed | Structured blocker destinations reach the canonical workflow reads | `show-workflow-blocker-owners` | archive |
+| PIL-78 | Closed | Workflow blocker owners and recovery sections are reachable in the default shell | `show-workflow-blocker-owners` | archive |
 
 <a id="pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline"></a>
 PIL-38 is Closed; its full record and current proof are in the [project archive](integration-ledger-closed.md#pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline).
@@ -229,28 +229,7 @@ PIL-73 is Closed. [Current closure and proof](integration-ledger-closed.md#pil-7
 PIL-74 is Closed. [Current closure and proof](integration-ledger-closed.md#pil-74).
 
 <a id="pil-77"></a>
-
-## PIL-77: Structured blocker destinations reach the canonical workflow reads
-
-Status: Open
-Introduced by: `show-workflow-blocker-owners` proposal
-Needed by: `show-workflow-blocker-owners`
-Change record: [ICL-1](../openspec/changes/show-workflow-blocker-owners/integration-ledger.md#icl-1)
-Required closure:
-- Expose supported blocker owners through canonical workflow readiness and dashboard reads under default startup. Preserve approval and resume semantics.
-Verification:
-- Planned in apply tasks 1.1–1.3. Projection and route checks for editorial flags, stale source approval, narration prerequisites, and unavailable evidence.
-
+PIL-77 is Closed. [Current closure and proof](integration-ledger-closed.md#pil-77).
 
 <a id="pil-78"></a>
-
-## PIL-78: Workflow blocker owners and recovery sections are reachable in the default shell
-
-Status: Open
-Introduced by: `show-workflow-blocker-owners` proposal
-Needed by: `show-workflow-blocker-owners`
-Change record: [ICL-2](../openspec/changes/show-workflow-blocker-owners/integration-ledger.md#icl-2)
-Required closure:
-- Expose the owning tab and waiting state in workflow navigation and make the recovery section reachable through explicit, read-only navigation. Refresh guidance after resolution and retain render tracking and stage selection.
-Verification:
-- Planned in apply tasks 2.1–3.2. Mounted reconciliation and keyboard checks, including the collapsed selector with active render tracking.
+PIL-78 is Closed. [Current closure and proof](integration-ledger-closed.md#pil-78).

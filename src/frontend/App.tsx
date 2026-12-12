@@ -67,6 +67,8 @@ import {
   type ShellDashboardDto,
   type ShellEditableFieldDto,
   type ShellReviewFlagDto,
+  type ShellRecoveryDestinationDto,
+  type ShellRecoverySection,
   type ShellInvalidProjectDto,
   type ShellProjectSummaryDto,
   type ShellProductionWorkflowDto,
@@ -113,16 +115,23 @@ export function App({
   const pendingStageRead = useRef<number | undefined>(undefined);
   const visibleRenderRefresh = useRef<{ readonly scope: object; readonly sequence: number } | undefined>(undefined);
   const adoptedPackageTaskRead = useRef<{ projectId: string; stageId: ShellStageId; taskId: string; generation: number } | undefined>(undefined);
-  const navigationTarget = useRef<{ projectId: string; stageId: ShellStageId; targetId: string } | undefined>(undefined);
+  const [navigationTarget, setNavigationTarget] = useState<{
+    projectId: string; stageId: ShellStageId; targetId: string; fallbackToPanel: boolean
+  }>();
   useEffect(() => {
-    const target = navigationTarget.current;
-    if (!target || target.projectId !== state.dashboard?.project.projectId || target.stageId !== state.selectedStage || state.stageData === undefined) return;
-    const element = document.getElementById(target.targetId);
+    if (navigationTarget === undefined) return;
+    if (navigationTarget.projectId !== state.dashboard?.project.projectId || navigationTarget.stageId !== state.selectedStage) {
+      setNavigationTarget(undefined);
+      return;
+    }
+    if (state.stageData === undefined && !(navigationTarget.fallbackToPanel && state.routeError !== undefined)) return;
+    const element = document.getElementById(navigationTarget.targetId)
+      ?? (navigationTarget.fallbackToPanel ? document.getElementById(stagePanelId(navigationTarget.stageId)) : null);
     if (!element) return;
     element.focus();
     element.scrollIntoView?.({ block: "start" });
-    navigationTarget.current = undefined;
-  }, [state.selectedStage, state.stageData, state.dashboard]);
+    setNavigationTarget(undefined);
+  }, [navigationTarget, state.selectedStage, state.stageData, state.dashboard, state.routeError]);
   const assessmentActionSequence = useRef(0);
   const assessmentHistory = useRef(new Map<string, AssessmentObservation>());
   const assessmentResume = useRef<(() => Promise<void>) | undefined>(undefined);
@@ -149,6 +158,7 @@ export function App({
   }
 
   function returnToBrowser(): void {
+    setNavigationTarget(undefined);
     navigationRequest.current = ++requestSequence.current;
     renderTracking.clear();
     writePackageTaskIdToUrl(undefined, "replace");
@@ -375,6 +385,7 @@ export function App({
     }
 
     setBrowserValidation(undefined);
+    setNavigationTarget(undefined);
     const requestId = ++requestSequence.current;
     navigationRequest.current = requestId;
     dispatch({ type: "create-project-start", requestId });
@@ -394,6 +405,7 @@ export function App({
   }
 
   async function handleOpenProject(projectId: string): Promise<void> {
+    setNavigationTarget(undefined);
     const requestId = ++requestSequence.current;
     navigationRequest.current = requestId;
     const packageTaskId = readPackageTaskIdFromUrl();
@@ -408,6 +420,19 @@ export function App({
     } catch (error) {
       dispatch({ type: "open-project-error", projectId, requestId, message: safeShellErrorMessage(error) });
     }
+  }
+
+  function navigateToStage(stageId: ShellStageId, targetId?: string, fallbackToPanel = false): void {
+    const projectId = currentState.current.dashboard?.project.projectId;
+    setNavigationTarget(projectId === undefined || targetId === undefined
+      ? undefined
+      : { projectId, stageId, targetId, fallbackToPanel });
+    dispatch({ type: "select-stage", stageId });
+  }
+
+  function navigateToRecovery({ ownerStageId, section }: ShellRecoveryDestinationDto): void {
+    const targetId = section === undefined ? stagePanelId(ownerStageId) : stageSectionId(ownerStageId, section);
+    navigateToStage(ownerStageId, targetId, true);
   }
 
   async function handleRecoveryChoice(recovery: ShellRecoveryDto, choice: ShellRecoveryChoiceKind): Promise<void> {
@@ -540,6 +565,9 @@ export function App({
               <summary>
                 <span>
                   Choose production step: {workflow.steps.find((step) => step.selected)?.label ?? stageLabel}
+                  {workflowNavigationOpen || workflow.attentionCue === undefined ? null : (
+                    <small className="vc-workflow-disclosure__status">{workflow.attentionCue}</small>
+                  )}
                   {workflowNavigationOpen || observedRender === undefined ? null : (
                     <small className="vc-workflow-disclosure__status">{retainedObservation ? trackingLabel : observedRender.label}</small>
                   )}
@@ -562,9 +590,7 @@ export function App({
                         <small>Last checked: <RenderCheckTime checkedAt={renderObservation.checkedAt} /></small>
                       </>
                     ) : undefined}
-                    onSelect={(stageId) => {
-                      dispatch({ type: "select-stage", stageId });
-                    }}
+                    onSelect={navigateToStage}
                   />
                 ))}
               </div>
@@ -593,8 +619,9 @@ export function App({
               />
             )}
             <section
-              id={`vc-stage-panel-${state.selectedStage}`}
+              id={stagePanelId(state.selectedStage)}
               role="tabpanel"
+              tabIndex={-1}
               aria-labelledby={`vc-workflow-tab-${state.selectedStage}`}
               aria-label={`${stageLabel} stage`}
             >
@@ -615,8 +642,8 @@ export function App({
                     seedRenderObservation(dashboard.project.projectId, result.attempt, "start");
                   }
                 }}
-                initialImageSceneId={navigationTarget.current?.projectId === dashboard.project.projectId && navigationTarget.current.stageId === "storyboard" && navigationTarget.current.targetId.startsWith("scene-image-")
-                  ? navigationTarget.current.targetId.slice("scene-image-".length) : undefined}
+                initialImageSceneId={navigationTarget?.projectId === dashboard.project.projectId && navigationTarget.stageId === "storyboard" && navigationTarget.targetId.startsWith("scene-image-")
+                  ? navigationTarget.targetId.slice("scene-image-".length) : undefined}
                 stageLoadFailed={state.routeError !== undefined && state.stageData === undefined}
                 actionDisabled={recoveryActive}
                 narrationActionLabel={narrationActionLabel}
@@ -624,10 +651,8 @@ export function App({
                 readinessReadPending={stageLoading || state.routeError !== undefined || evidenceRefresh.phase !== undefined}
                 packageAuthorityBlocked={packageAction.authorityBlocked}
                 workflow={workflow}
-                onNavigate={(stageId, targetId) => {
-                  navigationTarget.current = targetId === undefined ? undefined : { projectId: dashboard.project.projectId, stageId, targetId };
-                  dispatch({ type: "select-stage", stageId });
-                }}
+                onNavigate={navigateToStage}
+                onRecoveryNavigate={navigateToRecovery}
                 selectedPackageTaskId={selectedPackageTaskId}
                 packageMutationFeedback={packageMutationFeedback}
                 packageAction={packageAction.state}
@@ -747,6 +772,7 @@ interface InvalidProjectListProps {
 interface StageContentProps {
   readonly initialImageSceneId?: string;
   readonly onNavigate: (stageId: ShellStageId, targetId?: string) => void;
+  readonly onRecoveryNavigate: (destination: ShellRecoveryDestinationDto) => void;
   readonly apiClient: ShellApiClient;
   readonly projectId: string;
   readonly stageId: ShellStageId;
@@ -874,6 +900,14 @@ function formatStageLabel(stageId: ShellStageId): string {
     .join(" ");
 }
 
+function stagePanelId(stageId: ShellStageId): string {
+  return `vc-stage-panel-${stageId}`;
+}
+
+function stageSectionId(stageId: ShellStageId, section: ShellRecoverySection): string {
+  return `vc-stage-${stageId}-${section}`;
+}
+
 function projectDisplayStatus(project: ShellProjectSummaryDto): WorkflowDisplayStatus {
   const stageId = project.lastValidStage ?? "sources";
   const status = project.stages.find((stage) => stage.stageId === stageId)?.status;
@@ -918,12 +952,23 @@ function guidedStageContent(props: StageContentProps, workingContent: ReactEleme
     return workingContent;
   }
 
+  const recoveryActions = props.workflow.guidance.recoveryActions ?? [];
   return (
     <SelectedStageComposition
       step={step}
       purpose={stagePurpose(props.stageId)}
       guidance={props.workflow.guidance}
       primaryAction={stagePrimaryAction(props)}
+      recoveryActions={recoveryActions.length === 0 ? undefined : (
+        <ActionGroup label="Workflow recovery">
+          {recoveryActions.map((action) => (
+            <button type="button" className="vc-secondary-action"
+              key={`${action.ownerStageId}:${action.section ?? ""}`} onClick={() => props.onRecoveryNavigate(action)}>
+              {action.label}
+            </button>
+          ))}
+        </ActionGroup>
+      )}
       workingContent={workingContent}
     />
   );
@@ -952,14 +997,16 @@ function stagePrimaryAction(props: StageContentProps): ReactElement | undefined 
       : <button type="button" className="vc-primary-action" onClick={() => props.onNavigate("render")}>Prepare successor package</button>;
     if (action === "generate-audio" && stage?.issues.some(issue =>
       ["missing-script-approval", "invalid-script-approval", "superseded-script-approval"].includes(issue.code))) {
-      return <button type="button" className="vc-primary-action" onClick={() => props.onNavigate("script")}>Review Script approval</button>;
+      return props.workflow.guidance.recoveryActions?.some((recovery) => recovery.ownerStageId === "script" && recovery.section === "editorial-approval")
+        ? undefined : <button type="button" className="vc-primary-action" onClick={() => props.onNavigate("script")}>Review Script approval</button>;
     }
     const affectedSegment = stage?.issues.find(issue => issue.synthesisRecovery === "regenerate-segment")?.segmentId;
     if (action === "generate-audio" && affectedSegment) {
       return <a className="vc-primary-action" href={`#narration-segment-${affectedSegment}`}>Regenerate {affectedSegment}</a>;
     }
     if (action === "review-pacing-failure" && stage?.pacing?.issues.some(issue => issue.code === "missing-storyboard-approval" || issue.code === "stale-storyboard-approval")) {
-      return <button type="button" className="vc-primary-action" onClick={() => props.onNavigate("storyboard")}>Review Storyboard approval</button>;
+      return props.workflow.guidance.recoveryActions?.some((recovery) => recovery.ownerStageId === "storyboard" && recovery.section === "editorial-approval")
+        ? undefined : <button type="button" className="vc-primary-action" onClick={() => props.onNavigate("storyboard")}>Review Storyboard approval</button>;
     }
     const target = action === "review-caption-failure" ? "caption-failure-review"
       : action === "review-numeric-speech" ? "numeric-pronunciation"
@@ -1074,7 +1121,7 @@ function SourcesTab({
             Add source URL
           </button>
         </div>
-        <ActionGroup label="Source capture and approval">
+        <ActionGroup label="Source capture and approval" focusTargetId={stageSectionId("sources", "source-approval")}>
           <button
             type="button"
             disabled={sourceControlsDisabled}
@@ -1493,6 +1540,9 @@ function ArtifactTab({
       {artifact.validationIssues.map((issue) => (
         <p key={`${issue.code}-${issue.message}`}>{issue.message}</p>
       ))}
+      {artifact.reviewFlags?.length ? (
+        <h3 id={stageSectionId(stageId, "review-flags")} tabIndex={-1}>Review flags</h3>
+      ) : null}
       {(artifact.reviewFlags ?? []).map((flag) => {
         const unresolved = flag.resolution.status === "unresolved";
         const severity = flag.blocking ? "Blocking" : "Advisory";
@@ -1778,7 +1828,7 @@ interface ApprovalControlsProps {
 function ApprovalControls({ approval, handoffs, artifact, stageId, onApprove, onRegenerate, disabled, approveLabel }: ApprovalControlsProps): ReactElement {
   const stageLabel = formatStageLabel(stageId);
   return (
-    <section aria-label="Approval controls">
+    <section id={stageSectionId(stageId, "editorial-approval")} aria-label="Approval controls" tabIndex={-1}>
       {handoffs.map((handoff) => (handoff.nextAction === undefined ? null : <p key={handoff.taskId ?? handoff.status}>{handoff.nextAction}</p>))}
       <button id={`approve-${stageId}`} type="button" disabled={disabled || approval?.canApprove !== true || artifact.readiness !== "ready"} onClick={onApprove}>
         {approveLabel ?? `Approve ${stageLabel}`}

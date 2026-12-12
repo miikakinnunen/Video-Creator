@@ -451,6 +451,14 @@ export interface ShellHandoffSummaryDto {
   readonly nextAction?: string;
 }
 
+export type ShellRecoverySection = "review-flags" | "source-approval" | "editorial-approval";
+
+/** Navigation target backed by current evidence for a stage readiness blocker. */
+export interface ShellRecoveryDestinationDto {
+  readonly ownerStageId: ShellStageId;
+  readonly section?: ShellRecoverySection;
+}
+
 /** Stage readiness summary for tabs and dashboard refreshes. */
 export interface ShellStageReadinessDto {
   /** Exact-output quality work, separate from technical encoder completion. */
@@ -465,6 +473,8 @@ export interface ShellStageReadinessDto {
   readonly summary: string;
   /** Blocking or warning issues that explain the state. */
   readonly issues: readonly ShellValidationIssueDto[];
+  /** Ordered recovery destinations for supported blockers with an established owner. */
+  readonly recoveryDestinations?: readonly ShellRecoveryDestinationDto[];
 }
 
 /** One canonical projection supplies badges, guidance, and a compatible resume target. */

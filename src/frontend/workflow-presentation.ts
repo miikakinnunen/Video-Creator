@@ -5,6 +5,7 @@
  */
 import type {
   ShellDashboardDto,
+  ShellRecoveryDestinationDto,
   ShellStageBadgeDto,
   ShellStageId,
   ShellStageReadinessDto
@@ -39,7 +40,12 @@ export interface WorkflowStepPresentation {
   readonly selected: boolean;
   readonly summary: string;
   readonly blockers: readonly string[];
+  readonly recoveryLabels?: readonly string[];
   readonly completion: string;
+}
+
+export interface WorkflowRecoveryAction extends ShellRecoveryDestinationDto {
+  readonly label: string;
 }
 
 export interface WorkflowGuidancePresentation {
@@ -48,12 +54,14 @@ export interface WorkflowGuidancePresentation {
   readonly summary: string;
   readonly blockers: readonly string[];
   readonly completion: string;
+  readonly recoveryActions?: readonly WorkflowRecoveryAction[];
   readonly recommendedAction?: WorkflowPresentationAction;
 }
 
 export interface WorkflowPresentation {
   readonly steps: readonly WorkflowStepPresentation[];
   readonly guidance: WorkflowGuidancePresentation;
+  readonly attentionCue?: string;
 }
 
 const stageDefinitions: readonly { readonly stageId: ShellStageId; readonly label: string }[] = [
@@ -66,8 +74,12 @@ const stageDefinitions: readonly { readonly stageId: ShellStageId; readonly labe
   { stageId: "outputs", label: "Review & Publish" }
 ];
 
+const ownerList = new Intl.ListFormat("en");
+
 /** Derives display-only workflow steps and selected-stage guidance. */
 export function presentWorkflow(input: WorkflowPresentationInput): WorkflowPresentation {
+  const owners = new Set(input.dashboard.readiness.flatMap((card) =>
+    card.recoveryDestinations?.map((destination) => destination.ownerStageId) ?? []));
   const steps = stageDefinitions.map(({ stageId, label }, index) => {
     const badge = input.dashboard.project.stages.find((candidate) => candidate.stageId === stageId);
     const readiness = input.dashboard.readiness.find((candidate) => candidate.stageId === stageId);
@@ -76,6 +88,9 @@ export function presentWorkflow(input: WorkflowPresentationInput): WorkflowPrese
       || (input.dashboard.project.lastValidStage === null && stageId === "sources");
     const status = displayStatus(badge, readiness, current);
     const blockers = blockerMessages(badge, readiness);
+    const waitingFor = new Set(readiness?.recoveryDestinations?.map((destination) => destination.ownerStageId));
+    const waitingLabels = stageDefinitions.filter((stage) => stage.stageId !== stageId && waitingFor.has(stage.stageId))
+      .map((stage) => stage.label);
     return {
       number: index + 1,
       stageId,
@@ -84,6 +99,10 @@ export function presentWorkflow(input: WorkflowPresentationInput): WorkflowPrese
       selected,
       summary: readiness?.summary ?? badge?.issueMessage ?? defaultSummary(label, status),
       blockers,
+      recoveryLabels: [
+        ...(owners.has(stageId) ? ["Review required"] : []),
+        ...(waitingLabels.length > 0 ? [`Waiting for ${ownerList.format(waitingLabels)}`] : [])
+      ],
       completion: ""
     };
   });
@@ -94,18 +113,37 @@ export function presentWorkflow(input: WorkflowPresentationInput): WorkflowPrese
   }));
   const selectedStep = completedSteps.find((step) => step.selected) ?? completedSteps[0];
   const action = recommendedAction(input);
+  const selectedReadiness = input.dashboard.readiness.find((card) => card.stageId === selectedStep.stageId);
+  const ownerStages = stageDefinitions.filter((stage) => owners.has(stage.stageId));
+  const attentionCue = ownerStages.length === 1 ? `Review required in ${ownerStages[0].label}`
+    : ownerStages.length > 1 ? `Review required in ${ownerStages.length} tabs` : undefined;
 
   return {
     steps: completedSteps,
+    attentionCue,
     guidance: {
       stageId: selectedStep.stageId,
       status: selectedStep.status,
       summary: selectedStep.summary,
       blockers: selectedStep.blockers,
       completion: selectedStep.completion,
+      recoveryActions: recoveryActions(selectedReadiness?.recoveryDestinations ?? []),
       ...(action === undefined ? {} : { recommendedAction: action })
     }
   };
+}
+
+function recoveryActions(destinations: readonly ShellRecoveryDestinationDto[]): readonly WorkflowRecoveryAction[] {
+  const actions = new Map<string, WorkflowRecoveryAction>();
+  for (const destination of destinations) {
+    const owner = stageDefinitions.find((stage) => stage.stageId === destination.ownerStageId);
+    if (owner === undefined) continue;
+    const label = destination.section === "review-flags" ? `Review ${owner.label} flags`
+      : destination.section === "editorial-approval" ? `Review ${owner.label} approval`
+        : destination.section === "source-approval" ? "Review source approval" : `Open ${owner.label}`;
+    actions.set(`${destination.ownerStageId}:${destination.section ?? ""}`, { ...destination, label });
+  }
+  return [...actions.values()];
 }
 
 function displayStatus(

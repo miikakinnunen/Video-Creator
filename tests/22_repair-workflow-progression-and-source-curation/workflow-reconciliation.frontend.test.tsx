@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { asProjectDiscovery } from "../33_narration-timeline-fix-and-loading-performance/discovery-fixture.js";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { App } from "../../src/frontend/App.js";
 import type { ShellApiClient } from "../../src/frontend/api-client.js";
@@ -62,19 +63,54 @@ it.each([
 });
 
 it("refreshes flag readiness and exact approval identity without moving explicit inspection", async () => {
-  const { client, mocks } = setup("storyboard", "research_brief");
+  const { client, mocks } = setup("research_brief", "research_brief");
+  const blocked = dashboard("script", 1);
+  const recovery = { ownerStageId: "script", section: "review-flags" } as const;
+  const editorialStages = new Set<ShellStageId>(["research_brief", "script", "storyboard"]);
+  const blockedReadiness = blocked.readiness.map((card) => editorialStages.has(card.stageId) ? {
+    ...card, status: "blocked" as const, actionable: false, recoveryDestinations: [recovery]
+  } : card);
+  mocks.openProject
+    .mockResolvedValueOnce(dashboard("research_brief"))
+    .mockResolvedValueOnce({ ...blocked, readiness: blockedReadiness,
+      project: { ...blocked.project, stages: blockedReadiness.map(({ stageId, status }) => ({ stageId, status })) } });
+  const user = userEvent.setup();
   await open(client);
-  fireEvent.click(getWorkflowTab("Script"));
+  await user.click(getWorkflowTab("Storyboard"));
+  expect(screen.queryByRole("tab", { name: /Review required|Waiting for/ })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Review Script flags" })).toBeNull();
+  await user.click(screen.getByRole("button", { name: "Refresh Storyboard" }));
+  const review = await screen.findByRole("button", { name: "Review Script flags" });
+  expect(screen.getByRole("tab", { name: /Script.*Review required/ })).toBeTruthy();
+  expect(screen.getByRole("tab", { name: /Storyboard.*Waiting for Script/ }).getAttribute("aria-selected")).toBe("true");
+  expect(screen.getByRole("tab", { name: /Research Brief.*Waiting for Script/ })).toBeTruthy();
+  const attemptsBeforeOpening = mocks.readActiveArtifacts.mock.calls.length;
+  review.focus();
+  await user.keyboard("{Enter}");
+  const heading = await screen.findByRole("heading", { name: "Review flags" });
+  await waitFor(() => expect(document.activeElement).toBe(heading));
+  expect(screen.getByRole("tab", { name: /Script.*Review required/ }).getAttribute("aria-selected")).toBe("true");
+  expect(mocks.readActiveArtifacts).toHaveBeenCalledTimes(attemptsBeforeOpening + 1);
+  expect(mocks.openProject).toHaveBeenCalledTimes(2);
+  expect(mocks.resolveReviewFlag).not.toHaveBeenCalled();
+  expect(mocks.approveStage).not.toHaveBeenCalled();
   const flag = within(await screen.findByRole("region", { name: "Review flag concern" }));
   expect(flag.getByText("Review wording")).toBeTruthy();
-  fireEvent.change(flag.getByRole("textbox", { name: "Resolution notes" }), { target: { value: "Checked" } });
-  fireEvent.click(flag.getByRole("button", { name: "Resolve review flag" }));
-  await screen.findAllByText("script evidence revision 1");
+  await user.type(flag.getByRole("textbox", { name: "Resolution notes" }), "Checked");
+  await user.click(flag.getByRole("button", { name: "Resolve review flag" }));
+  await waitFor(() => expect(screen.queryByRole("tab", { name: /Review required|Waiting for/ })).toBeNull());
   expect(getWorkflowTab("Script").getAttribute("aria-selected")).toBe("true");
+  expect(screen.queryByRole("button", { name: "Review Script flags" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Approve Script" }));
   await waitFor(() => expect(mocks.approveStage).toHaveBeenCalledWith("reconcile", { stage: "script", artifactVersion: 2, artifactHash: "new-hash", approver: "local-operator" }));
-  await waitFor(() => expect(mocks.openProject).toHaveBeenCalledTimes(3));
+  await waitFor(() => expect(mocks.openProject).toHaveBeenCalledTimes(4));
   expect(getWorkflowTab("Script").getAttribute("aria-selected")).toBe("true");
+  await user.click(getWorkflowTab("Storyboard"));
+  expect(screen.queryByRole("button", { name: "Review Script flags" })).toBeNull();
+  const selector = screen.getByText(/^Choose production step:/).closest("details")!;
+  selector.open = false;
+  fireEvent(selector, new Event("toggle"));
+  expect(selector.querySelector("summary")?.textContent).not.toContain("Review required");
 });
 
 it.each([["research_brief", "Research Brief", "script", "Script"], ["script", "Script", "storyboard", "Storyboard"],
