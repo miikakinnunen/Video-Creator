@@ -1441,3 +1441,29 @@ Required closure:
 - Expose the owning tab and waiting state in workflow navigation and make the recovery section reachable through explicit, read-only navigation. Refresh guidance after resolution and retain render tracking and stage selection.
 Verification:
 - Default Chrome at 390 px verified keyboard recovery, section focus, cue removal and continuity of render tracking without browser mutations. Mounted tests verified focus fallback and cancellation, labels through refresh and resolution, and preservation of explicit selection. [Default shell recovery closure](../openspec/changes/archive/2026-12-12-show-workflow-blocker-owners/evidence/phase-1.md#default-shell-recovery-closure).
+
+<a id="pil-79"></a>
+
+## PIL-79: Pending source capture returns the persisted batch independently of follow-up reads
+
+Status: Closed
+Introduced by: `acknowledge-editorial-and-source-saves` proposal integration audit
+Needed by: `acknowledge-editorial-and-source-saves`
+Change record: [ICL-1](../openspec/changes/archive/2026-12-12-acknowledge-editorial-and-source-saves/integration-ledger.md#icl-1)
+Required closure:
+- Return pending capture's persisted batch and compatible workflow snapshot from the normal source route. Preserve the per-source outcomes and operator recovery if a later read fails.
+Verification:
+- The registered capture route and default-backend Chrome verification proved persisted results, inline recovery after a failed Sources read, and one POST across retries. [Runtime evidence](../openspec/changes/archive/2026-12-12-acknowledge-editorial-and-source-saves/evidence/phase-2.md#task-33) · [Closure audit](../openspec/changes/archive/2026-12-12-acknowledge-editorial-and-source-saves/evidence/phase-2.md#task-42)
+
+<a id="pil-80"></a>
+
+## PIL-80: Covered mutation outcomes reach shell feedback and read-only recovery
+
+Status: Closed
+Introduced by: `acknowledge-editorial-and-source-saves` proposal integration audit
+Needed by: `acknowledge-editorial-and-source-saves`
+Change record: [ICL-2](../openspec/changes/archive/2026-12-12-acknowledge-editorial-and-source-saves/integration-ledger.md#icl-2)
+Required closure:
+- Wire Script saves, editorial approvals and pending source capture to confirmed, rejected or unknown mutation feedback. Keep current dashboard and stage reconciliation reachable with a read-only retry under the shell's navigation and request guards.
+Verification:
+- Mounted and Chrome checks reached the three normal operator actions, exact-target readback, navigation ownership, and read-only recovery with one mutation. [Runtime evidence](../openspec/changes/archive/2026-12-12-acknowledge-editorial-and-source-saves/evidence/phase-2.md#task-41) · [Closure audit](../openspec/changes/archive/2026-12-12-acknowledge-editorial-and-source-saves/evidence/phase-2.md#task-42)

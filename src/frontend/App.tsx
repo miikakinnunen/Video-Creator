@@ -528,6 +528,17 @@ export function App({
     const refreshAllowed = action.status === "unknown" ? action.context.stageId === stage : action.context.projectNavigation === projectNavigation;
     if (!ownsAction() || !sameProject() || !refreshAllowed) return { outcomes: {} };
 
+    // Keep the persisted capture snapshot readable while subsequent observations run.
+    if (action.status === "confirmed" && action.target.kind === "capture" && stage === "sources" &&
+        action.context.navigation === stageNavigation && previous.stage === undefined) {
+      const { workflow } = action.result;
+      if (isRecord(workflow) && workflow.status === "ready" && workflow.projectId === projectId &&
+          Array.isArray(workflow.sources) && workflow.sources.every(isSourceSummaryView) &&
+          isSourceReadinessView(workflow.readiness) && isSourceApprovalView(workflow.approval)) {
+        dispatch({ type: "stage-load-success", stageData: workflow });
+      }
+    }
+
     return reconcileWorkflowAction({
       action, requested, previous,
       dashboard: () => {
@@ -723,6 +734,9 @@ export function App({
                   ? navigationTarget.targetId.slice("scene-image-".length) : undefined}
                 stageLoadFailed={state.routeError !== undefined && state.stageData === undefined}
                 actionDisabled={recoveryActive}
+                workflowActionBlocked={workflowAction.blocked}
+                workflowActionPending={workflowAction.action?.status === "pending"}
+                onWorkflowMutation={workflowAction.run}
                 narrationActionLabel={narrationActionLabel}
                 onNarrationActionStart={(label) => startNarrationAction(dashboard.project.projectId, label)}
                 readinessReadPending={stageLoading || state.routeError !== undefined || evidenceRefresh.phase !== undefined}
@@ -859,6 +873,9 @@ interface StageContentProps {
   readonly onRenderStarted: (result: unknown) => void;
   readonly stageLoadFailed: boolean;
   readonly actionDisabled: boolean;
+  readonly workflowActionBlocked: boolean;
+  readonly workflowActionPending: boolean;
+  readonly onWorkflowMutation: ReturnType<typeof useWorkflowAction>["run"];
   readonly narrationActionLabel?: string;
   readonly onNarrationActionStart: (label: string) => { refresh(): Promise<void>; finish(): void } | undefined;
   readonly readinessReadPending: boolean;
@@ -1137,6 +1154,9 @@ function SourcesTab({
   stageData,
   stageLoadFailed,
   actionDisabled,
+  workflowActionBlocked,
+  workflowActionPending,
+  onWorkflowMutation,
   onActionStart,
   onActionComplete,
   onActionError,
@@ -1152,7 +1172,7 @@ function SourcesTab({
   const [manualSourceUrl, setManualSourceUrl] = useState("");
   const [sourceOperationPending, setSourceOperationPending] = useState(false);
   const [sourceOperationIssues, setSourceOperationIssues] = useState<readonly SourceIssueView[]>([]);
-  const sourceControlsDisabled = actionDisabled || sourceOperationPending;
+  const sourceControlsDisabled = actionDisabled || sourceOperationPending || workflowActionPending;
   const inlineIssues = [...workflow.issues, ...sourceOperationIssues];
   return (
     <div className="vc-stage-workspace">
@@ -1201,8 +1221,8 @@ function SourcesTab({
         <ActionGroup label="Source capture and approval" focusTargetId={stageSectionId("sources", "source-approval")}>
           <button
             type="button"
-            disabled={sourceControlsDisabled}
-            onClick={() => void runSourceAction(() => apiClient.captureSources(projectId, {}))}
+            disabled={sourceControlsDisabled || workflowActionBlocked}
+            onClick={() => void capturePendingSources()}
           >
             Capture pending sources
           </button>
@@ -1342,6 +1362,12 @@ function SourcesTab({
       ))}
     </div>
   );
+
+  async function capturePendingSources(): Promise<void> {
+    setSourceOperationIssues([]);
+    const sourceIds = sources.filter(({ status }) => status === "pending").map(({ sourceId }) => sourceId);
+    await onWorkflowMutation({ kind: "capture", projectId, sourceIds }, () => apiClient.captureSources(projectId, { sourceIds }));
+  }
 
   async function runSourceAction(action: () => Promise<unknown>): Promise<void> {
     setSourceOperationPending(true);
@@ -1543,6 +1569,8 @@ function ArtifactTab({
   stageId,
   stageData,
   actionDisabled,
+  workflowActionBlocked,
+  onWorkflowMutation,
   onActionStart,
   onActionComplete,
   onActionError,
@@ -1561,6 +1589,7 @@ function ArtifactTab({
   const approval = readApprovalSummaries(stageData).find(candidate => candidate.stage === stageId);
   const generated = useGeneratedStoryboardReview({
     apiClient, projectId, stageId, stageData, approvalId: approval?.approvalId, disabled: actionDisabled,
+    onWorkflowMutation,
     onRefresh: () => onActionComplete()
   });
 
@@ -1605,7 +1634,7 @@ function ArtifactTab({
       {isStoryboard ? <SceneImageIntentPanel key={projectId} apiClient={apiClient} projectId={projectId} stageData={stageData}
         initialSceneId={initialImageSceneId} disabled={actionDisabled || generated.busy}
         generatedReview={<GeneratedStoryboardReviewPanel key={generated.result?.resultId} review={generated} approvalId={approval?.approvalId}
-          disabled={actionDisabled} onConfirm={() => void runApproval()} />}
+          disabled={actionDisabled || workflowActionBlocked} onConfirm={() => void runApproval()} />}
         onGeneratedAttachment={generated.recordAttachment} onRefresh={async () => {
           const refreshed = await onActionComplete();
           const images = isRecord(refreshed) && isRecord(refreshed.sceneVisuals) ? refreshed.sceneVisuals : undefined;
@@ -1686,6 +1715,7 @@ function ArtifactTab({
         onApprove={() => void runApproval()}
         onRegenerate={() => void runRegeneration()}
         disabled={actionDisabled || generated.busy}
+        approvalBlocked={workflowActionBlocked}
         approveLabel={generated.canApproveSelection && generated.selected.length > 0 ? "Approve Storyboard and apply selected images" : undefined}
       />
     </div>
@@ -1721,7 +1751,8 @@ function ArtifactTab({
         />
         <div className={paperPanel ? "vc-artifact-editor__footer" : scene ? "vc-storyboard-scene__actions" : undefined}>
           {firstScript ? scriptGuidance : null}
-          <button type="button" disabled={actionDisabled} aria-label={scene ? `Save ${field.label}` : undefined}
+          <button type="button" disabled={actionDisabled || (isScript && field.kind === "script_section_text" && workflowActionBlocked)}
+            aria-label={scene ? `Save ${field.label}` : undefined}
             onClick={() => void runFieldSave(field, value)}>
             {scene?.saveLabel ?? `Save ${field.label}`}
           </button>
@@ -1750,6 +1781,11 @@ function ArtifactTab({
   }
 
   async function saveArtifactEdit(body: Parameters<ShellApiClient["editArtifact"]>[1]): Promise<void> {
+    if (body.stageId === "script" && body.kind === "script_section_text") {
+      await onWorkflowMutation({ kind: "edit", projectId, path: body.path, value: body.value },
+        () => apiClient.editArtifact(projectId, body));
+      return;
+    }
     onActionStart();
     try {
       const result = await apiClient.editArtifact(projectId, body);
@@ -1812,13 +1848,8 @@ function ArtifactTab({
       await generated.approveSelection(body);
       return;
     }
-    onActionStart();
-    try {
-      const result = await apiClient.approveStage(projectId, body);
-      await onActionComplete(isRecord(result) && result.status === "approved" ? "approval" : undefined);
-    } catch (error) {
-      handleStageActionError(error, onActionError, onRecovery);
-    }
+    await onWorkflowMutation({ kind: "approval", projectId, stage: body.stage,
+      artifactVersion: body.artifactVersion, artifactHash: body.artifactHash }, () => apiClient.approveStage(projectId, body));
   }
 
   async function runRegeneration(): Promise<void> {
@@ -1899,15 +1930,16 @@ interface ApprovalControlsProps {
   readonly onApprove: () => void;
   readonly onRegenerate: () => void;
   readonly disabled: boolean;
+  readonly approvalBlocked: boolean;
   readonly approveLabel?: string;
 }
 
-function ApprovalControls({ approval, handoffs, artifact, stageId, onApprove, onRegenerate, disabled, approveLabel }: ApprovalControlsProps): ReactElement {
+function ApprovalControls({ approval, handoffs, artifact, stageId, onApprove, onRegenerate, disabled, approvalBlocked, approveLabel }: ApprovalControlsProps): ReactElement {
   const stageLabel = formatStageLabel(stageId);
   return (
     <section id={stageSectionId(stageId, "editorial-approval")} aria-label="Approval controls" tabIndex={-1}>
       {handoffs.map((handoff) => (handoff.nextAction === undefined ? null : <p key={handoff.taskId ?? handoff.status}>{handoff.nextAction}</p>))}
-      <button id={`approve-${stageId}`} type="button" disabled={disabled || approval?.canApprove !== true || artifact.readiness !== "ready"} onClick={onApprove}>
+      <button id={`approve-${stageId}`} type="button" disabled={disabled || approvalBlocked || approval?.canApprove !== true || artifact.readiness !== "ready"} onClick={onApprove}>
         {approveLabel ?? `Approve ${stageLabel}`}
       </button>
       <button type="button" disabled={disabled || approval?.canRequestRegeneration !== true} onClick={onRegenerate}>

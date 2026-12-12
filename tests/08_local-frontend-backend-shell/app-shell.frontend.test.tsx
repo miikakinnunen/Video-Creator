@@ -849,7 +849,8 @@ describe("App", () => {
     };
     const discoverSources = vi.fn(async () => ({ result: { status: "discovered" }, workflow }));
     const addManualSourceUrl = vi.fn(async () => ({ result: { status: "added" }, workflow }));
-    const captureSources = vi.fn(async () => ({ result: { status: "captured" }, workflow }));
+    const captureSources = vi.fn(async () => ({ result: { status: "captured", sources: [],
+      collection: { projectId: "project-1", sources: {} } }, workflow }));
     const approveSourceReadiness = vi.fn(async () => ({ result: { status: "approved" }, workflow }));
 
     render(
@@ -917,7 +918,7 @@ describe("App", () => {
     await waitFor(() => expect(addManualSourceUrl).toHaveBeenCalledWith("project-1", { url: "https://manual.example/report" }));
 
     fireEvent.click(screen.getByRole("button", { name: "Capture pending sources" }));
-    await waitFor(() => expect(captureSources).toHaveBeenCalledWith("project-1", {}));
+    await waitFor(() => expect(captureSources).toHaveBeenCalledWith("project-1", { sourceIds: [] }));
 
     fireEvent.click(screen.getByRole("button", { name: "Approve sources" }));
     await waitFor(() =>

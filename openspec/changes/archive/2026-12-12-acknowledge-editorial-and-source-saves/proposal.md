@@ -1,6 +1,6 @@
 ## Why
 
-A Script edit, editorial approval, or source capture can complete before the shell finishes refreshing. When the follow-up read fails, operators can mistake the missing acknowledgment for a rejected action and submit the same change again. [Workflow feedback issue 6](../../../planning/issues/2026-12-11-workflow-feedback-issues.md#issue-6--editorial-saves-and-downstream-refresh-failures-share-one-error-path)
+A Script edit, editorial approval, or source capture can complete before the shell finishes refreshing. When the follow-up read fails, operators can mistake the missing acknowledgment for a rejected action and submit the same change again. [Workflow feedback issue 6](../../../../planning/issues/2026-12-11-workflow-feedback-issues.md#issue-6--editorial-saves-and-downstream-refresh-failures-share-one-error-path)
 
 ## What Changes
 

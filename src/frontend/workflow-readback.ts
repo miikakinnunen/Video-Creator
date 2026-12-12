@@ -11,8 +11,8 @@ export interface WorkflowTargetReadback {
 export function readWorkflowTarget(target: WorkflowMutationTarget, value: unknown): WorkflowTargetReadback {
   if (!isRecord(value)) return unavailable();
   if (target.kind === "capture") {
-    if (value.status !== "ready" || value.projectId !== target.projectId || !Array.isArray(value.sources) ||
-        target.sourceIds.length === 0) return unavailable();
+    if (value.status !== "ready" || value.projectId !== target.projectId || !Array.isArray(value.sources)) return unavailable();
+    if (target.sourceIds.length === 0) return { status: "matched", message: "No pending sources were submitted for this capture." };
     const available = rows(value.sources);
     const sources = target.sourceIds.map(sourceId => {
       const source = available.find(row => row.sourceId === sourceId);

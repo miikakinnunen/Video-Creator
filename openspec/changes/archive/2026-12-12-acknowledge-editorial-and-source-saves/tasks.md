@@ -31,11 +31,11 @@ Why not an even split:
 
 ## 3. Wire the operator actions
 
-- [ ] 3.1 Connect inline Script field saves to the shell action state. Preserve draft input on rejection and reconcile the submitted path and value on ambiguous outcomes. Extend mounted Script refresh-failure coverage to assert acknowledgment and zero repeat writes after a retry.
-- [ ] 3.2 Connect Research Brief, Script, and Storyboard approvals, including the generated-image branch, to the action lifecycle. Preserve version/hash checks and generated-image confirmation and attachment handling. Cover approval advancement, approval saved with a generated-image issue, and uncertain approval readback in mounted tests.
-- [ ] 3.3 Connect pending source capture with specific progress and batch feedback, including empty, mixed, and all-issue outcomes. Retain inline issue recovery and reconcile submitted pending source IDs on ambiguous outcomes. Cover source refresh failure, retained evidence, and read-only retry in mounted tests.
+- [x] 3.1 Connect inline Script field saves to the shell action state. Preserve draft input on rejection and reconcile the submitted path and value on ambiguous outcomes. Extend mounted Script refresh-failure coverage to assert acknowledgment and zero repeat writes after a retry.
+- [x] 3.2 Connect Research Brief, Script, and Storyboard approvals, including the generated-image branch, to the action lifecycle. Preserve version/hash checks and generated-image confirmation and attachment handling. Cover approval advancement, approval saved with a generated-image issue, and uncertain approval readback in mounted tests.
+- [x] 3.3 Connect pending source capture with specific progress and batch feedback, including empty, mixed, and all-issue outcomes. Retain inline issue recovery and reconcile submitted pending source IDs on ambiguous outcomes. Cover source refresh failure, retained evidence, and read-only retry in mounted tests.
 
 ## 4. Verify workflow integration
 
-- [ ] 4.1 Exercise the default shell handlers and request counts under repeated clicks, lost write responses, failed dashboard and stage reads, and navigation changes. Verify matched, differing, and unavailable readback and ensure retries never post a mutation.
-- [ ] 4.2 Run the workflow reconciliation and shell suites, source route coverage, and existing generated-image, package readiness, render tracking, assessment, and publication regressions. Run the TypeScript build and verify the integration ledger closure against the mounted and route evidence.
+- [x] 4.1 Exercise the default shell handlers and request counts under repeated clicks, lost write responses, failed dashboard and stage reads, and navigation changes. Verify matched, differing, and unavailable readback and ensure retries never post a mutation.
+- [x] 4.2 Run the workflow reconciliation and shell suites, source route coverage, and existing generated-image, package readiness, render tracking, assessment, and publication regressions. Run the TypeScript build and verify the integration ledger closure against the mounted and route evidence.

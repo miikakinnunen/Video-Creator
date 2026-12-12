@@ -95,7 +95,15 @@ describe("active artifact review tabs", () => {
   });
 
   it("shows imported content on every review tab and submits backend-supplied edit coordinates", async () => {
-    const editArtifact = vi.fn(async () => ({ status: "edited" }));
+    const editArtifact = vi.fn(async (projectId: string, body: Parameters<ShellApiClient["editArtifact"]>[1]) => {
+      if (body.kind !== "script_section_text") return { status: "edited" };
+      return {
+        status: "edited",
+        artifactSet: { projectId, script: { sections: [{ kind: body.path, text: body.value }] } },
+        manifest: { projectId },
+        approvalChanges: []
+      };
+    });
     render(<App apiClient={createApiClient({ editArtifact })} />);
 
     fireEvent.click(await findProjectResumeButton("Project One"));
@@ -121,7 +129,8 @@ describe("active artifact review tabs", () => {
         value: "Updated opening hook"
       })
     );
-    await waitFor(() => expect(screen.queryByRole("status")).toBeNull());
+    expect(await screen.findByText("Script edit saved.")).toBeTruthy();
+    await waitFor(() => expect(screen.queryByText("Refreshing status…")).toBeNull());
 
     fireEvent.click(getWorkflowTab("Storyboard"));
     const opening = within(await screen.findByRole("region", { name: "Scene 1" }));

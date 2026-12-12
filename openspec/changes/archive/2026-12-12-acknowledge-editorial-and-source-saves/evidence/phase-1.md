@@ -188,15 +188,15 @@ Status: Passed
 - The startup and dependency audit found no introduced environment variable,
   credential, binary, port, feature flag, remote service, provider selection,
   storage setting, or migration. The existing factory and registration in
-  [backend startup](../../../../src/backend/start.ts) supply the same source
+  [backend startup](../../../../../src/backend/start.ts) supply the same source
   service, fetcher, and extractor. Existing automatic discovery configuration
   remains optional for manual sources and capture, as exercised by task 1.2
   using an empty environment. The original source-setup path is in the
-  [README](../../../../README.md).
+  [README](../../../../../README.md).
 
 ## Phase 1 public contracts
 
-- [Mutation boundary](../../../../src/frontend/workflow-mutation.ts#L6).
+- [Mutation boundary](../../../../../src/frontend/workflow-mutation.ts#L6).
   `WorkflowMutationTarget.kind` is `edit`, `approval`, or `capture`. Each
   carries `projectId`. Edit carries the submitted `path` and `value` for a
   `script_section_text` edit. Approval carries `stage` (`research_brief`,
@@ -212,7 +212,7 @@ Status: Passed
   ambiguity, and uncertain server failures as unknown. Use
   `approveGeneratedStoryboard` for the generated branch so its candidate,
   result, approval, confirmation, and attachment checks run.
-- [Shell action boundary](../../../../src/frontend/use-workflow-action.ts#L37).
+- [Shell action boundary](../../../../../src/frontend/use-workflow-action.ts#L37).
   `run(target, write)` takes the exact submitted target and a callback for
   one POST. It returns a settled action or `undefined` when admission fails.
   The shell action status set adds `pending` to the three mutation statuses.
@@ -220,7 +220,7 @@ Status: Passed
   controls. The guard scopes pending and unresolved unknown state by project
   and originating stage. Keep unrelated draft edits available, and preserve
   submitted draft values when a result is rejected or unknown.
-- [Shell reconciliation](../../../../src/frontend/workflow-reconciliation.ts#L5).
+- [Shell reconciliation](../../../../../src/frontend/workflow-reconciliation.ts#L5).
   Read kinds are `dashboard`, `stage`, and `destination`. Read results are
   `current`, `failed`, and `superseded`. The app uses shared request
   generations for independent publication and explicit selection takes
@@ -229,20 +229,20 @@ Status: Passed
   failed read. The `workflow-action-dashboard-result` and
   `workflow-action-advance` reducer events guard project identity and
   projection or stage ownership. The default frontend root mounts this app
-  through the [existing API client](../../../../src/frontend/main.tsx#L20).
-- [Readback](../../../../src/frontend/workflow-readback.ts#L5) statuses are
+  through the [existing API client](../../../../../src/frontend/main.tsx#L20).
+- [Readback](../../../../../src/frontend/workflow-readback.ts#L5) statuses are
   `matched`, `different`, `partial`, and `unavailable`. Report observations
   of the originating Script field, reviewed approval, or submitted source
   IDs without attributing them to the original POST. A usable observation
   requires both current dashboard and origin-stage results. Approval
   identity is based on the `artifactVersion` and `artifactHash` in the
-  current [approval summary](../../../../src/shared/shell-contracts.ts#L427)
+  current [approval summary](../../../../../src/shared/shell-contracts.ts#L427)
   returned by `GET /api/projects/:projectId/artifacts/active`. The fields are
   optional and reflect the approval record itself.
-- [Capture route](../../../../src/backend/server.ts#L327).
+- [Capture route](../../../../../src/backend/server.ts#L327).
   `POST /api/projects/:projectId/sources/capture` retains `{ result, workflow }`.
   On `captured`, project workflow from `result.collection` through
-  [calculateSourceReadiness](../../../../src/sources/source-discovery-capture-service.ts#L1040)
+  [calculateSourceReadiness](../../../../../src/sources/source-discovery-capture-service.ts#L1040)
   and the shared DTO mapper. Existing write paths remain
   `POST /api/projects/:projectId/artifacts/edit` and
   `POST /api/projects/:projectId/approvals`. Existing follow-up reads remain
@@ -252,3 +252,66 @@ Status: Passed
   shared source DTO mapper omits null titles so the capture response and
   subsequent GET agree with the optional string title contract. No changed
   request envelope or migration is required.
+
+## Superseded handoff after Phase 1
+
+Historical Phase 1 completion handoff for Sections 1–2. The final gate in Phase 2 supersedes its resume instructions and historical ledger counts.
+
+<!-- HISTORICAL-PHASE-HANDOFF:1 -->
+# ↳ Phase 1 Handoff — Sections 1–2 complete
+
+**Change/schema/branch:** acknowledge-editorial-and-source-saves · spec-driven · acknowledge-editorial-and-source-saves
+
+**Progress:** 5/10 · Phase 1: 5/5
+
+**Gate:** Full suite and build passed, operator-reported. [Exact commands and workspace](#phase-gate)
+
+**Build check:** `npm run build`
+
+**Test directory:** `tests/41_acknowledge-editorial-and-source-saves/`
+
+**Decisions carried forward**
+
+- `useWorkflowAction` in [the shell action module](../../../../../src/frontend/use-workflow-action.ts#L37) owns write admission and session feedback. Route Phase 2's covered controls through its `run(target, write)` using the exact submitted target.
+- `refreshActionWorkflow` in [App](../../../../../src/frontend/App.tsx#L513) owns current dashboard and stage observations. The `Refresh status` control uses only reads. Keep generic refresh and package action paths for their existing callers.
+- [The capture route](../../../../../src/backend/server.ts#L327) returns the existing `{ result, workflow }` shape from persisted capture state and canonical readiness.
+
+**Patterns established**
+
+- Publish a confirmed outcome before dependent reads. Keep uncertainty until exact current readback is available and preserve explicit tab selection.
+- Preserve Script drafts on rejection. Keep generated confirmation and attachment recovery alongside the independent approval acknowledgment.
+- Pause for the operator's decision between sections, as approved.
+
+**Approved contract sketches**
+
+- [Exact Phase 1 public contracts](#phase-1-public-contracts) includes the mutation targets, action/read/readback status sets, observed approval identity, capture envelope, and guard ownership.
+
+**Design details**
+
+- The active editorial read adds optional approval version and hash on current approval summaries. The source DTO mapper omits missing titles consistently in capture and ordinary reads. [Public contract and compatibility details](#phase-1-public-contracts)
+
+**Next phase covers**
+
+- Sections 3–4, operator controls and integration verification. Task 3.1 connects inline Script field saves to shell action state, preserves submitted drafts on rejection, checks the exact field and value after unknown results, and extends mounted refresh-failure and request-count coverage.
+
+**Focused checks for next phase**
+
+- `npm test -- tests/41_acknowledge-editorial-and-source-saves tests/22_repair-workflow-progression-and-source-curation/workflow-reconciliation.frontend.test.tsx tests/36_import-generated-storyboard-images/generated-review-ui.test.tsx` checks the current contracts, shell reconciliation, and generated review.
+
+**Required context**
+
+- [Task and phase plan](../tasks.md) and [design decisions](../design.md#decisions) define which controls take the action path and the exact recovery behavior.
+- [Complete capability delta spec](../specs/local-frontend-backend-shell/spec.md) defines acceptance.
+- [Phase 1 public contracts](#phase-1-public-contracts) defines the surfaces Phase 2 wires.
+- [Change integration ledger](../integration-ledger.md) and [Phase 1 integration audit](#phase-1-integration-audit) establish the carried ownership.
+
+**Supporting evidence**
+
+- [Capture route](#task-12) verified a persisted capture response while independent readers fail.
+- [Shell read outcomes](#task-22) and [target readback](#task-23) verify downstream read recovery at the boundary, with normal controls assigned to Phase 2.
+- [Phase gate](#phase-gate) records the passing operator checks on the matching workspace.
+
+**Integration closure status:** Project index has 75 Closed, 3 Deferred, and 2 In progress. The two change-local records are In progress. [PIL-79/ICL-1](../integration-ledger.md#icl-1) carries mounted capture feedback and recovery to tasks 3.3 and 4.1. [PIL-80/ICL-2](../integration-ledger.md#icl-2) carries operator wiring to tasks 3.1–3.3 and final verification to Section 4.
+
+**Resume:** Clear context, then run `/opsx:apply acknowledge-editorial-and-source-saves`.
+<!-- END-HISTORICAL-PHASE-HANDOFF:1 -->
