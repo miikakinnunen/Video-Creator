@@ -108,7 +108,7 @@ Let the project shell own observation of a known active attempt across tab switc
 
 ## Issue 5 — The sidebar obscures which tab owns a blocker
 
-**Status** — Unsolved
+**Status** — Solved by [`show-workflow-blocker-owners`](../../openspec/changes/archive/2026-12-12-show-workflow-blocker-owners/ARCHITECTURE.md)
 
 **Description**  
 Script can report a blocking review flag while Research Brief and Storyboard also show Blocked because approvals depend on the bundle. When inspecting another tab, the sidebar shows the same label for the tab with work to do and the tabs waiting on that work. The collapsed workflow selector shows only the selected tab’s name.
