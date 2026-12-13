@@ -896,6 +896,17 @@ article {
   background: var(--vc-color-accent-surface);
 }
 
+.vc-editorial-handoff {
+  padding: var(--vc-space-4);
+  margin-block-end: var(--vc-space-4);
+  background: var(--vc-color-accent-surface);
+  overflow-wrap: anywhere;
+}
+
+.vc-editorial-handoff h3 {
+  margin-block-start: 0;
+}
+
 .vc-artifact-utilities {
   display: grid;
   align-items: start;

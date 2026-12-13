@@ -858,6 +858,8 @@ export interface ShellDashboardDto {
   readonly providers: ShellProviderSummaryDto;
   /** Stage readiness summaries keyed by tab stage. */
   readonly readiness: readonly ShellStageReadinessDto[];
+  /** Absolute project folder for external editorial authoring after source approval. */
+  readonly editorialHandoff?: { readonly projectPath: string };
   /** Optional recovery banner state. */
   readonly recovery?: ShellRecoveryDto;
 }

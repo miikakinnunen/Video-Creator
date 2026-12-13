@@ -2,6 +2,7 @@ import { registerNumericSpeechRoutes } from "./numeric-speech-routes.js";
 import type { NumericSpeechService } from "../narration/numeric-speech-service.js";
 import { registerBoundaryReviewRoutes } from "./boundary-review-routes.js";
 import type { BoundaryReviewOperations } from "../shared/boundary-review-contracts.js";
+import { resolve } from "node:path";
 /**
  * Fastify server factory for the local frontend/backend shell.
  * It owns HTTP route registration and dependency injection wiring, but it does
@@ -1191,7 +1192,7 @@ async function readProjectDashboard(
 async function readProjectedProject(
   dependencies: LocalShellServerDependencies,
   discovered: ProjectSummary
-): Promise<Pick<ShellDashboardDto, "project" | "selectedStage" | "readiness">> {
+): Promise<Pick<ShellDashboardDto, "project" | "selectedStage" | "readiness" | "editorialHandoff">> {
   const input = { projectId: discovered.projectId };
   // Source reads may create/register the collection. Finish that before consumers read its evidence.
   const sources = await readWorkflowResource(dependencies.sources?.readReadiness === undefined
@@ -1212,10 +1213,13 @@ async function readProjectedProject(
     ? projectSummaryFromManifest(discovered.folderName, loaded.snapshot.projectPath, loaded.snapshot.manifest)
     : discovered;
   const projection = projectShellWorkflow({ project, sources, artifacts, approvals: approvalEntries, narration, production, rendererStatus });
+  const canHandOff = artifacts.state === "empty" &&
+    projection.readiness.some((stage) => stage.stageId === "sources" && stage.status === "completed");
   return {
     project: createShellProjectSummary(project, projection),
     selectedStage: projection.lastValidStage,
-    readiness: projection.readiness
+    readiness: projection.readiness,
+    ...(canHandOff ? { editorialHandoff: { projectPath: resolve(project.projectPath) } } : {})
   };
 }
 

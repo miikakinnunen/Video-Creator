@@ -877,6 +877,7 @@ export function App({
               <StageContent
                 apiClient={apiClient}
                 projectId={dashboard.project.projectId}
+                editorialHandoffPath={dashboard.editorialHandoff?.projectPath}
                 stageId={state.selectedStage}
                 stageData={state.stageData}
                 renderObservation={renderTracking.observation}
@@ -1023,6 +1024,7 @@ interface InvalidProjectListProps {
 }
 
 interface StageContentProps {
+  readonly editorialHandoffPath?: string;
   readonly initialImageSceneId?: string;
   readonly onNavigate: (stageId: ShellStageId, targetId?: string) => void;
   readonly onRecoveryNavigate: (destination: ShellRecoveryDestinationDto) => void;
@@ -1728,6 +1730,7 @@ function groupStoryboardFields(fields: readonly EditableFieldView[]) {
 function ArtifactTab({
   apiClient,
   projectId,
+  editorialHandoffPath,
   stageId,
   stageData,
   actionDisabled,
@@ -1786,6 +1789,14 @@ function ArtifactTab({
   );
 
   if (artifact === undefined) {
+    if (isResearchBrief && editorialHandoffPath !== undefined && generated.importResult !== undefined) {
+      return (
+        <div>
+          <EditorialHandoff key={projectId} projectPath={editorialHandoffPath} />
+          {utilities}
+        </div>
+      );
+    }
     return <div>{utilities}</div>;
   }
 
@@ -2023,6 +2034,30 @@ function ArtifactTab({
       handleStageActionError(error, onActionError, onRecovery);
     }
   }
+}
+
+function EditorialHandoff({ projectPath }: { readonly projectPath: string }): ReactElement {
+  const [copyStatus, setCopyStatus] = useState<string>();
+
+  async function copyPath(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(projectPath);
+      setCopyStatus("Project path copied.");
+    } catch {
+      setCopyStatus("Clipboard unavailable. Select and copy the path above.");
+    }
+  }
+
+  return (
+    <section className="vc-editorial-handoff" aria-labelledby="editorial-handoff-heading">
+      <h3 id="editorial-handoff-heading">Project folder for your script agent</h3>
+      <p>Give this folder to your agent with <code>$video-script-with-images-v2</code>.
+        When the agent finishes, select <strong>Import generated results</strong>.</p>
+      <p><code>{projectPath}</code></p>
+      <button type="button" className="vc-secondary-action" onClick={() => void copyPath()}>Copy project path</button>
+      {copyStatus === undefined ? null : <p role="status">{copyStatus}</p>}
+    </section>
+  );
 }
 
 interface ArtifactImportControlsProps {

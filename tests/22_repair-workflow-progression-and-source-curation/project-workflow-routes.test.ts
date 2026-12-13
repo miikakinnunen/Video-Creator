@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
+import { join } from "node:path";
 import type { FastifyInstance } from "fastify";
 import { createLocalShellServer, createShellProjectSummary } from "../../src/backend/index.js";
 import { createLocalShellServerDependencies } from "../../src/backend/start.js";
@@ -85,6 +86,7 @@ describe("project workflow routes through default services", () => {
     const { server, projectId } = await setup();
     const dashboard = await assertConsistent(server, projectId, "sources");
     expect(dashboard.readiness[0]).toMatchObject({ status: "blocked", actionable: true });
+    expect(dashboard.editorialHandoff).toBeUndefined();
   });
 
   it("resumes source approval and imported producer artifacts consistently across reopen and ordered editorial approvals", async () => {
@@ -92,12 +94,13 @@ describe("project workflow routes through default services", () => {
     const hash = await approveSources(server, projectId);
     const missing = await assertConsistent(server, projectId, "research_brief");
     expect(missing.readiness[1].summary).toMatch(/generate.*import/i);
+    expect(missing.editorialHandoff).toEqual({ projectPath: join(workspace.rootPath, missing.project.folderName) });
     await importBundle(server, projectId, hash);
     const loaded = await dependencies.workspace.loadProject!({ projectId });
     expect(loaded.status).toBe("loaded");
     if (loaded.status !== "loaded") throw new Error("Project was not loaded");
     expect(Object.values(loaded.snapshot.manifest.artifacts)).toEqual(expect.arrayContaining([expect.objectContaining({ stageId: "artifacts" })]));
-    await assertConsistent(server, projectId, "research_brief");
+    expect((await assertConsistent(server, projectId, "research_brief")).editorialHandoff).toBeUndefined();
     const restarted = reopen(createLocalShellServerDependencies({ workspaceRoot: workspace.rootPath, environment: {} }));
     await assertConsistent(restarted, projectId, "research_brief");
     for (const [stage, next] of [["research_brief", "script"], ["script", "storyboard"], ["storyboard", "narration_subtitles"]] as const) {
@@ -112,6 +115,18 @@ describe("project workflow routes through default services", () => {
     }
     const inspected = await server.inject({ method: "POST", url: `/api/projects/${projectId}/resume`, payload: { stageId: "sources" } });
     expect(inspected.json().stageId).toBe("sources");
+  });
+
+  it("withdraws the editorial handoff when its source approval becomes stale", async () => {
+    const { server, projectId } = await setup();
+    await approveSources(server, projectId);
+    expect((await assertConsistent(server, projectId, "research_brief")).editorialHandoff).toBeDefined();
+    const changed = await server.inject({ method: "POST", url: `/api/projects/${projectId}/sources/source-1/paste-text`,
+      payload: { text: "The council changed the transit funding plan." } });
+    expect(changed.json().status).toBe("updated");
+    const stale = await assertConsistent(server, projectId, "sources");
+    expect(stale.readiness[0].status).toBe("stale");
+    expect(stale.editorialHandoff).toBeUndefined();
   });
 
   it.each(["absent", "throwing"] as const)("preserves source and editorial progression with %s downstream services", async (failure) => {

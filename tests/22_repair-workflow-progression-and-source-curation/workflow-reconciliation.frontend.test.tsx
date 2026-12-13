@@ -83,6 +83,46 @@ it.each([
   expect(getWorkflowTab(stage === "narration_subtitles" ? "Narration & Subtitles" : stage === "sources" ? "Sources" : "Script").getAttribute("aria-selected")).toBe("true");
 });
 
+it("offers the approved project's folder on Research Brief until generated results are imported", async () => {
+  const { client, mocks } = setup("sources", "research_brief");
+  const projectPath = "/custom workspace/Transit budget";
+  mocks.openProject
+    .mockResolvedValueOnce(dashboard("sources"))
+    .mockResolvedValueOnce({ ...dashboard("research_brief", 1), editorialHandoff: { projectPath } });
+  mocks.readActiveArtifacts.mockResolvedValueOnce({ artifacts: [], approvals: [], handoffs: [] });
+  const importGeneratedResult = vi.fn(async () => ({
+    projectId: "reconcile", resultId: "result", artifactVersion: { version: 1, hash: "hash" }, candidates: []
+  }));
+  const user = userEvent.setup();
+  await open({ ...client, importGeneratedResult });
+  await user.click(getWorkflowTab("Research Brief"));
+  await screen.findByRole("button", { name: "Import generated results" });
+  expect(screen.queryByRole("button", { name: "Copy project path" })).toBeNull();
+  mocks.readActiveArtifacts.mockResolvedValueOnce({ artifacts: [], approvals: [], handoffs: [] });
+  await user.click(getWorkflowTab("Sources"));
+  await user.click(await screen.findByRole("button", { name: "Approve sources" }));
+  await screen.findAllByText("sources evidence revision 1");
+  expect(screen.queryByRole("button", { name: "Copy project path" })).toBeNull();
+  await user.click(getWorkflowTab("Research Brief"));
+
+  const handoff = within(await screen.findByRole("region", { name: "Project folder for your script agent" }));
+  expect(handoff.getByText(projectPath)).toBeTruthy();
+  expect(handoff.getByText("$video-script-with-images-v2")).toBeTruthy();
+  const copy = handoff.getByRole("button", { name: "Copy project path" });
+  await user.click(copy);
+  expect(await handoff.findByText("Project path copied.")).toBeTruthy();
+  expect(await navigator.clipboard.readText()).toBe(projectPath);
+  const writeText = vi.spyOn(navigator.clipboard, "writeText").mockRejectedValueOnce(new Error("Clipboard unavailable"));
+  await user.click(copy);
+  expect(await handoff.findByText("Clipboard unavailable. Select and copy the path above.")).toBeTruthy();
+  writeText.mockRestore();
+
+  await user.click(screen.getByRole("button", { name: "Import generated results" }));
+  expect(importGeneratedResult).toHaveBeenCalledExactlyOnceWith("reconcile");
+  expect(await screen.findByText("Editorial results imported. No generated images were included.")).toBeTruthy();
+  await waitFor(() => expect(screen.queryByRole("button", { name: "Copy project path" })).toBeNull());
+});
+
 it("refreshes flag readiness and exact approval identity without moving explicit inspection", async () => {
   const { client, mocks } = setup("research_brief", "research_brief");
   const blocked = dashboard("script", 1);
