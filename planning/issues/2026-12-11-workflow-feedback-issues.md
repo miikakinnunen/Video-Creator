@@ -127,7 +127,7 @@ Carry a structured owner stage and optional target section on supported readines
 
 ## Issue 6 — Editorial saves and downstream refresh failures share one error path
 
-**Status** — Unsolved
+**Status** — Solved by [`acknowledge-editorial-and-source-saves`](../../openspec/changes/archive/2026-12-12-acknowledge-editorial-and-source-saves/ARCHITECTURE.md)
 
 **Description**  
 When a Script edit is rejected, the workspace can headline the error “Script could not be updated.” The same headline can appear after the edit succeeded if the dashboard or evidence refresh fails. Sources similarly shows “Updating sources” across the source action and its follow-up refresh.
@@ -146,7 +146,7 @@ Start with Script edits, editorial approvals and source capture. Show the action
 
 ## Issue 7 — Workflow reads can wait indefinitely and lose timeout context
 
-**Status** — Unsolved
+**Status** — Proposed in [`bound-workflow-reads-and-preserve-timeout-context`](../../openspec/changes/bound-workflow-reads-and-preserve-timeout-context/proposal.md)
 
 **Description**  
 Opening a project and ordinary stage loads or refreshes display pending feedback. If the request never settles, the pending action remains active. A failed stage request gets the same backend-availability message for different failures. A non-JSON gateway error can surface as a JSON parsing error because the transport parses the response before checking its HTTP status.

@@ -88,6 +88,34 @@ local integration closure ledgers to relevant records here.
 | PIL-78 | Closed | Workflow blocker owners and recovery sections are reachable in the default shell | `show-workflow-blocker-owners` | archive |
 | PIL-79 | Closed | Pending source capture returns the persisted batch independently of follow-up reads | `acknowledge-editorial-and-source-saves` | archive |
 | PIL-80 | Closed | Covered mutation outcomes reach shell feedback and read-only recovery | `acknowledge-editorial-and-source-saves` | archive |
+| PIL-81 | Open | Ordinary workflow reads reach the shell with bounded observation and read-only recovery | `bound-workflow-reads-and-preserve-timeout-context` | active |
+| PIL-82 | Open | HTTP and backend inspection outcomes retain their meaning in ordinary workflow feedback | `bound-workflow-reads-and-preserve-timeout-context` | active |
+
+<a id="pil-81"></a>
+
+## PIL-81: Ordinary workflow reads reach the shell with bounded observation and read-only recovery
+
+Status: Open
+Introduced by: `bound-workflow-reads-and-preserve-timeout-context` proposal integration audit
+Needed by: `bound-workflow-reads-and-preserve-timeout-context`
+Change record: [ICL-1](../openspec/changes/bound-workflow-reads-and-preserve-timeout-context/integration-ledger.md#icl-1)
+Required closure:
+- Wire deadline, delayed status, abort, and read-only retry through default dashboard and stage entry points and ordinary post-action reads. Preserve applicable prior evidence, successful independent outcomes, and current navigation ownership.
+Verification:
+- Planned — mounted shell and reconciliation regressions for deferred responses, expiry, partial success, scope changes, and retry request counts. Tasks 2.1–3.3 own closure.
+
+<a id="pil-82"></a>
+
+## PIL-82: HTTP and backend inspection outcomes retain their meaning in ordinary workflow feedback
+
+Status: Open
+Introduced by: `bound-workflow-reads-and-preserve-timeout-context` proposal integration audit
+Needed by: `bound-workflow-reads-and-preserve-timeout-context`
+Change record: [ICL-2](../openspec/changes/bound-workflow-reads-and-preserve-timeout-context/integration-ledger.md#icl-2)
+Required closure:
+- Carry non-JSON HTTP status and existing typed inspection outcomes through the default client to the affected feedback surface. Keep browser deadlines, server inspection, network failures, and domain prerequisites distinguishable, with current package and quality authority intact.
+Verification:
+- Planned — transport and mounted-shell non-JSON 504 checks, typed Render and Review & Publish evidence checks, and existing package, render-tracking, and quality regressions. Tasks 1.1–1.2 and 3.2–3.3 own closure.
 
 <a id="pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline"></a>
 PIL-38 is Closed; its full record and current proof are in the [project archive](integration-ledger-closed.md#pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline).
