@@ -2,6 +2,7 @@
 import type { SceneVisualStateResponseDto } from "../shared/scene-image-contracts.js";
 import { isGeneratedIssues, type GeneratedConfirmation, type GeneratedResultDto } from "../shared/generated-result-contracts.js";
 import { ShellApiError, type ShellApiClient } from "./api-client.js";
+import { lightWorkflowReadBudgetMs, ReadDeadlineError, readWithDeadline } from "./read-with-deadline.js";
 
 export type SceneImageResource<T> = { readonly state: "available"; readonly value: T } | { readonly state: "unavailable"; readonly message: string };
 export interface GeneratedStoryboardReview {
@@ -10,13 +11,28 @@ export interface GeneratedStoryboardReview {
   readonly confirmationIssue?: string;
 }
 
-/** Editorial and visual reads are independent: a failed sibling cannot erase available evidence. */
-export async function loadStoryboardImageResources(client: ShellApiClient, projectId: string): Promise<Record<string, unknown>> {
+type StoryboardRead = <T>(read: (signal: AbortSignal) => Promise<T>) => Promise<T>;
+
+/** Gives independent resources one shared deadline and retains evidence that arrives before it. */
+export async function loadStoryboardImageResources(
+  client: ShellApiClient,
+  projectId: string,
+  lifetime: AbortSignal = new AbortController().signal
+): Promise<Record<string, unknown>> {
+  const deadline = performance.now() + lightWorkflowReadBudgetMs;
+  const observe: StoryboardRead = async (read) => {
+    lifetime.throwIfAborted();
+    const remaining = deadline - performance.now();
+    if (remaining <= 0) throw new ReadDeadlineError();
+    return readWithDeadline(read, lifetime, Math.ceil(remaining));
+  };
   const [editorial, visuals, generated] = await Promise.allSettled([
-    client.readActiveArtifacts(projectId),
-    client.readSceneVisuals?.(projectId) ?? Promise.reject(new Error("Scene image service unavailable. Restart with the current backend/client.")),
-    loadGeneratedReview(client, projectId)
+    observe(signal => client.readActiveArtifacts(projectId, { signal })),
+    observe(signal => client.readSceneVisuals?.(projectId, { signal }) ??
+      Promise.reject(new Error("Scene image service unavailable. Restart with the current backend/client."))),
+    loadGeneratedReview(client, projectId, observe)
   ]);
+  lifetime.throwIfAborted();
   return {
     ...(editorial.status === "fulfilled" && record(editorial.value) ? editorial.value : {}),
     editorialResource: resource(editorial),
@@ -25,11 +41,11 @@ export async function loadStoryboardImageResources(client: ShellApiClient, proje
   };
 }
 
-async function loadGeneratedReview(client: ShellApiClient, projectId: string): Promise<GeneratedStoryboardReview | undefined> {
-  const result = await client.readGeneratedResult?.(projectId);
+async function loadGeneratedReview(client: ShellApiClient, projectId: string, observe: StoryboardRead): Promise<GeneratedStoryboardReview | undefined> {
+  const result = await observe(async signal => client.readGeneratedResult?.(projectId, { signal }));
   if (result === undefined) return undefined;
   try {
-    const confirmation = await client.readGeneratedConfirmation?.(projectId, result.resultId);
+    const confirmation = await observe(async signal => client.readGeneratedConfirmation?.(projectId, result.resultId, { signal }));
     if (confirmation !== undefined && (confirmation.artifactVersion.hash !== result.artifactVersion.hash ||
         confirmation.artifactVersion.version !== result.artifactVersion.version ||
         confirmation.candidateIds.some(id => !result.candidates.some(candidate => candidate.candidateId === id)))) {

@@ -18,9 +18,9 @@ Sections 2 and 3 share the same ownership and recovery rules and can be verified
 
 ## 1. Read policy and transport
 
-- [ ] 1.1 Extend the existing browser deadline helper for use in ordinary reads. Choose finite read budgets and a delayed-feedback threshold after checking the actual route budgets. Test expiry, success after the delay, scope cancellation, timer cleanup, and a transport that ignores abort.
-- [ ] 1.2 Preserve HTTP status and structured JSON error payloads in the shared client. Cover a non-JSON 504, malformed success, a network failure, and cancellation during body decoding.
-- [ ] 1.3 Thread optional signals through the default client for project opening, Sources, editorial artifacts, Storyboard visual and generated-image resources, Narration preview, Render and Review & Publish evidence, and fallback readiness. Verify all branches receive the owned signal and a stalled Storyboard resource preserves successful siblings.
+- [x] 1.1 Extend the existing browser deadline helper for use in ordinary reads. Choose finite read budgets and a delayed-feedback threshold after checking the actual route budgets. Test expiry, success after the delay, scope cancellation, timer cleanup, and a transport that ignores abort.
+- [x] 1.2 Preserve HTTP status and structured JSON error payloads in the shared client. Cover a non-JSON 504, malformed success, a network failure, and cancellation during body decoding.
+- [x] 1.3 Thread optional signals through the default client for project opening, Sources, editorial artifacts, Storyboard visual and generated-image resources, Narration preview, Render and Review & Publish evidence, and fallback readiness. Verify all branches receive the owned signal and a stalled Storyboard resource preserves successful siblings.
 
 ## 2. Project opening and stage recovery
 

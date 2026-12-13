@@ -26,7 +26,7 @@ import { renderInspectionBudgetMs } from "../shared/render-read-budgets.js";
 import { ShellApiError } from "./api-client.js";
 import type { ShellApiClient } from "./api-client.js";
 import { CaptionWarningPlayer } from "./caption-warning-player.js";
-import { loadStoryboardImageResources } from "./scene-image-state.js";
+import { loadStageData } from "./workflow-stage-read.js";
 import { SceneImageIntentPanel } from "./scene-image-intent-panel.js";
 import { GeneratedStoryboardReviewPanel, useGeneratedStoryboardReview } from "./generated-storyboard-review.js";
 import { LinkedNarrationEditor } from "./linked-narration-editor.js";
@@ -4729,34 +4729,6 @@ function readRecoveryFromError(error: unknown): ShellRecoveryDto | undefined {
     choices: payload.choices as ShellRecoveryDto["choices"],
     ...(payload.stageId === undefined ? {} : { stageId: payload.stageId as ShellRecoveryDto["stageId"] })
   };
-}
-
-async function loadStageData(
-  apiClient: ShellApiClient,
-  projectId: string,
-  stageId: ShellStageId,
-  packageTaskId?: string
-): Promise<unknown> {
-  if (stageId === "sources") {
-    return apiClient.readSourceIssues(projectId);
-  }
-
-  if (stageId === "storyboard") return loadStoryboardImageResources(apiClient, projectId);
-
-  if (reviewableArtifactStageIds.includes(stageId as (typeof reviewableArtifactStageIds)[number])) {
-    return apiClient.readActiveArtifacts(projectId);
-  }
-
-  if (stageId === "narration_subtitles") {
-    return apiClient.readNarrationPreview(projectId);
-  }
-
-  if (stageId === "render" || stageId === "outputs") {
-    const { render, ...productionWorkflow } = await apiClient.readProductionWorkflow(projectId, packageTaskId, { includeRender: true });
-    return { ...render, productionWorkflow };
-  }
-
-  return apiClient.readReadiness(projectId);
 }
 
 async function readWorkflowActionStage(
