@@ -1,13 +1,16 @@
 // @vitest-environment jsdom
 import { asProjectDiscovery } from "../33_narration-timeline-fix-and-loading-performance/discovery-fixture.js";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { App } from "../../src/frontend/App.js";
+import { inspectionWorkflowReadBudgetMs, lightWorkflowReadBudgetMs, workflowReadDelayMs } from "../../src/frontend/read-with-deadline.js";
 import type { ShellApiClient } from "../../src/frontend/api-client.js";
 import { initialShellAppState, shellAppReducer, type ShellAppAction } from "../../src/frontend/app-state.js";
 import { shellStageIds, type ShellDashboardDto, type ShellStageId } from "../../src/shared/index.js";
 import { findProjectResumeButton, getWorkflowTab } from "../21_redesign-guided-frontend-workflow/helpers/project-browser.js";
+
+afterEach(() => vi.useRealTimers());
 
 function dashboard(recommended: ShellStageId, revision = 0): ShellDashboardDto {
   return {
@@ -231,6 +234,61 @@ it("keeps fresh dashboard guidance when the selected-stage refresh fails", async
   expect(mocks.editArtifact).toHaveBeenCalledTimes(1);
   expect(mocks.openProject).toHaveBeenCalledTimes(2);
   expect(mocks.readActiveArtifacts).toHaveBeenCalledTimes(3);
+});
+
+it("keeps a saved Script edit and retries only a dashboard that stopped responding", async () => {
+  const { client, mocks } = setup("script");
+  await open(client);
+  const save = await screen.findByRole("button", { name: "Save Title" });
+  vi.useFakeTimers();
+  mocks.openProject.mockImplementationOnce(() => new Promise(() => {}));
+  await act(async () => { fireEvent.click(save); });
+  expect(screen.getByText("Script edit saved.")).toBeTruthy();
+  await act(async () => { await vi.advanceTimersByTimeAsync(workflowReadDelayMs); });
+  expect(screen.getByText(/still checking the dashboard/i)).toBeTruthy();
+  await act(async () => { await vi.advanceTimersByTimeAsync(inspectionWorkflowReadBudgetMs - workflowReadDelayMs); });
+  expect(screen.getByText(/Dashboard: The browser stopped waiting/i)).toBeTruthy();
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Refresh status" })); });
+  expect(screen.getByText("Script edit saved.")).toBeTruthy();
+  expect(screen.getAllByText("script evidence revision 1").length).toBeGreaterThan(0);
+  expect(mocks.openProject).toHaveBeenCalledTimes(3);
+  expect(mocks.readActiveArtifacts).toHaveBeenCalledTimes(2);
+  expect(mocks.editArtifact).toHaveBeenCalledTimes(1);
+});
+
+it("retries only the stalled approval destination while keeping the confirmed approval visible", async () => {
+  const { client, mocks } = setup("storyboard", "narration_subtitles");
+  await open(client);
+  const approve = await screen.findByRole("button", { name: "Approve Storyboard" });
+  vi.useFakeTimers();
+  mocks.readNarrationPreview.mockImplementationOnce(() => new Promise(() => {}));
+  await act(async () => { fireEvent.click(approve); });
+  await act(async () => { await vi.advanceTimersByTimeAsync(lightWorkflowReadBudgetMs); });
+  expect(screen.getByText("Storyboard approval saved.")).toBeTruthy();
+  expect(screen.getByText(/Next stage: The browser stopped waiting/i)).toBeTruthy();
+  expect(getWorkflowTab("Storyboard").getAttribute("aria-selected")).toBe("true");
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Refresh status" })); });
+  expect(getWorkflowTab("Narration & Subtitles").getAttribute("aria-selected")).toBe("true");
+  expect(screen.getByText("Storyboard approval saved.")).toBeTruthy();
+  expect(mocks.approveStage).toHaveBeenCalledTimes(1);
+  expect(mocks.readActiveArtifacts).toHaveBeenCalledTimes(2);
+  expect(mocks.openProject).toHaveBeenCalledTimes(2);
+  expect(mocks.readNarrationPreview).toHaveBeenCalledTimes(2);
+});
+
+it("keeps source evidence usable when an ordinary removal's dashboard refresh stalls", async () => {
+  const { client, mocks } = setup("sources");
+  await open(client);
+  const remove = await screen.findByRole("button", { name: "Remove source" });
+  vi.useFakeTimers();
+  mocks.openProject.mockImplementationOnce(() => new Promise(() => {}));
+  await act(async () => { fireEvent.click(remove); });
+  await act(async () => { await vi.advanceTimersByTimeAsync(inspectionWorkflowReadBudgetMs); });
+  expect(screen.getByText(/browser stopped waiting/i)).toBeTruthy();
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Retry dashboard" })); });
+  expect(mocks.removeSource).toHaveBeenCalledTimes(1);
+  expect(mocks.readSourceIssues).toHaveBeenCalledTimes(2);
+  expect(mocks.openProject).toHaveBeenCalledTimes(3);
 });
 
 it("updates badges without applying a late artifact read over a newly inspected source tab", async () => {

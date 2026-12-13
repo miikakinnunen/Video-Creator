@@ -79,6 +79,19 @@ Open/create success and failure responses SHALL respect navigation request owner
 - **WHEN** a project creation finishes after the operator has started newer navigation
 - **THEN** the created project is retained in browser data without replacing the newer selected project
 
+Project dashboard reads used to open a project SHALL have an abortable observation deadline and delayed checking feedback for the affected project. After failure or expiry the affected card SHALL offer a fresh read of that project's dashboard.
+
+#### Scenario: An open stalls and can be retried
+
+- **WHEN** a project dashboard read passes the delayed-feedback threshold and reaches its browser deadline
+- **THEN** the card first says it is still checking, then reports that the browser stopped waiting and offers a read-only retry
+- **AND** other projects remain operable, the request signal is aborted, and any late result cannot reclaim navigation
+
+#### Scenario: Dashboard retry after creation reopens the existing project
+
+- **WHEN** project creation is confirmed and the subsequent dashboard read fails or expires
+- **THEN** the created project remains in the browser and the recovery action opens its dashboard by project ID without resubmitting creation
+
 ### Requirement: Dashboard exposes workflow stage tabs
 
 The system SHALL provide an accessible ordered workflow navigator for Sources, Research Brief, Script, Storyboard, Narration/Subtitles, Render, and Outputs; it SHALL present these stages as numbered production steps, SHALL keep every stage inspectable, and SHALL present Outputs to operators as the Review & Publish deliverable-consumption step while preserving the existing `outputs` stage identifier. Render SHALL guide package handoff through publish review, while Outputs SHALL remain a distinct deliverable-consumption surface for technical, review, and publish candidates.
@@ -137,6 +150,28 @@ The navigator SHALL distinguish tabs that own supported recovery work from tabs 
 - **WHEN** the workflow selector is collapsed and the current project has a supported blocker and an observed render attempt
 - **THEN** the selector shows the selected stage, a text attention cue for blocker ownership, and the independent render status
 - **AND** the disclosure and the tabs inside it remain operable from the keyboard when the selector is opened
+
+Ordinary stage entry and explicit stage refresh SHALL use bounded, abortable reads and report a delayed check, a failed read, or fresh evidence for the current stage selection. Retained evidence SHALL indicate when it may be stale while preserving existing prerequisites for actions that require current authority.
+
+#### Scenario: Slow stage evidence arrives within the observation budget
+
+- **WHEN** a stage read passes the delayed-feedback threshold and succeeds before its deadline
+- **THEN** the panel reports that it is still checking and then shows current evidence and restores the refresh control
+
+#### Scenario: Stage refresh stalls after the dashboard succeeds
+
+- **WHEN** an explicit refresh obtains a current dashboard but the stage read exceeds its browser deadline
+- **THEN** the shell applies the successful dashboard observation in its current context, keeps previously readable stage evidence visible with a freshness indication, and offers a read-only retry for the affected stage evidence
+
+#### Scenario: A stage selection supersedes a pending read
+
+- **WHEN** the operator changes the project, tab, or selected package task while a stage read is pending
+- **THEN** the shell aborts the obsolete stage scope and any late success, failure, or delayed message cannot alter the newer view or clear its pending state
+
+#### Scenario: A Storyboard resource stalls
+
+- **WHEN** one Storyboard evidence resource exceeds its observation budget while an independent sibling succeeds
+- **THEN** the successful evidence stays readable, the stalled resource has a recoverable read outcome, and loading settles
 
 ### Requirement: Local backend exposes renderer routes
 
@@ -969,6 +1004,14 @@ For inline Script field saves, editorial approvals, and pending source capture, 
 - **WHEN** a covered action or its refresh settles after a project switch, explicit tab selection, or a superseding request
 - **THEN** stale feedback and evidence cannot replace the current context or move the operator away from their explicit selection, and unresolved recovery remains scoped to its original target
 
+Ordinary dashboard and stage reconciliation after a workflow mutation SHALL bound each observation and retain the established acknowledgment and retry semantics of the action.
+
+#### Scenario: Saved action has a stalled follow-up read
+
+- **WHEN** a covered save or capture completes and its ordinary dashboard or stage refresh reaches the observation deadline
+- **THEN** the shell keeps the confirmed outcome and any readable evidence, describes the affected read deadline, and offers the existing read-only status recovery
+- **AND** retry checks current evidence without replaying the mutation or moving the operator away from a newer explicit selection
+
 ### Requirement: Blocking artifact review flags are actionable in the shell
 The local shell SHALL expose stage-relevant artifact review flags and SHALL provide an explicit resolution operation that requires operator notes, delegates to the artifact service, and refreshes artifact version, readiness, approval state, and workflow progression.
 
@@ -1364,3 +1407,27 @@ The shell SHALL offer an explicit recovery action from affected stage guidance f
 - **WHEN** a subsequent authoritative refresh shows the final blocking Script flag has been resolved
 - **THEN** the shell clears the ownership and waiting indicators and links derived from that flag, including the collapsed cue if no supported blockers remain
 - **AND** the refresh preserves the operator’s current selection under the existing progression rules
+
+### Requirement: Ordinary read failures preserve their source
+
+The shell API client SHALL preserve HTTP status on non-success responses regardless of whether the response body decodes as JSON, and SHALL retain structured error details when available. The shell SHALL distinguish its own deadline, HTTP and network failures, invalid responses, typed backend inspection outcomes, and domain prerequisites. Scope cancellation SHALL suppress obsolete feedback.
+
+#### Scenario: A gateway returns a non-JSON 504
+
+- **WHEN** an ordinary workflow read receives an HTTP 504 with a non-JSON body
+- **THEN** the shell reports the gateway timeout with HTTP 504 and offers a read-only retry without showing the body as a JSON parsing error or a browser deadline
+
+#### Scenario: A structured inspection result has readable siblings
+
+- **WHEN** a response reports a backend inspection timeout or busy check alongside otherwise readable workflow resources
+- **THEN** the shell shows the affected check and its recovery guidance and preserves the readable resources
+
+#### Scenario: The backend reports an unmet prerequisite
+
+- **WHEN** the requested stage returns structured blocked workflow guidance
+- **THEN** the shell displays the prerequisite and its supported recovery as stage content
+
+#### Scenario: Network failure and invalid success have distinct feedback
+
+- **WHEN** a read fails before receiving an HTTP response or receives an invalid successful response
+- **THEN** the shell distinguishes the connection failure from the invalid response and restores a read-only retry

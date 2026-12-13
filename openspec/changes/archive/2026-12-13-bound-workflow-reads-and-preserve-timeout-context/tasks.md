@@ -24,11 +24,11 @@ Sections 2 and 3 share the same ownership and recovery rules and can be verified
 
 ## 2. Project opening and stage recovery
 
-- [ ] 2.1 Wire bounded reads to project opening, including the dashboard read after confirmed project creation. Show delayed and failure feedback on the owning project card. Verify read-only retry, safe project switching, return to browser, and unmount in the shell frontend suite.
-- [ ] 2.2 Wire bounded reads to stage entry and explicit refresh. Distinguish the dashboard and stage outcomes, preserve prior evidence and freshness guards, and retry the failed ordinary read without changing the current selection. Verify delayed completion, never-settling reads, late success and failure, timeout across task changes, and non-JSON 504 in the mounted shell.
+- [x] 2.1 Wire bounded reads to project opening, including the dashboard read after confirmed project creation. Show delayed and failure feedback on the owning project card. Verify read-only retry, safe project switching, return to browser, and unmount in the shell frontend suite.
+- [x] 2.2 Wire bounded reads to stage entry and explicit refresh. Distinguish the dashboard and stage outcomes, preserve prior evidence and freshness guards, and retry the failed ordinary read without changing the current selection. Verify delayed completion, never-settling reads, late success and failure, timeout across task changes, and non-JSON 504 in the mounted shell.
 
 ## 3. Reconciliation and verification
 
-- [ ] 3.1 Apply the observation policy to ordinary post-action dashboard, visible stage, and destination reads. Preserve saved and unknown-result feedback, source capture snapshots, explicit navigation, and independently successful reads. Extend the existing workflow reconciliation frontend tests with deferred and non-JSON 504 responses and assert retry issues only the necessary reads.
-- [ ] 3.2 Verify typed inspection timeout, busy and prerequisite feedback through Render and Review & Publish. Run the existing package readiness, cross-tab render tracking, exact-output quality, and editorial and source reconciliation suites to verify their recovery and authority checks.
-- [ ] 3.3 Verify the real shell entry points use the bounded read and retry paths. Run the focused suites and build, and record the results against the integration ledger.
+- [x] 3.1 Apply the observation policy to ordinary post-action dashboard, visible stage, and destination reads. Preserve saved and unknown-result feedback, source capture snapshots, explicit navigation, and independently successful reads. Extend the existing workflow reconciliation frontend tests with deferred and non-JSON 504 responses and assert retry issues only the necessary reads.
+- [x] 3.2 Verify typed inspection timeout, busy and prerequisite feedback through Render and Review & Publish. Run the existing package readiness, cross-tab render tracking, exact-output quality, and editorial and source reconciliation suites to verify their recovery and authority checks.
+- [x] 3.3 Verify the real shell entry points use the bounded read and retry paths. Run the focused suites and build, and record the results against the integration ledger.

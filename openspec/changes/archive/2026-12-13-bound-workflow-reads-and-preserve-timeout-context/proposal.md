@@ -1,6 +1,6 @@
 ## Why
 
-Opening a project or reading a workflow stage can leave the shell pending indefinitely. When a read fails, generic feedback and lost HTTP status make it difficult to tell whether to retry a read or address a workflow prerequisite. [Workflow feedback issue 7](../../../planning/issues/2026-12-11-workflow-feedback-issues.md#issue-7--workflow-reads-can-wait-indefinitely-and-lose-timeout-context)
+Opening a project or reading a workflow stage can leave the shell pending indefinitely. When a read fails, generic feedback and lost HTTP status make it difficult to tell whether to retry a read or address a workflow prerequisite. [Workflow feedback issue 7](../../../../planning/issues/2026-12-11-workflow-feedback-issues.md#issue-7--workflow-reads-can-wait-indefinitely-and-lose-timeout-context)
 
 ## What Changes
 

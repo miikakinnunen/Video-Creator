@@ -9,6 +9,7 @@ export function WorkflowActionFeedback({ action, onRetry }: {
   if (action.status === "pending") return <p role="status">{action.label}…</p>;
   if (action.status === "rejected") return <p role="alert">{actionName(action)} was rejected. {action.message}</p>;
   const pending = action.refresh?.pending === true;
+  const delayed = action.refresh?.delayed ?? [];
   const outcomes = action.refresh?.outcomes;
   const failures = (["dashboard", "stage", "destination"] as const).flatMap(kind => {
     const outcome = outcomes?.[kind];
@@ -29,7 +30,8 @@ export function WorkflowActionFeedback({ action, onRetry }: {
           <li key={sourceId}>{sourceId}: {status}</li>
         )}</ul>}
       </>}
-      {pending ? <p role="status">Refreshing status…</p> : null}
+      {pending ? <p role="status">{delayed.length === 0 ? "Refreshing status…" : `Still checking ${delayed.map(kind =>
+        ({ dashboard: "the dashboard", stage: "stage evidence", destination: "next-stage evidence" })[kind]).join(" and ")}…`}</p> : null}
       {!pending && failures.length > 0 ? <>
         <p role="alert">Status could not be refreshed. Visible evidence may be stale.</p>
         {failures.map(({ kind, message }) =>

@@ -1467,3 +1467,40 @@ Required closure:
 - Wire Script saves, editorial approvals and pending source capture to confirmed, rejected or unknown mutation feedback. Keep current dashboard and stage reconciliation reachable with a read-only retry under the shell's navigation and request guards.
 Verification:
 - Mounted and Chrome checks reached the three normal operator actions, exact-target readback, navigation ownership, and read-only recovery with one mutation. [Runtime evidence](../openspec/changes/archive/2026-12-12-acknowledge-editorial-and-source-saves/evidence/phase-2.md#task-41) · [Closure audit](../openspec/changes/archive/2026-12-12-acknowledge-editorial-and-source-saves/evidence/phase-2.md#task-42)
+
+<a id="pil-81"></a>
+
+## PIL-81: Ordinary workflow reads reach the shell with bounded observation and read-only recovery
+
+Status: Closed
+Introduced by: `bound-workflow-reads-and-preserve-timeout-context` proposal integration audit
+Needed by: `bound-workflow-reads-and-preserve-timeout-context`
+Change record: [ICL-1](../openspec/changes/archive/2026-12-13-bound-workflow-reads-and-preserve-timeout-context/integration-ledger.md#icl-1)
+Required closure:
+- Wire deadline, delayed status, abort, and read-only retry through default dashboard and stage entry points and ordinary post-action reads. Preserve applicable prior evidence, successful independent outcomes, and current navigation ownership.
+Verification:
+- [Stage dispatch, signal forwarding, and Storyboard partial reads verified](../openspec/changes/archive/2026-12-13-bound-workflow-reads-and-preserve-timeout-context/evidence/phase-1.md#task-13).
+- [Deadline boundary verified](../openspec/changes/archive/2026-12-13-bound-workflow-reads-and-preserve-timeout-context/evidence/phase-1.md#task-11).
+- [Mounted project opening and post-creation dashboard recovery verified](../openspec/changes/archive/2026-12-13-bound-workflow-reads-and-preserve-timeout-context/evidence/phase-2.md#task-21).
+- [Mounted stage entry, independent refresh, cancellation, and per-read retry verified](../openspec/changes/archive/2026-12-13-bound-workflow-reads-and-preserve-timeout-context/evidence/phase-2.md#task-22).
+- [Mounted post-action observation and targeted retry verified](../openspec/changes/archive/2026-12-13-bound-workflow-reads-and-preserve-timeout-context/evidence/phase-2.md#task-31).
+- [Default shell routes, browser deadlines, and read-only recovery verified](../openspec/changes/archive/2026-12-13-bound-workflow-reads-and-preserve-timeout-context/evidence/phase-2.md#task-33).
+
+<a id="pil-82"></a>
+
+## PIL-82: HTTP and backend inspection outcomes retain their meaning in ordinary workflow feedback
+
+Status: Closed
+Introduced by: `bound-workflow-reads-and-preserve-timeout-context` proposal integration audit
+Needed by: `bound-workflow-reads-and-preserve-timeout-context`
+Change record: [ICL-2](../openspec/changes/archive/2026-12-13-bound-workflow-reads-and-preserve-timeout-context/integration-ledger.md#icl-2)
+Required closure:
+- Carry non-JSON HTTP status and existing typed inspection outcomes through the default client to the affected feedback surface. Keep browser deadlines, server inspection, network failures, and domain prerequisites distinguishable, with current package and quality authority intact.
+Verification:
+- [Transport failure boundary verified](../openspec/changes/archive/2026-12-13-bound-workflow-reads-and-preserve-timeout-context/evidence/phase-1.md#task-12).
+- [Deadline boundary verified](../openspec/changes/archive/2026-12-13-bound-workflow-reads-and-preserve-timeout-context/evidence/phase-1.md#task-11).
+- [Mounted project opening and post-creation dashboard recovery verified](../openspec/changes/archive/2026-12-13-bound-workflow-reads-and-preserve-timeout-context/evidence/phase-2.md#task-21).
+- [Mounted stage diagnostics and retained evidence verified](../openspec/changes/archive/2026-12-13-bound-workflow-reads-and-preserve-timeout-context/evidence/phase-2.md#task-22).
+- [Mounted mutation feedback, deadline, and HTML gateway recovery verified](../openspec/changes/archive/2026-12-13-bound-workflow-reads-and-preserve-timeout-context/evidence/phase-2.md#task-31).
+- [Browser typed inspection feedback and specialist regression verification](../openspec/changes/archive/2026-12-13-bound-workflow-reads-and-preserve-timeout-context/evidence/phase-2.md#task-32).
+- [Default shell timeout context and recovery verified](../openspec/changes/archive/2026-12-13-bound-workflow-reads-and-preserve-timeout-context/evidence/phase-2.md#task-33).

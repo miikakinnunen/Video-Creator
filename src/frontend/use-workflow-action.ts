@@ -28,10 +28,11 @@ export type SettledWorkflowAction = WorkflowActionIdentity & WorkflowMutationOut
 interface WorkflowActionRefresh extends WorkflowReconciliation {
   readonly pending: boolean;
   readonly navigation: number;
+  readonly delayed?: readonly WorkflowReadKind[];
 }
 export type WorkflowActionReconciler =
   (action: SettledWorkflowAction, reads: readonly WorkflowReadKind[], isCurrent: () => boolean,
-    previous: WorkflowReadOutcomes) => Promise<WorkflowReconciliation>;
+    previous: WorkflowReadOutcomes, reportDelay: (kind: WorkflowReadKind, delayed: boolean) => void) => Promise<WorkflowReconciliation>;
 
 /** Retains pending and unknown writes in the shell across navigation. */
 export function useWorkflowAction(context: WorkflowActionContext, reconcile?: WorkflowActionReconciler) {
@@ -64,10 +65,17 @@ export function useWorkflowAction(context: WorkflowActionContext, reconcile?: Wo
   async function refresh(key: string, action: SettledWorkflowAction, reads: readonly WorkflowReadKind[], previous: WorkflowReadOutcomes = {}) {
     if (reconcile === undefined || reads.length === 0) return;
     const navigation = current.current.navigation;
-    const pending = { ...action, refresh: { pending: true, outcomes: previous, navigation } };
+    let pending = { ...action, refresh: { pending: true, outcomes: previous, navigation, delayed: [] as WorkflowReadKind[] } };
     publish(key, pending);
     const isCurrent = () => actions.current.get(key) === pending;
-    const result = await reconcile(action, reads, isCurrent, previous);
+    const result = await reconcile(action, reads, isCurrent, previous, (kind, delayed) => {
+      if (!isCurrent() || current.current.navigation !== navigation || pending.refresh.delayed.includes(kind) === delayed) return;
+      const next = new Set(pending.refresh.delayed);
+      if (delayed) next.add(kind);
+      else next.delete(kind);
+      pending = { ...pending, refresh: { ...pending.refresh, delayed: [...next] } };
+      publish(key, pending);
+    });
     if (isCurrent()) {
       if (action.status === "unknown" && current.current.navigation !== navigation) {
         publish(key, { ...action, refresh: undefined });

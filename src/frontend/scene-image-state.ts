@@ -3,6 +3,7 @@ import type { SceneVisualStateResponseDto } from "../shared/scene-image-contract
 import { isGeneratedIssues, type GeneratedConfirmation, type GeneratedResultDto } from "../shared/generated-result-contracts.js";
 import { ShellApiError, type ShellApiClient } from "./api-client.js";
 import { lightWorkflowReadBudgetMs, ReadDeadlineError, readWithDeadline } from "./read-with-deadline.js";
+import { workflowReadErrorMessage } from "./workflow-read-error.js";
 
 export type SceneImageResource<T> = { readonly state: "available"; readonly value: T } | { readonly state: "unavailable"; readonly message: string };
 export interface GeneratedStoryboardReview {
@@ -37,7 +38,7 @@ export async function loadStoryboardImageResources(
     ...(editorial.status === "fulfilled" && record(editorial.value) ? editorial.value : {}),
     editorialResource: resource(editorial),
     sceneVisuals: resource(visuals),
-    generatedReview: generated.status === "fulfilled" ? resource(generated) : { state: "unavailable", message: generatedOperationMessage(generated.reason) }
+    generatedReview: generated.status === "fulfilled" ? resource(generated) : { state: "unavailable", message: generatedIssueMessage(generated.reason) ?? workflowReadErrorMessage(generated.reason) }
   };
 }
 
@@ -53,15 +54,19 @@ async function loadGeneratedReview(client: ShellApiClient, projectId: string, ob
     }
     return { result, confirmation };
   } catch (error) {
-    return { result, confirmationIssue: generatedOperationMessage(error) };
+    return { result, confirmationIssue: generatedIssueMessage(error) ?? workflowReadErrorMessage(error) };
   }
 }
 
 export function generatedOperationMessage(error: unknown): string {
+  return generatedIssueMessage(error) ?? (error instanceof Error ? error.message : "Refresh the storyboard and retry the generated image action.");
+}
+
+function generatedIssueMessage(error: unknown): string | undefined {
   if (error instanceof ShellApiError && record(error.payload) && isGeneratedIssues(error.payload.issues)) {
     return error.payload.issues.map(issue => issue.message).join(" ");
   }
-  return error instanceof Error ? error.message : "Refresh the storyboard and retry the generated image action.";
+  return undefined;
 }
 
 export interface SceneImageState {
@@ -103,6 +108,6 @@ export function sceneImageReducer(state: SceneImageState, action: SceneImageActi
 
 function resource<T>(result: PromiseSettledResult<T>): SceneImageResource<T> {
   return result.status === "fulfilled" ? { state: "available", value: result.value } :
-    { state: "unavailable", message: result.reason instanceof Error ? result.reason.message : "Resource unavailable. Refresh and retry." };
+    { state: "unavailable", message: workflowReadErrorMessage(result.reason) };
 }
 function record(value: unknown): value is Record<string, unknown> { return value !== null && typeof value === "object" && !Array.isArray(value); }

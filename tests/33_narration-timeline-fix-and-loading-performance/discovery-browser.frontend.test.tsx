@@ -28,8 +28,10 @@ function deferred<T>() {
 }
 async function settle(run: () => void) { await act(async () => { run(); }); }
 async function create() {
-  fireEvent.change(screen.getByLabelText("Project topic or recent-news query"), { target: { value: "C" } });
-  fireEvent.click(screen.getByRole("button", { name: "Create project" }));
+  await act(async () => {
+    fireEvent.change(screen.getByLabelText("Project topic or recent-news query"), { target: { value: "C" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create project" }));
+  });
 }
 
 it("loads pending metadata without readiness fan-out and opens at the authoritative stage", async () => {
@@ -41,7 +43,7 @@ it("loads pending metadata without readiness fan-out and opens at the authoritat
   expect(api.openProject).not.toHaveBeenCalled(); expect(api.listProjects).not.toHaveBeenCalled();
   await open("A");
   await screen.findByRole("tab", { name: /Script/, selected: true });
-  expect(api.openProject).toHaveBeenCalledWith("A");
+  expect(api.openProject).toHaveBeenCalledWith("A", { signal: expect.any(AbortSignal) });
 });
 
 it.each(["success", "failure"])("a late A %s cannot replace B or clear its pending slot", async outcome => {

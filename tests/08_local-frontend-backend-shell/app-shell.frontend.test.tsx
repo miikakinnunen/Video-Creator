@@ -252,7 +252,7 @@ describe("App", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Projects" }));
     fireEvent.click(await findProjectResumeButton("New Project"));
-    await waitFor(() => expect(openProject).toHaveBeenCalledWith("project-2"));
+    await waitFor(() => expect(openProject).toHaveBeenCalledWith("project-2", { signal: expect.any(AbortSignal) }));
   });
 
   it("renders a dashboard frame with project identity providers recovery and stage tabs", async () => {
@@ -623,7 +623,7 @@ describe("App", () => {
 
     expect((await screen.findByRole("alert")).textContent).toContain("source route failed");
     expect(screen.queryByText("No source issues")).toBeNull();
-    expect(readSourceIssues).toHaveBeenCalledWith("project-1");
+    expect(readSourceIssues).toHaveBeenCalledWith("project-1", { signal: expect.any(AbortSignal) });
   });
 
   it("renders source issue cards and calls route-backed recovery actions", async () => {

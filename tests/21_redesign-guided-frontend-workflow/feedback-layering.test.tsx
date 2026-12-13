@@ -61,7 +61,7 @@ describe("operator feedback layering", () => {
     fireEvent.click(screen.getByRole("button", { name: "Refresh Sources" }));
 
     const feedback = await screen.findByRole("alert", { name: "Sources could not be updated." });
-    expect(within(feedback).getByText("Visible stage evidence is preserved. Retry when the backend is available.")).toBeTruthy();
+    expect(within(feedback).getByText("Previously loaded Sources evidence may be stale.")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Readable source" })).toBeTruthy();
     const details = within(feedback).getByText("Technical details").closest("details");
     expect(details?.hasAttribute("open")).toBe(false);

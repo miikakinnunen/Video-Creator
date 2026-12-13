@@ -121,8 +121,8 @@ describe("Narration prerequisite and package progression", () => {
     fireEvent.click(await findWorkflowTab("Review & Publish"));
     await waitFor(() => expect(readProductionWorkflow).toHaveBeenCalledTimes(2));
     expect(readProductionWorkflow.mock.calls).toEqual([
-      [projectId, undefined, { includeRender: true }],
-      [projectId, undefined, { includeRender: true }]
+      [projectId, undefined, { includeRender: true, signal: expect.any(AbortSignal) }],
+      [projectId, undefined, { includeRender: true, signal: expect.any(AbortSignal) }]
     ]);
     expect(generateProductionTimeline).toHaveBeenCalledExactlyOnceWith(projectId);
     expect(readRenderStage).not.toHaveBeenCalled();

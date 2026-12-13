@@ -93,8 +93,9 @@ it("keeps mixed capture evidence and inline recovery when the source read fails,
   expect(within(issue).getByText("Paste a readable copy.")).toBeTruthy();
   expect(within(issue).getByRole("button", { name: "Paste text" })).toBeTruthy();
   expect(screen.getByRole("heading", { name: "Source previous" })).toBeTruthy();
-  await act(async () => resolveSources(Response.json({ message: "Source read unavailable" }, { status: 503 })));
+  await act(async () => resolveSources(new Response("<html>gateway timeout</html>", { status: 504 })));
   expect(screen.getByText(message)).toBeTruthy();
+  expect(screen.getByText(/Stage: Gateway timeout \(HTTP 504\)/i)).toBeTruthy();
   expect(screen.getByRole("region", { name: "two issue" })).toBeTruthy();
   readSources.mockResolvedValueOnce(Response.json(workflow([source("one", "ready"), source("two", "ready"), retained])));
   fireEvent.click(await screen.findByRole("button", { name: "Refresh status" }));

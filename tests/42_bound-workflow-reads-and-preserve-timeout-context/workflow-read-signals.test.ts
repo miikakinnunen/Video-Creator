@@ -70,7 +70,7 @@ it("settles stalled Storyboard visuals and leaves editorial and generated eviden
 
   expect(settled).toHaveBeenCalledWith(expect.objectContaining({
     artifacts,
-    sceneVisuals: { state: "unavailable", message: expect.stringMatching(/timed out/i) },
+    sceneVisuals: { state: "unavailable", message: expect.stringMatching(/browser stopped waiting/i) },
     generatedReview: { state: "available", value: { result: generatedResult, confirmation: undefined } }
   }));
   expect(fetch.mock.calls.find(([url]) => url === visualsRoute)?.[1]?.signal?.aborted).toBe(true);
@@ -87,7 +87,7 @@ it("retains a generated result when confirmation reaches the original observatio
   await vi.advanceTimersByTimeAsync(30_000);
   expect(settled).toHaveBeenCalledWith(expect.objectContaining({
     artifacts,
-    generatedReview: { state: "available", value: { result: generatedResult, confirmationIssue: expect.stringMatching(/timed out/i) } }
+    generatedReview: { state: "available", value: { result: generatedResult, confirmationIssue: expect.stringMatching(/browser stopped waiting/i) } }
   }));
 
   for (const [, init] of fetch.mock.calls) expect(init?.signal).toBeDefined();

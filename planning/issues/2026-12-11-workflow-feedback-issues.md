@@ -146,7 +146,7 @@ Start with Script edits, editorial approvals and source capture. Show the action
 
 ## Issue 7 — Workflow reads can wait indefinitely and lose timeout context
 
-**Status** — Proposed in [`bound-workflow-reads-and-preserve-timeout-context`](../../openspec/changes/bound-workflow-reads-and-preserve-timeout-context/proposal.md)
+**Status** — Implemented and archived in [`bound-workflow-reads-and-preserve-timeout-context`](../../openspec/changes/archive/2026-12-13-bound-workflow-reads-and-preserve-timeout-context/ARCHITECTURE.md)
 
 **Description**  
 Opening a project and ordinary stage loads or refreshes display pending feedback. If the request never settles, the pending action remains active. A failed stage request gets the same backend-availability message for different failures. A non-JSON gateway error can surface as a JSON parsing error because the transport parses the response before checking its HTTP status.

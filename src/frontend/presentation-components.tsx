@@ -66,17 +66,19 @@ export interface ProjectCardProps {
   readonly resumeLabel: string;
   readonly onResume: () => void;
   readonly pending?: boolean;
+  readonly delayed?: boolean;
   readonly error?: string;
 }
 
-export function DiscoveryProjectCard({ title, updatedAt, pending, error, onOpen }: {
+export function DiscoveryProjectCard({ title, updatedAt, pending, delayed, error, onOpen }: {
   readonly title: string; readonly updatedAt: string; readonly pending: boolean;
-  readonly error?: string; readonly onOpen: () => void;
+  readonly delayed?: boolean; readonly error?: string; readonly onOpen: () => void;
 }): ReactElement {
   return <article className="vc-project-card vc-project-card--discovery" aria-label={title}>
     <div className="vc-project-card__identity"><h3>{title}</h3></div>
     <p>Workflow status pending</p>
     <time dateTime={updatedAt}>{formatActivityTime(updatedAt)}</time>
+    {delayed ? <p role="status">Still checking project status…</p> : null}
     {error === undefined ? null : <p role="alert">{error}</p>}
     <button type="button" className="vc-primary-action" disabled={pending} onClick={onOpen}>
       {pending ? "Opening project…" : error ? "Retry opening project" : "Open project"}
@@ -94,6 +96,7 @@ export function ProjectCard({
   resumeLabel,
   onResume,
   pending,
+  delayed,
   error
 }: ProjectCardProps): ReactElement {
   return (
@@ -111,6 +114,7 @@ export function ProjectCard({
         <span>{completedSteps} of {totalSteps} steps complete</span>
       </div>
       <time dateTime={updatedAt}>{formatActivityTime(updatedAt)}</time>
+      {delayed ? <p role="status">Still checking project status…</p> : null}
       {error === undefined ? null : <p role="alert">{error}</p>}
       <button type="button" className="vc-primary-action" disabled={pending} onClick={onResume}>
         {pending ? "Opening project…" : error ? "Retry opening project" : resumeLabel}

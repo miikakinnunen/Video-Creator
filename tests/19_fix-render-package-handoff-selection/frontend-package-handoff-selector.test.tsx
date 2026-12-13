@@ -30,7 +30,7 @@ describe("render-package handoff selector", () => {
 
     fireEvent.change(selector, { target: { value: "newer-failed" } });
 
-    await waitFor(() => expect(readProductionWorkflow).toHaveBeenCalledWith(projectId, "newer-failed", { includeRender: true }));
+    await waitFor(() => expect(readProductionWorkflow).toHaveBeenCalledWith(projectId, "newer-failed", { includeRender: true, signal: expect.any(AbortSignal) }));
     expect(new URL(window.location.href).searchParams.get("packageTaskId")).toBe("newer-failed");
   });
 
@@ -47,11 +47,11 @@ describe("render-package handoff selector", () => {
     await openProject();
 
     await waitFor(() => expect(new URL(window.location.href).searchParams.get("packageTaskId")).toBe("authored-earlier"));
-    expect(readProductionWorkflow).toHaveBeenCalledExactlyOnceWith(projectId, undefined, { includeRender: true });
+    expect(readProductionWorkflow).toHaveBeenCalledExactlyOnceWith(projectId, undefined, { includeRender: true, signal: expect.any(AbortSignal) });
     expect((screen.getByRole("combobox", { name: "Render package handoff" }) as HTMLSelectElement).value).toBe("authored-earlier");
     fireEvent.click(screen.getByRole("button", { name: "Refresh Render" }));
     await waitFor(() => expect(readProductionWorkflow).toHaveBeenCalledTimes(2));
-    expect(readProductionWorkflow).toHaveBeenLastCalledWith(projectId, "authored-earlier", { includeRender: true });
+    expect(readProductionWorkflow).toHaveBeenLastCalledWith(projectId, "authored-earlier", { includeRender: true, signal: expect.any(AbortSignal) });
     expect(createProductionPackageRequest).not.toHaveBeenCalled();
   });
 
@@ -111,7 +111,7 @@ describe("render-package handoff selector", () => {
     expect(await screen.findByText("Preparing external authoring instructions")).toBeTruthy();
 
     await selectTaskThroughNavigation("newer-failed");
-    await waitFor(() => expect(readProductionWorkflow).toHaveBeenCalledWith(projectId, "newer-failed", { includeRender: true }));
+    await waitFor(() => expect(readProductionWorkflow).toHaveBeenCalledWith(projectId, "newer-failed", { includeRender: true, signal: expect.any(AbortSignal) }));
     expect(screen.queryByText("Preparing external authoring instructions")).toBeNull();
 
     await act(async () => {
@@ -137,7 +137,7 @@ describe("render-package handoff selector", () => {
     await openProject();
     fireEvent.click(await screen.findByRole("button", { name: "Refresh package task status" }));
     await selectTaskThroughNavigation("newer-failed");
-    await waitFor(() => expect(readProductionWorkflow).toHaveBeenCalledWith(projectId, "newer-failed", { includeRender: true }));
+    await waitFor(() => expect(readProductionWorkflow).toHaveBeenCalledWith(projectId, "newer-failed", { includeRender: true, signal: expect.any(AbortSignal) }));
 
     await act(async () => {
       status.reject({ issues: [{ code: "a-only-issue", message: "A-only issue" }] });
@@ -168,7 +168,7 @@ describe("render-package handoff selector", () => {
     await openProject();
     fireEvent.click(await screen.findByRole("button", { name: "Import render package" }));
     await selectTaskThroughNavigation("newer-failed");
-    await waitFor(() => expect(readProductionWorkflow).toHaveBeenCalledWith(projectId, "newer-failed", { includeRender: true }));
+    await waitFor(() => expect(readProductionWorkflow).toHaveBeenCalledWith(projectId, "newer-failed", { includeRender: true, signal: expect.any(AbortSignal) }));
 
     await act(async () => {
       imported.resolve({ status: "recovery-required", issues: [{ code: "a-only-recovery", message: "Repair A only" }] });

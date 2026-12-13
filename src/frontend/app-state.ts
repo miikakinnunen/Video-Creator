@@ -28,6 +28,7 @@ export interface ShellAppState {
   readonly projectList?: ShellBrowserProjects;
   readonly projectErrors?: Readonly<Record<string, string | undefined>>;
   readonly openingProjectId?: string;
+  readonly projectOpenDelayed?: boolean;
   readonly navigationRequest?: number;
   readonly discoveryRequest?: number;
   readonly creationRequest?: number;
@@ -74,9 +75,9 @@ export type ShellAppAction = (
       readonly taskId?: string; readonly stagePatch?: Record<string, unknown>; readonly workflowPatch?: Record<string, unknown> }
   | { readonly type: "create-project-start" }
   | { readonly type: "open-project-start"; readonly projectId?: string }
+  | { readonly type: "open-project-delayed" }
   | { readonly type: "open-project-error"; readonly projectId: string; readonly message: string }
   | { readonly type: "open-project-success"; readonly dashboard: ShellDashboardDto }
-  | { readonly type: "project-created"; readonly dashboard: ShellDashboardDto }
   | { readonly type: "return-to-browser" }
   | { readonly type: "select-package-task"; readonly projectId: string; readonly taskId: string }
   | { readonly type: "set-package-mutation-feedback"; readonly feedback?: ShellPackageMutationFeedback }
@@ -87,6 +88,8 @@ export type ShellAppAction = (
   | { readonly type: "workflow-refresh-success"; readonly dashboard: ShellDashboardDto;
       readonly expectedStage?: ShellStageId; readonly stageId?: ShellStageId; readonly stageData?: unknown }
   | { readonly type: "stage-load-success"; readonly stageData: unknown }
+  | { readonly type: "stage-observation-start" }
+  | { readonly type: "stage-observation-success"; readonly stageData: unknown }
   | { readonly type: "stage-action-complete"; readonly token?: string }
 ) & { readonly requestId?: number };
 
@@ -118,7 +121,7 @@ export function shellAppReducer(state: ShellAppState, action: ShellAppAction): S
       return { ...state, routeError: action.message, pendingActions: state.stageActionToken === undefined ? new Set() : new Set(["stage-action"]) };
     case "create-project-start":
       return { ...state, navigationRequest: action.requestId, creationRequest: action.requestId,
-        openingProjectId: undefined, routeError: undefined,
+        openingProjectId: undefined, projectOpenDelayed: undefined, routeError: undefined,
         pendingActions: addPending(removePending(state.pendingActions, "project-open"), "project-create") };
     case "project-create-summary":
       return { ...state, ...withProject(state, action.project, action.requestId) };
@@ -171,6 +174,7 @@ export function shellAppReducer(state: ShellAppState, action: ShellAppAction): S
         navigationRequest: action.requestId,
         stageActionToken: undefined,
         openingProjectId: action.projectId,
+        projectOpenDelayed: undefined,
         projectErrors: { ...state.projectErrors, ...(action.projectId ? { [action.projectId]: undefined } : {}) },
         dashboard: undefined,
         recovery: undefined,
@@ -181,9 +185,12 @@ export function shellAppReducer(state: ShellAppState, action: ShellAppAction): S
         selectedStage: "sources",
         pendingActions: addPending(removePending(state.pendingActions, "stage-action"), "project-open")
       };
+    case "open-project-delayed":
+      if (state.navigationRequest !== action.requestId || state.openingProjectId === undefined) return state;
+      return { ...state, projectOpenDelayed: true };
     case "open-project-error":
       if (action.requestId !== undefined && state.navigationRequest !== action.requestId) return state;
-      return { ...state, openingProjectId: undefined,
+      return { ...state, openingProjectId: undefined, projectOpenDelayed: undefined,
         projectErrors: { ...state.projectErrors, [action.projectId]: action.message },
         pendingActions: removePending(state.pendingActions, "project-open") };
     case "open-project-success":
@@ -192,6 +199,7 @@ export function shellAppReducer(state: ShellAppState, action: ShellAppAction): S
         ...state,
         ...withProject(state, action.dashboard.project, action.requestId),
         openingProjectId: undefined,
+        projectOpenDelayed: undefined,
         dashboard: action.dashboard,
         selectedStage: action.dashboard.selectedStage,
         recovery: action.dashboard.recovery,
@@ -199,21 +207,12 @@ export function shellAppReducer(state: ShellAppState, action: ShellAppAction): S
         routeError: undefined,
         pendingActions: removePending(state.pendingActions, "project-open")
       };
-    case "project-created": {
-      const current = action.requestId === undefined || state.navigationRequest === action.requestId;
-      const ownsCreation = action.requestId === undefined || state.creationRequest === action.requestId;
-      return { ...state, ...withProject(state, action.dashboard.project, action.requestId),
-        ...(current ? { dashboard: action.dashboard, selectedStage: action.dashboard.selectedStage,
-          recovery: action.dashboard.recovery, stageData: undefined, packageTaskSelection: undefined,
-          packageMutationFeedback: undefined, routeError: undefined } : {}),
-        ...(ownsCreation ? { creationRequest: undefined,
-          pendingActions: removePending(state.pendingActions, "project-create") } : {}) };
-    }
     case "return-to-browser":
       return {
         ...state,
         navigationRequest: action.requestId ?? (state.navigationRequest ?? 0) + 1,
         openingProjectId: undefined,
+        projectOpenDelayed: undefined,
         stageData: undefined,
         stageActionToken: undefined,
         dashboard: undefined,
@@ -258,6 +257,10 @@ export function shellAppReducer(state: ShellAppState, action: ShellAppAction): S
         pendingActions: state.stageActionToken === undefined ? removePending(state.pendingActions, "stage-action") : state.pendingActions
       };
     }
+    case "stage-observation-start":
+      return { ...state, routeError: undefined };
+    case "stage-observation-success":
+      return { ...state, stageData: action.stageData, routeError: undefined };
     case "stage-load-success":
       return {
         ...state,
