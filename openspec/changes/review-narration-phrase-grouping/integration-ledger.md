@@ -5,7 +5,7 @@ Project index and active records are in the [project ledger](../../../planning/i
 <a id="icl-1"></a>
 #### ICL-1: Keep pronunciation decisions applicable through compatible approvals
 
-Status: Open
+Status: In progress
 Project row: PIL-83
 Source: [Decision continuity design](design.md#preserve-decisions-and-derive-current-authority-independently)
 Needed by: `review-narration-phrase-grouping`
@@ -13,12 +13,15 @@ Required closure:
 - Wire active readable script preparation separately from current approved generation. Apply scoped revalidation to legacy and grouped new-synthesis choices, including repeated “point” in a long section, without updating historical approval or audio evidence.
 - Preserve revocation and supersession across source transitions. Return targeted recovery when the exact occurrence cannot be proved.
 Verification:
-- Planned in tasks 2.1–2.3 and 5.1. Verify same-text reapproval, unchanged and shifted ranges, duplicate and changed occurrences, concurrency, restart and current-approved-only generation.
+- Exact active-script preparation reads during pending approval. Current generation and measured audio authority keep their existing gates. [Task 2.1 proof](evidence/phase-1.md#task-21)
+- Atomic preparation persistence is verified. [Task 2.2 proof](evidence/phase-1.md#task-22)
+- Exact and uniquely shifted matches, current approval binding, and logical revocation are verified. [Task 2.3 proof](evidence/phase-1.md#task-23)
+- Tasks 3.1 and 5.1 own public wiring and mounted continuity proof. Task 4.1 owns approved grouped-plan consumption.
 
 <a id="icl-2"></a>
 #### ICL-2: Make batch review and editorial recovery available from Narration
 
-Status: Open
+Status: In progress
 Project row: PIL-84
 Source: [Batch review design](design.md#save-a-set-of-reviews-independently-of-editorial-approval)
 Needed by: `review-narration-phrase-grouping`
@@ -26,7 +29,9 @@ Required closure:
 - Expose grouping suggestions, batch save and persisted outcomes through default startup, commands, typed HTTP/client, workflow projection and the mounted panel. Keep unsaved work recoverable through stale requests and follow-up read failure.
 - Preserve active editorial approvals for pronunciation-only saves. Let reviews and necessary linked editorial edits accumulate before the final pass over affected approval stages.
 Verification:
-- Planned in tasks 2.2, 3.1–3.3 and 5.1. Run the two full browser workflows and check actual approval records, mutation calls, revision outcomes and surviving decisions.
+- The shared validator verifies complete rejected phrases, exact wording and typed rejection. [Task 1.2 proof](evidence/phase-1.md#task-12)
+- Atomic service-level saves and idempotent acknowledgement are verified. [Task 2.2 proof](evidence/phase-1.md#task-22)
+- Tasks 3.1–3.3 own application wiring. Task 5.1 owns verification of both browser workflows, approval records, revision outcomes and surviving decisions.
 
 <a id="icl-3"></a>
 #### ICL-3: Use the confirmed grouping through the approved production pipeline

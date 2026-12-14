@@ -23,14 +23,14 @@ Why these splits: Persistence, browser and editorial workflow, and production ve
 
 ## 1. Baseline and phrase validation
 
-- [ ] 1.1 Reproduce the multi-blocker and reapproval workflow through the default application using a disposable fixture and, if available, a copy of Book of Enoch. Record whether each approval change comes from an editorial write, a pronunciation write or workflow guidance. Capture current behavior for legacy “point,” repeated matches and both example groupings.
-- [ ] 1.2 Implement bounded rejected-range grouping, optional validated suggestions and exact wording preview. Cover count plus numeric modifier, ordinal plus count, complete cardinal with an article, analogous unseen values and negative cases for overlaps, incomplete spans, changed meaning and previously supported readings.
+- [x] 1.1 Reproduce the multi-blocker and reapproval workflow through the default application using a disposable fixture and, if available, a copy of Book of Enoch. Record whether each approval change comes from an editorial write, a pronunciation write or workflow guidance. Capture current behavior for legacy “point,” repeated matches and both example groupings.
+- [x] 1.2 Implement bounded rejected-range grouping, optional validated suggestions and exact wording preview. Cover count plus numeric modifier, ordinal plus count, complete cardinal with an article, analogous unseen values and negative cases for overlaps, incomplete spans, changed meaning and previously supported readings.
 
 ## 2. Atomic review saves and decision continuity
 
-- [ ] 2.1 Read an exact active-script snapshot for preparation during pending approval. Preserve the current-approved-source authority used by generation and the original evidence rules for existing-audio review.
-- [ ] 2.2 Save multiple grouped and existing new-synthesis choices atomically using current source and revision checks. Verify invalid batches, unsubmitted blockers, source races, rollback, ambiguous response/retry, long sections, document bounds, restart and existing single-item caller compatibility.
-- [ ] 2.3 Derive applicable legacy and grouped decisions across reapproval and compatible edits. Verify unchanged same-section text, shifted offsets, changed context, moved or duplicate ownership, conflicts, revocation and supersession, approval-ID-only changes and immutable historical bindings.
+- [x] 2.1 Read an exact active-script snapshot for preparation during pending approval. Preserve the current-approved-source authority used by generation and the original evidence rules for existing-audio review.
+- [x] 2.2 Save multiple grouped and existing new-synthesis choices atomically using current source and revision checks. Verify invalid batches, unsubmitted blockers, source races, rollback, ambiguous response/retry, long sections, document bounds, restart and existing single-item caller compatibility.
+- [x] 2.3 Derive applicable legacy and grouped decisions across reapproval and compatible edits. Verify unchanged same-section text, shifted offsets, changed context, moved or duplicate ownership, conflicts, revocation and supersession, approval-ID-only changes and immutable historical bindings.
 
 ## 3. Default runtime and Narration approval flow
 

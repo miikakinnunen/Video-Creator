@@ -6,7 +6,7 @@ import { createNumericSpeechRuntime } from "../narration/numeric-speech-runtime.
  * It wires default local services for manual development, but it does not own
  * route definitions or domain persistence behavior.
  */
-import { createApprovalWorkflowService } from "../approvals/approval-workflow-service.js";
+import { createApprovalWorkflowReader, createApprovalWorkflowService } from "../approvals/approval-workflow-service.js";
 import { createAgentSkillHandoffService } from "../agent-handoff/agent-skill-handoff-service.js";
 import type { ApprovalRecord } from "../approvals/index.js";
 import { createHash } from "node:crypto";
@@ -387,7 +387,8 @@ export function createLocalShellServerDependencies(
       await atomicWrite(join(projectPath, narrationSpeechTimingPath), serializeSpeechTiming(timing));
     }
   };
-  const numericSpeech = createNumericSpeechRuntime({ workspace, artifacts, approvals, now, createId });
+  const preparationApprovals = createApprovalWorkflowReader({ workspace, now, artifactMetadataReader: artifacts });
+  const numericSpeech = createNumericSpeechRuntime({ workspace, artifacts, approvals, preparationApprovals, now, createId });
   const productionTiming = createProductionSpeechTimingService({
     numericSpeechReader: numericSpeech,
     now,

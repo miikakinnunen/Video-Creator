@@ -2,7 +2,8 @@ import { readSourceAudioIdentity, withSourceAudioReadPolicy } from "../filesyste
 /** Reads approved display and original measured support independently of caption,
  * numeric-choice and timeline readiness, so unresolved audio remains reviewable. */
 import type { WorkspaceService } from "../workspace/workspace-service.js";
-import type { ResearchScriptStoryboardArtifactService } from "../artifacts/research-script-storyboard-artifact-service.js";
+import type { ResearchScriptStoryboardArtifactSet } from "../artifacts/index.js";
+import { hashApprovalStageArtifact, type ResearchScriptStoryboardArtifactService } from "../artifacts/research-script-storyboard-artifact-service.js";
 import type { ApprovalWorkflowService } from "../approvals/approval-workflow-service.js";
 import { readContainedProjectFile } from "../filesystem/contained-project-files.js";
 import { readCommittedNarrationDocument, narrationActivationStamp } from "./narration-activation.js";
@@ -21,13 +22,42 @@ async function audioIdentities(projectPath: string, artifactRef: string, signal?
   return signal ? withSourceAudioReadPolicy({ maximumBytes: numericPronunciationPreviewLimits.maximumSourceBytes, signal }, read) : read();
 }
 
+function scriptSections(artifactSet: ResearchScriptStoryboardArtifactSet): NumericSpeechSource["segments"][number][] {
+  return artifactSet.script.sections.map(section => ({
+    segmentId: `script-${section.kind.replaceAll("_", "-")}`,
+    text: section.text.length ? section.text : section.absenceReason ?? "",
+  }));
+}
+
 export function createNumericSpeechRuntime(dependencies: {
   readonly workspace: Pick<WorkspaceService, "loadProject">;
   readonly artifacts: Pick<ResearchScriptStoryboardArtifactService, "loadActiveArtifactSet" | "readApprovalMetadata">;
   readonly approvals: Pick<ApprovalWorkflowService, "readApproval">;
+  readonly preparationApprovals?: Pick<ApprovalWorkflowService, "readApproval">;
   readonly now: () => string; readonly createId: () => string;
 }) {
-  const sourceReader: NumericSpeechSourceReader = { async readCurrent(input) {
+  const readPreparation: NonNullable<NumericSpeechSourceReader["readPreparation"]> = async input => {
+    const project = await dependencies.workspace.loadProject(input);
+    if (project.status !== "loaded") return undefined;
+    const active = await dependencies.artifacts.loadActiveArtifactSet(input);
+    if (active.status === "not-found") return undefined;
+    if (active.status !== "loaded") throw new Error("Active readable Script required.");
+    const { artifactSet } = active;
+    const { version } = artifactSet;
+    if (!version?.active) throw new Error("Active readable Script required.");
+    const artifactId = artifactSet.script.metadata.artifactId;
+    const artifactVersion = version.version;
+    const artifactHash = hashApprovalStageArtifact(artifactSet, "script");
+    const approval = await (dependencies.preparationApprovals ?? dependencies.approvals).readApproval({ ...input, stage: "script" });
+    const record = approval.status === "current" ? approval.approval : undefined;
+    if (record && (record.artifactId !== artifactId || record.artifactVersion !== artifactVersion || record.artifactHash !== artifactHash))
+      throw new Error("Active Script changed during the preparation read.");
+    const scriptApproval = record ? { stage: "script" as const, artifactId, artifactVersion, artifactHash,
+      approvalId: record.approvalId, approvedAt: record.approvedAt } : undefined;
+    return { ...input, projectPath: project.snapshot.projectPath, artifactId, artifactVersion, artifactHash,
+      artifactSetHash: version.hash, ...(scriptApproval ? { scriptApproval } : {}), segments: scriptSections(artifactSet) };
+  };
+  const sourceReader: NumericSpeechSourceReader = { readPreparation, async readCurrent(input) {
     const project = await dependencies.workspace.loadProject(input);
     if (project.status !== "loaded") return undefined;
     const projectPath = project.snapshot.projectPath;
@@ -42,8 +72,7 @@ export function createNumericSpeechRuntime(dependencies: {
       throw new Error("Script approval changed.");
     const scriptApproval = { stage: "script" as const, artifactId: metadata.artifactId, artifactVersion: metadata.artifactVersion,
       artifactHash: metadata.artifactHash, approvalId: approval.approval.approvalId, approvedAt: approval.approval.approvedAt };
-    const segments: NumericSpeechSource["segments"][number][] = script.artifactSet.script.sections.map(section => ({
-      segmentId: `script-${section.kind.replaceAll("_", "-")}`, text: section.text.length ? section.text : section.absenceReason ?? "" }));
+    const segments = scriptSections(script.artifactSet);
     const bytes = await readCommittedNarrationDocument({ ...input, projectPath });
     const state = bytes ? validateNarrationState(JSON.parse(bytes.toString())) : undefined;
     const rawBytes = await readContainedProjectFile(projectPath, "artifacts/narration/speech-alignment-raw.json");

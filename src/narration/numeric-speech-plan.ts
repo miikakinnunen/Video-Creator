@@ -60,6 +60,9 @@ export interface NumericSpeechPlanChoice {
   readonly choiceId: string; readonly revision: number; readonly expressionId: string;
   readonly readingId?: string; readonly customText?: string; readonly interpretation?: Interpretation;
   readonly reviewedWording?: ReviewedWording;
+  readonly groupedPhrase?: import("../shared/numeric-speech.js").ReviewedNumericPhrase;
+  /** Current source binding derived from the immutable decision and current approval. */
+  readonly effectiveBinding?: string;
 }
 export interface NumericSpeechPlanInput {
   readonly segmentId: string; readonly displayText: string;

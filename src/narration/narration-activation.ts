@@ -26,6 +26,8 @@ interface Journal {
   schemaVersion: 1; transactionId: string; projectId: string;
   status: "pending" | "committed" | "rolled-back";
   documents: Document[]; partials: string[];
+  /** Baseline project/active backups still establish journal provenance. */
+  ownedDocumentPaths?: readonly string[];
 }
 export interface NarrationActivation {
   readonly stagingPath: string;
@@ -128,10 +130,14 @@ export async function narrationActivationStamp(input: { projectPath: string; pro
 }
 
 /** Publishes successful generation or export. A failed domain result rolls back every
- * recognized write, including workspace registration, and keeps previous audio. */
+ * recognized write, including workspace registration, and keeps previous audio.
+ * A document-scoped operation can name exactly the files it is allowed to own. */
 export async function activateNarration<T extends { readonly status: string }>(
-  input: { projectPath: string; projectId: string }, operation: (activation: NarrationActivation) => Promise<T>
+  input: { projectPath: string; projectId: string; ownedDocumentPaths?: readonly string[] },
+  operation: (activation: NarrationActivation) => Promise<T>
 ): Promise<T | Blocked> {
+  const owned = input.ownedDocumentPaths && new Set(input.ownedDocumentPaths);
+  if (owned && [...owned].some(path => !allowedPath(path))) return blocked("Unexpected narration transaction document.");
   try {
     return await lease(input.projectPath, async () => {
       await recoverPending(input);
@@ -140,8 +146,11 @@ export async function activateNarration<T extends { readonly status: string }>(
       const journalPath = await containedProjectFile(input.projectPath, `${prefix}/journal.json`, true);
       const stagingPath = await containedProjectFile(input.projectPath, `${prefix}/staging`);
       await mkdir(stagingPath);
-      const journal: Journal = { schemaVersion: 1, transactionId, projectId: input.projectId, status: "pending", documents: [], partials: [] };
-      for (const path of ["project.json", "artifacts/narration/active.json"]) journal.documents.push(await backup(input.projectPath, path));
+      const journal: Journal = { schemaVersion: 1, transactionId, projectId: input.projectId, status: "pending", documents: [], partials: [],
+        ...(owned ? { ownedDocumentPaths: [...owned] } : {}) };
+      for (const path of new Set(["project.json", "artifacts/narration/active.json", ...(owned ?? [])])) {
+        journal.documents.push(await backup(input.projectPath, path));
+      }
       const persist = () => withoutProjectDocumentObserver(() => writeProjectDocument(journalPath, JSON.stringify(journal)));
       let verify = async () => true;
       const activation: NarrationActivation = { stagingPath, setSourceRecheck(check) { verify = check; } };
@@ -151,7 +160,8 @@ export async function activateNarration<T extends { readonly status: string }>(
         const result = await observeProjectDocumentWrites(async event => {
           if (!await verify()) throw new Error("Narration source or pronunciation choice changed before publication.");
           const path = relative(input.projectPath, event.path);
-          if (!allowedPath(path)) throw new Error("Unexpected narration transaction document.");
+          if (!allowedPath(path) || owned && !owned.has(path))
+            throw new Error("Unexpected narration transaction document.");
           await containedProjectFile(input.projectPath, path, true);
           let document = journal.documents.find(d => d.path === path);
           if (!document) { document = await backup(input.projectPath, path); journal.documents.push(document); }
@@ -169,7 +179,7 @@ export async function activateNarration<T extends { readonly status: string }>(
         }
         if (!await verify()) throw new Error("Narration source or pronunciation choice changed before commit.");
         // Recheck all planned bytes, even if registration did not need a write.
-        for (const document of journal.documents) {
+        for (const document of ownedDocuments(journal)) {
           const current = identity(await readContainedProjectFile(input.projectPath, document.path));
           if (current !== (document.allowed.at(-1) ?? document.originalHash)) throw new Error("Narration publication changed before commit.");
         }
@@ -196,15 +206,20 @@ async function backup(root: string, path: string): Promise<Document> {
   const original = await readContainedProjectFile(root, path);
   return { path, original: original?.toString("base64") ?? null, originalHash: identity(original), allowed: [] };
 }
+function ownedDocuments(journal: Journal): readonly Document[] {
+  const scope = journal.ownedDocumentPaths;
+  return scope ? journal.documents.filter(document => scope.includes(document.path)) : journal.documents;
+}
 async function rollback(root: string, journal: Journal) {
   // Preflight every document before restoring any, so a divergent newer write
   // never causes partial rollback over independently updated state.
-  for (const document of journal.documents) {
+  const documents = ownedDocuments(journal);
+  for (const document of documents) {
     const current = identity(await readContainedProjectFile(root, document.path));
     if (current !== document.originalHash && !document.allowed.includes(current)) throw new Error("Divergent newer narration document prevents recovery.");
   }
   await withoutProjectDocumentObserver(async () => {
-    for (const document of journal.documents) {
+    for (const document of documents) {
       const path = await containedProjectFile(root, document.path, true);
       if (document.original === null) await rm(path, { force: true });
       else await writeProjectDocument(path, Buffer.from(document.original, "base64"));
@@ -243,9 +258,14 @@ function validateJournal(journal: Journal, id: string, projectId: string) {
       || identity(d.original === null ? undefined : Buffer.from(d.original, "base64")) !== d.originalHash
       || !Array.isArray(d.allowed) || d.allowed.some(h => !/^sha256:[a-f0-9]{64}$/.test(h))) throw new Error("Invalid narration recovery backup.");
   }
+  const scope = journal.ownedDocumentPaths;
+  if (scope !== undefined && (!Array.isArray(scope) || new Set(scope).size !== scope.length
+    || scope.some(path => !journal.documents.some(document => document.path === path))
+    || journal.documents.some(document => document.allowed.length && !scope.includes(document.path))))
+    throw new Error("Invalid narration recovery document ownership.");
   const manifest = journal.documents.find(d => d.path === "project.json")!;
   if (manifest.original === null || JSON.parse(Buffer.from(manifest.original, "base64").toString("utf8")).projectId !== projectId)
     throw new Error("Narration recovery backup belongs to another project.");
-  for (const p of journal.partials) if (typeof p !== "string" || !journal.documents.some(d =>
+  for (const p of journal.partials) if (typeof p !== "string" || !ownedDocuments(journal).some(d =>
     p.startsWith(`${d.path}.`) && /^[a-f0-9-]{36}\.partial$/.test(p.slice(d.path.length + 1)))) throw new Error("Invalid narration recovery partial.");
 }

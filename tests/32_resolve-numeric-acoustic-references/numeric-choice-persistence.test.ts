@@ -166,7 +166,8 @@ describe("source-bound revisioned pronunciation persistence", () => {
   it("marks old decisions stale when source changes and allows explicit source-current revocation", async () => {
     const f = await fixture(); await f.service().setNumericPronunciation(await f.request());
     const history = (await f.state()).history;
-    f.setSource({ ...f.source, scriptApproval: { ...f.source.scriptApproval, approvalId: "new-approval" } });
+    f.setSource({ ...f.source, scriptApproval: { ...f.source.scriptApproval, approvalId: "new-approval" },
+      segments: f.source.segments.map(segment => ({ ...segment, text: "We recorded 1988 then 1989." })) });
     const read = await f.state(); expect(read.decisions[0].status).toBe("stale");
     expect(await f.service().readCurrent(f.project)).toMatchObject({ status: "blocked", issues: [expect.objectContaining({ code: "numeric-choice-stale" })] });
     expect(await f.service().revokeNumericPronunciation({ projectId: f.project.projectId, expectedRevision: 1,
