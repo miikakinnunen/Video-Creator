@@ -6,7 +6,8 @@ import type { NarrationScriptApprovalMetadata, NarrationValidationIssue } from "
 import type { AcousticReferenceInput } from "../timeline/numeric-acoustic-references.js";
 import type { NumericSpeechCurrentReader } from "./numeric-speech-current.js";
 import type { NumericSpeechPlanResult } from "./numeric-speech-plan.js";
-import { isReviewedWording, legacyNumericParseOptions, NUMERIC_SPEECH_POLICY, numericSpeechOccurrenceContext, parseNumericSpeech, reviewRejectedNumericPhrase, validateReviewedWording } from "../shared/numeric-speech.js";
+import { describeRejectedNumericPhrase, isReviewedWording, legacyNumericParseOptions, NUMERIC_SPEECH_POLICY, numericSpeechOccurrenceContext,
+  parseNumericSpeech, reviewRejectedNumericPhrase, validateReviewedWording, type RejectedNumericPhraseReview } from "../shared/numeric-speech.js";
 import { composeNumericSpeechPlan, validateNumericReading, type NumericSpeechPlanChoice } from "./numeric-speech-plan.js";
 import { numericAcousticGroupBinding, prepareAcousticReferenceResolver, resolveAcousticReferenceGroups, type NumericAcousticAuthority } from "../timeline/numeric-acoustic-references.js";
 import { canonicalIdentity } from "../visual-materialization/scene-image-authority.js";
@@ -44,6 +45,12 @@ interface NumericSpeechScriptVersion {
 export interface NumericSpeechPreparationSource extends NumericSpeechLocation, NumericSpeechScriptVersion {
   readonly scriptApproval?: NarrationScriptApprovalMetadata;
   readonly segments: readonly NumericSpeechSection[];
+  /** Active Storyboard evidence used only for editorial navigation. */
+  readonly editorialScenes?: readonly {
+    readonly sceneId: string;
+    readonly segmentIds: readonly string[];
+    readonly narration: string;
+  }[];
 }
 export interface NumericSpeechPreparationSnapshot extends NumericSpeechScriptVersion {
   /** Opaque identity of the complete active source and its approval state. */
@@ -159,7 +166,18 @@ export interface NumericSpeechPreparationState {
   readonly status: "ready"; readonly revision: number; readonly snapshot: NumericSpeechPreparationSnapshot;
   readonly decisions: readonly NumericSpeechPreparationDecision[];
   readonly unresolved: readonly { readonly segmentId: string; readonly expression: NumericExpression }[];
+  /** Server-validated display options for current blockers, indexed by exact expression ID. */
+  readonly reviewOptions: Readonly<Record<string, NumericSpeechPreparationReviewOptions>>;
 }
+export interface NumericSpeechPreparationReviewOptions {
+  readonly grouping?: RejectedNumericPhraseReview;
+  readonly reviewedWording?: { readonly asWritten: string };
+  readonly interpretationOptions?: NumericSpeechReadState["expressions"][number]["interpretationOptions"];
+  readonly editorialRecovery?: NumericSpeechEditorialRecovery;
+}
+export type NumericSpeechEditorialRecovery =
+  | { readonly stageId: "storyboard"; readonly sceneId: string }
+  | { readonly stageId: "script" };
 export interface NumericSpeechPreparationDecision {
   readonly decision: NumericReviewDecision;
   readonly status: "saved" | "stale" | "revoked";
@@ -206,7 +224,7 @@ interface NumericSpeechBatchRecord {
   readonly requestHash: string;
   readonly expectedRevision: number;
   readonly committedRevision: number;
-  readonly source: Omit<NumericSpeechPreparationSource, keyof NumericSpeechLocation>;
+  readonly source: Omit<NumericSpeechPreparationSource, keyof NumericSpeechLocation | "editorialScenes">;
   readonly snapshotToken: string;
 }
 interface NumericSpeechDocument {
@@ -288,6 +306,15 @@ function envelope(projectId: string, history: readonly NumericPronunciationHisto
     ...(batches?.length ? { batches } : {}) };
   return { ...base, hash: digest(base) };
 }
+function pronunciationOptions(segment: NumericSpeechSection, expression: NumericExpression) {
+  const literal = expression.status === "unsupported" ? validateReviewedWording(expression, { kind: "as-written" }) : undefined;
+  const interpretationOptions = expression.status === "choice-required" ? expression.interpretationChoices.map(interpretation => ({
+    interpretation,
+    expression: parseNumericSpeech(segment.text, { policy: NUMERIC_SPEECH_POLICY, sourceId: segment.segmentId,
+      interpretations: [{ ...interpretation, range: expression.range }] }).expressions.find(e => e.expressionId === expression.expressionId)!
+  })) : [];
+  return { interpretationOptions, ...(literal?.status === "valid" ? { reviewedWording: { asWritten: literal.spokenText } } : {}) };
+}
 function readState(source: NumericSpeechSource, doc: NumericSpeechDocument): NumericSpeechReadState {
   const reviews = currentReviews({ ...source, artifactId: source.scriptApproval.artifactId }, doc);
   const byDecision = new Map(reviews.map(row => [row.decision.decisionId, row]));
@@ -296,20 +323,12 @@ function readState(source: NumericSpeechSource, doc: NumericSpeechDocument): Num
     choices: reviews.filter(row => row.status === "saved" && row.decision.segmentId === segment.segmentId).map(currentPlanChoice),
   })]));
   return { status: "ready", revision: doc.revision, history: doc.history.filter(event => event.schemaVersion !== 3), plans,
-    expressions: source.segments.flatMap(segment => parseNumericSpeech(segment.text, { policy: NUMERIC_SPEECH_POLICY, sourceId: segment.segmentId }).expressions.map(expression => {
-      const literal = expression.status === "unsupported" ? validateReviewedWording(expression, { kind: "as-written" }) : undefined;
-      return {
-        segmentId: segment.segmentId, expression, displayText: segment.text,
-        interpretationOptions: expression.status === "choice-required" ? expression.interpretationChoices.map(interpretation => ({
-          interpretation,
-          expression: parseNumericSpeech(segment.text, { policy: NUMERIC_SPEECH_POLICY, sourceId: segment.segmentId,
-            interpretations: [{ ...interpretation, range: expression.range }] }).expressions.find(e => e.expressionId === expression.expressionId)!
-        })) : [],
-        ...(literal?.status === "valid" ? { reviewedWording: { asWritten: literal.spokenText } } : {}),
-        bindings: { "new-synthesis": binding(source.projectId, source.scriptApproval, segment, expression, "new-synthesis"),
-          ...(segment.audio ? { "existing-audio": binding(source.projectId, source.scriptApproval, segment, expression, "existing-audio") } : {}) },
-      };
-    })),
+    expressions: source.segments.flatMap(segment => parseNumericSpeech(segment.text, { policy: NUMERIC_SPEECH_POLICY, sourceId: segment.segmentId }).expressions.map(expression => ({
+      segmentId: segment.segmentId, expression, displayText: segment.text,
+      ...pronunciationOptions(segment, expression),
+      bindings: { "new-synthesis": binding(source.projectId, source.scriptApproval, segment, expression, "new-synthesis"),
+        ...(segment.audio ? { "existing-audio": binding(source.projectId, source.scriptApproval, segment, expression, "existing-audio") } : {}) },
+    }))),
     decisions: currentSets(doc.history).flatMap(({ decision, revoked }) => {
       if (decision.schemaVersion === 3) return [];
       const current = byDecision.get(decision.decisionId);
@@ -723,11 +742,39 @@ function currentPlanChoice(row: NumericSpeechPreparationDecision): NumericSpeech
 function preparationState(source: NumericSpeechPreparationSource, doc: NumericSpeechDocument): NumericSpeechPreparationState {
   const snapshot = preparationSnapshot(source);
   const decisions = currentReviews(source, doc);
-  const resolved = new Set(decisions.filter(row => row.status === "saved").map(row => row.effective!.expression.expressionId));
-  const unresolved = source.segments.flatMap(segment => parseNumericSpeech(segment.text, { policy: NUMERIC_SPEECH_POLICY, sourceId: segment.segmentId })
-    .expressions.filter(expression => expression.status !== "parsed" && !resolved.has(expression.expressionId))
-    .map(expression => ({ segmentId: segment.segmentId, expression })));
-  return { status: "ready", revision: doc.revision, snapshot, decisions, unresolved };
+  const resolved = decisions.filter(row => row.status === "saved");
+  const reviewOptions: Record<string, NumericSpeechPreparationReviewOptions> = {};
+  const unresolved = source.segments.flatMap(segment => {
+    const expressions = parseNumericSpeech(segment.text, { policy: NUMERIC_SPEECH_POLICY, sourceId: segment.segmentId }).expressions;
+    const occupied = resolved.flatMap(({ decision, effective }) => decision.segmentId === segment.segmentId && effective
+      ? [{ id: effective.expression.expressionId, range: effective.groupedPhrase?.range ?? effective.expression.range }] : []);
+    const savedIds = new Set(occupied.map(row => row.id));
+    const occupiedRanges = occupied.map(row => row.range);
+    return expressions.filter(expression => expression.status !== "parsed" && !savedIds.has(expression.expressionId)).map(expression => {
+      const grouping = describeRejectedNumericPhrase(segment.text, expression, expressions, occupiedRanges);
+      const options = pronunciationOptions(segment, expression);
+      const canReview = grouping?.suggestion || options.reviewedWording ||
+        options.interpretationOptions.some(option => option.expression.status === "parsed");
+      reviewOptions[expression.expressionId] = { ...options, ...(grouping ? { grouping } : {}),
+        ...(canReview ? {} : { editorialRecovery: editorialRecovery(source.editorialScenes, segment, expression) }) };
+      return { segmentId: segment.segmentId, expression };
+    });
+  });
+  return { status: "ready", revision: doc.revision, snapshot, decisions, unresolved, reviewOptions };
+}
+
+function editorialRecovery(scenes: NumericSpeechPreparationSource["editorialScenes"], segment: NumericSpeechSection,
+  expression: NumericExpression): NumericSpeechEditorialRecovery {
+  const candidates = scenes?.filter(scene => {
+    if (!scene.segmentIds.includes(segment.segmentId)) return false;
+    const narration = scene.narration.trim();
+    if (!narration) return false;
+    const start = segment.text.indexOf(narration);
+    // The entire linked narration must anchor this range at one place in its section.
+    return start >= 0 && start === segment.text.lastIndexOf(narration) &&
+      expression.range.start >= start && expression.range.end <= start + narration.length;
+  });
+  return candidates?.length === 1 ? { stageId: "storyboard", sceneId: candidates[0].sceneId } : { stageId: "script" };
 }
 
 function stageReviewBatch(input: NumericSpeechReviewBatchInput, source: NumericSpeechPreparationSource, doc: NumericSpeechDocument,

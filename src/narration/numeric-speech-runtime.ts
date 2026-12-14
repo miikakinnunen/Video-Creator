@@ -22,9 +22,11 @@ async function audioIdentities(projectPath: string, artifactRef: string, signal?
   return signal ? withSourceAudioReadPolicy({ maximumBytes: numericPronunciationPreviewLimits.maximumSourceBytes, signal }, read) : read();
 }
 
+const scriptSegmentId = (kind: string) => `script-${kind.replaceAll("_", "-")}`;
+
 function scriptSections(artifactSet: ResearchScriptStoryboardArtifactSet): NumericSpeechSource["segments"][number][] {
   return artifactSet.script.sections.map(section => ({
-    segmentId: `script-${section.kind.replaceAll("_", "-")}`,
+    segmentId: scriptSegmentId(section.kind),
     text: section.text.length ? section.text : section.absenceReason ?? "",
   }));
 }
@@ -54,8 +56,10 @@ export function createNumericSpeechRuntime(dependencies: {
       throw new Error("Active Script changed during the preparation read.");
     const scriptApproval = record ? { stage: "script" as const, artifactId, artifactVersion, artifactHash,
       approvalId: record.approvalId, approvedAt: record.approvedAt } : undefined;
+    const editorialScenes = artifactSet.storyboard.scenes.map(({ sceneId, scriptSectionIds, narration }) =>
+      ({ sceneId, segmentIds: scriptSectionIds.map(scriptSegmentId), narration }));
     return { ...input, projectPath: project.snapshot.projectPath, artifactId, artifactVersion, artifactHash,
-      artifactSetHash: version.hash, ...(scriptApproval ? { scriptApproval } : {}), segments: scriptSections(artifactSet) };
+      artifactSetHash: version.hash, ...(scriptApproval ? { scriptApproval } : {}), segments: scriptSections(artifactSet), editorialScenes };
   };
   const sourceReader: NumericSpeechSourceReader = { readPreparation, async readCurrent(input) {
     const project = await dependencies.workspace.loadProject(input);

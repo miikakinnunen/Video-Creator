@@ -16,7 +16,8 @@ Verification:
 - Exact active-script preparation reads during pending approval. Current generation and measured audio authority keep their existing gates. [Task 2.1 proof](evidence/phase-1.md#task-21)
 - Atomic preparation persistence is verified. [Task 2.2 proof](evidence/phase-1.md#task-22)
 - Exact and uniquely shifted matches, current approval binding, and logical revocation are verified. [Task 2.3 proof](evidence/phase-1.md#task-23)
-- Tasks 3.1 and 5.1 own public wiring and mounted continuity proof. Task 4.1 owns approved grouped-plan consumption.
+- Public preparation reads and mutations are verified through default startup, with exact pending approval and remaining occurrences projected. [Task 3.1 proof](evidence/phase-2.md#task-31)
+- Task 5.1 owns mounted continuity proof. Task 4.1 owns approved grouped-plan consumption.
 
 <a id="icl-2"></a>
 #### ICL-2: Make batch review and editorial recovery available from Narration
@@ -31,7 +32,9 @@ Required closure:
 Verification:
 - The shared validator verifies complete rejected phrases, exact wording and typed rejection. [Task 1.2 proof](evidence/phase-1.md#task-12)
 - Atomic service-level saves and idempotent acknowledgement are verified. [Task 2.2 proof](evidence/phase-1.md#task-22)
-- Tasks 3.1–3.3 own application wiring. Task 5.1 owns verification of both browser workflows, approval records, revision outcomes and surviving decisions.
+- Commands and typed HTTP/client return committed state independently of follow-up workflow reads. [Task 3.1 proof](evidence/phase-2.md#task-31)
+- Mounted grouping, keyboard confirmation, draft retention and read-only refresh recovery are verified. [Task 3.2 proof](evidence/phase-2.md#task-32)
+- Linked editing and a single pass over pending approvals preserve applicable prior decisions. [Task 3.3 proof](evidence/phase-2.md#task-33) Task 5.1 owns verification of both browser workflows, approval records, revision outcomes and surviving decisions.
 
 <a id="icl-3"></a>
 #### ICL-3: Use the confirmed grouping through the approved production pipeline

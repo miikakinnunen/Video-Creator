@@ -40,12 +40,18 @@ export interface ReviewRejectedNumericPhraseInput {
 }
 
 export type ReviewRejectedNumericPhraseResult =
-  | { readonly status: "ready"; readonly range: NumericRange;
-      readonly context: { readonly range: NumericRange; readonly text: string }; readonly suggestion?: ReviewedNumericPhrase }
+  | RejectedNumericPhraseReview
   | { readonly status: "valid"; readonly phrase: ReviewedNumericPhrase }
   | { readonly status: "blocked"; readonly expressionId: string;
       readonly code: "numeric-expression-unsupported" | "numeric-pronunciation-required" | "numeric-semantic-conflict";
       readonly message: string };
+
+export interface RejectedNumericPhraseReview {
+  readonly status: "ready";
+  readonly range: NumericRange;
+  readonly context: { readonly range: NumericRange; readonly text: string };
+  readonly suggestion?: ReviewedNumericPhrase;
+}
 
 /** Interpretation belongs to an exact occurrence, never to every equal value. */
 export interface NumericInterpretation {
@@ -586,22 +592,15 @@ export function reviewRejectedNumericPhrase(input: ReviewRejectedNumericPhraseIn
   const { text, expressionId, options: { policy, sourceId }, selection, occupiedRanges = [] } = input;
   const { expressions } = parseNumericSpeech(text, { policy, sourceId });
   const expression = expressions.find(item => item.expressionId === expressionId);
-  if (!expression || expression.status !== "unsupported" || policy !== NUMERIC_SPEECH_POLICY
-    || expression.text.length > NUMERIC_SPOKEN_LIMIT) {
+  const review = policy === NUMERIC_SPEECH_POLICY && expression
+    ? describeRejectedNumericPhrase(text, expression, expressions, occupiedRanges) : undefined;
+  if (!review) {
     return { status: "blocked", expressionId, code: expression?.status === "choice-required"
       ? "numeric-pronunciation-required" : "numeric-expression-unsupported",
       message: "Choose a current rejected occurrence. Use the existing reading controls for supported or ambiguous expressions." };
   }
-  const context = numericSpeechOccurrenceContext(text, expression.range);
-  const candidate = derivePhraseGrouping(text, expression, context.range);
-  const overlaps = (range: NumericRange) => candidate !== undefined
-    && range.start < candidate.range.end && candidate.range.start < range.end;
-  const phrase = candidate && candidate.spokenText.length <= NUMERIC_SPOKEN_LIMIT
-    && !expressions.some(other => other !== expression && overlaps(other.range))
-    && !occupiedRanges.some(overlaps) ? candidate : undefined;
-  if (!selection) {
-    return { status: "ready", range: expression.range, context, ...(phrase ? { suggestion: phrase } : {}) };
-  }
+  if (!selection) return review;
+  const phrase = review.suggestion;
   if (phrase && selection.range.start === phrase.range.start && selection.range.end === phrase.range.end
     && (selection.grouping === undefined || samePhraseGrouping(selection.grouping, phrase.grouping))) {
     return { status: "valid", phrase };
@@ -610,6 +609,19 @@ export function reviewRejectedNumericPhrase(input: ReviewRejectedNumericPhraseIn
     message: "Select one complete grouping within the sentence, preserving all numbers and units without overlapping another review." };
 }
 
+/** Describes a rejected occurrence from a complete parse of the same script section. */
+export function describeRejectedNumericPhrase(text: string, expression: NumericExpression,
+  expressions: readonly NumericExpression[], occupiedRanges: readonly NumericRange[]): RejectedNumericPhraseReview | undefined {
+  if (expression.status !== "unsupported" || expression.text.length > NUMERIC_SPOKEN_LIMIT) return;
+  const context = numericSpeechOccurrenceContext(text, expression.range);
+  const candidate = derivePhraseGrouping(text, expression, context.range);
+  if (candidate && candidate.spokenText.length <= NUMERIC_SPOKEN_LIMIT) {
+    const overlaps = (range: NumericRange) => range.start < candidate.range.end && candidate.range.start < range.end;
+    if (!expressions.some(other => other !== expression && overlaps(other.range)) && !occupiedRanges.some(overlaps))
+      return { status: "ready", range: expression.range, context, suggestion: candidate };
+  }
+  return { status: "ready", range: expression.range, context };
+}
 /** A review can confirm presentation, never a new value, unit, or negation. */
 export const captionNumberReviewText = (text: string): string => text.trim().replace(/[-‑]$/u, "");
 

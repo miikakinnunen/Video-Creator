@@ -16,6 +16,7 @@ import { isDeepStrictEqual } from "node:util";
 import { containedProjectFile, readContainedProjectFile } from "../filesystem/contained-project-files.js";
 import { numericNarrationAuthorityIssues, type NumericSpeechCurrentReader, type NumericSpeechCurrentSnapshot } from "./numeric-speech-current.js";
 import { composeNumericSpeechPlan } from "./numeric-speech-plan.js";
+import type { NumericSpeechService } from "./numeric-speech-service.js";
 import { NUMERIC_SPEECH_POLICY } from "../shared/numeric-speech.js";
 import { activateNarration, inspectNarrationWithoutRecovery, recoverNarrationActivation, readCommittedNarrationDocument, type NarrationActivation } from "./narration-activation.js";
 import { writeProjectDocument } from "../filesystem/project-document-write.js";
@@ -134,6 +135,7 @@ export interface NarrationSubtitleServiceDependencies {
   /** Independent probe of staged provider output; defaults to production FFprobe. */
   readonly mediaInspector?: NarrationMediaInspector;
   readonly numericSpeechReader?: NumericSpeechCurrentReader;
+  readonly numericSpeechPreparationReader?: Pick<NumericSpeechService, "readNumericSpeechPreparation">;
   /** Supplies stable version identifiers. */
   readonly createId: () => string;
   /** Supplies ISO timestamps for persisted narration state. */
@@ -418,10 +420,11 @@ async function readStage(
   dependencies: NarrationSubtitleServiceDependencies,
   input: NarrationProjectInput
 ): Promise<ShellNarrationStageDto> {
-  const [preview, readiness, timelineReadiness] = await Promise.all([
+  const [preview, readiness, timelineReadiness, preparation] = await Promise.all([
     readPreview(dependencies, input),
     readReadiness(dependencies, input),
-    dependencies.timelineReadiness?.readiness(input)
+    dependencies.timelineReadiness?.readiness(input),
+    dependencies.numericSpeechPreparationReader?.readNumericSpeechPreparation(input)
   ]);
   const workspace = await ensureNarrationWorkspace(dependencies, input, false);
   const state = workspace.status === "ready" ? await readActiveState(workspace.projectPath, input.projectId) : undefined;
@@ -487,6 +490,9 @@ async function readStage(
   ];
   return composeNarrationStage({
     projectId: input.projectId,
+    ...(preparation?.status === "ready" ? { numericSpeechPreparation: {
+      revision: preparation.revision, approval: preparation.snapshot.approval, unresolved: preparation.unresolved
+    } } : {}),
     segments,
     timing: { status: (state?.cues.length ?? 0) > 0 ? "current" : "missing", cueCount: state?.cues.length ?? 0 },
     artifacts,

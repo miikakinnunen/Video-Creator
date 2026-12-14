@@ -34,9 +34,9 @@ Why these splits: Persistence, browser and editorial workflow, and production ve
 
 ## 3. Default runtime and Narration approval flow
 
-- [ ] 3.1 Wire grouped review and batch save through startup, public commands, typed HTTP/client and the canonical Narration/workflow reads. Preserve committed acknowledgements through follow-up read failures and expose exact current blockers and prerequisites.
-- [ ] 3.2 Add the contextual grouping and wording preview controls in Narration, support batch confirmation, and retain unresolved items and unsubmitted drafts during refresh, conflicts and pending approval. Verify keyboard, narrow layout and project/revision change guards.
-- [ ] 3.3 Link ineligible phrases to the existing editorial workflow, allow the needed linked edits to accumulate before approval, and return to Narration with applicable reviews retained. Verify guidance requests each needed approval once after edits and leaves already-current stages alone.
+- [x] 3.1 Wire grouped review and batch save through startup, public commands, typed HTTP/client and the canonical Narration/workflow reads. Preserve committed acknowledgements through follow-up read failures and expose exact current blockers and prerequisites.
+- [x] 3.2 Add the contextual grouping and wording preview controls in Narration, support batch confirmation, and retain unresolved items and unsubmitted drafts during refresh, conflicts and pending approval. Verify keyboard, narrow layout and project/revision change guards.
+- [x] 3.3 Link ineligible phrases to the existing editorial workflow, allow the needed linked edits to accumulate before approval, and return to Narration with applicable reviews retained. Verify guidance requests each needed approval once after edits and leaves already-current stages alone.
 
 ## 4. Approved synthesis, caption and timeline consumers
 

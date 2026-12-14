@@ -46,7 +46,7 @@ export function projectShellWorkflow(input: ShellWorkflowProjectionInput): Shell
             recoveryDestinations: [...(sources.recoveryDestinations ?? []), ...(editorial.recoveryDestinations ?? [])] }
         : editorial;
     }),
-    narrationCard(input.narration, input.approvals, input.artifacts.state === "available"),
+    narrationCard(input.narration, input.approvals, input.artifacts),
     ...productionCards(input.production, input.rendererStatus)
   ];
   let prerequisitesComplete = true;
@@ -163,25 +163,37 @@ const scriptApprovalIssueCodes = new Set([
 function narrationCard(
   resource: ShellWorkflowProjectionInput["narration"],
   approvals: ShellWorkflowProjectionInput["approvals"],
-  hasEditorialBundle: boolean
+  artifacts: ShellWorkflowProjectionInput["artifacts"]
 ): ShellStageReadinessDto {
   const problem = resourceProblem("narration_subtitles", resource);
   if (problem) return problem;
   if (resource.state !== "available") return card("narration_subtitles", "blocked", "Generate narration and a current production timeline.");
   const value = resource.value;
   const complete = value.recommendedNextAction === "ready-for-render" || value.recommendedNextAction === "prepare-package";
-  const readiness = card("narration_subtitles", complete ? "completed" : value.readiness.status === "stale" ? "stale" : "blocked",
+  const preparation = value.numericSpeechPreparation;
+  const approvalPending = preparation?.approval === "pending";
+  const editorialApprovals: ShellRecoveryDestinationDto[] = preparation && artifacts.state === "available" && artifacts.value.status === "ready"
+    ? reviewableArtifactStageIds.filter(stage => needsEditorialApproval(approvals[stage]))
+      .map(ownerStageId => ({ ownerStageId, section: "editorial-approval" })) : [];
+  const readiness = { ...card("narration_subtitles", complete ? "completed" : value.readiness.status === "stale" ? "stale" : "blocked",
     complete ? value.recommendedNextAction === "prepare-package" ? "Paced narration and timeline are ready. Prepare a successor package." : "Production narration and timeline are ready for render."
       : value.recommendedNextAction === "review-numeric-speech"
-        ? "Review numeric speech recovery in Narration; saved pronunciation does not establish a safe cut."
+        ? approvalPending && preparation.unresolved.length > 0
+          ? "Review pronunciation in Narration while Script approval is pending."
+          : "Review numeric speech recovery in Narration; saved pronunciation does not establish a safe cut."
       : value.recommendedNextAction === "review-caption-failure"
         ? "Review caption failure details before retrying subtitle timing."
-        : `Next narration action: ${value.recommendedNextAction}.`,
-    [...value.issues, ...value.warnings.filter(w => w.code !== "script-word-reconciled")], true);
-  if (value.recommendedNextAction === "generate-audio" && needsEditorialApproval(approvals.script) &&
-    (value.issues.some((issue) => scriptApprovalIssueCodes.has(issue.code)) ||
-      // Initial generation may report missing audio before it reports a Script approval issue.
-      (hasEditorialBundle && value.readiness.issues.some((issue) => issue.code === "missing-audio")))) {
+        : approvalPending
+          ? "Finish linked edits, then review the pending editorial approvals."
+          : `Next narration action: ${value.recommendedNextAction}.`,
+    [...value.issues, ...value.warnings.filter(w => w.code !== "script-word-reconciled")], true),
+    ...(preparation === undefined ? {} : { numericSpeechPreparation: preparation }) };
+  if (editorialApprovals.length > 0) return withRecoveryDestinations(readiness, editorialApprovals);
+  // Initial generation can report missing audio before it reports a Script approval issue.
+  const generationNeedsScript = value.recommendedNextAction === "generate-audio" &&
+    (value.issues.some(issue => scriptApprovalIssueCodes.has(issue.code)) ||
+      artifacts.state === "available" && value.readiness.issues.some(issue => issue.code === "missing-audio"));
+  if (needsEditorialApproval(approvals.script) && (approvalPending || generationNeedsScript)) {
     return withRecoveryDestinations(readiness, [{ ownerStageId: "script", section: "editorial-approval" }]);
   }
   const recoveringPacing = value.recommendedNextAction === "review-pacing-failure" ||

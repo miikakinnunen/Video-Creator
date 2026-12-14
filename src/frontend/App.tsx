@@ -1026,7 +1026,7 @@ interface InvalidProjectListProps {
 interface StageContentProps {
   readonly editorialHandoffPath?: string;
   readonly initialImageSceneId?: string;
-  readonly onNavigate: (stageId: ShellStageId, targetId?: string) => void;
+  readonly onNavigate: (stageId: ShellStageId, targetId?: string, fallbackToPanel?: boolean) => void;
   readonly onRecoveryNavigate: (destination: ShellRecoveryDestinationDto) => void;
   readonly apiClient: ShellApiClient;
   readonly projectId: string;
@@ -1253,8 +1253,8 @@ function stagePrimaryAction(props: StageContentProps): ReactElement | undefined 
     const action = stage?.recommendedNextAction;
     if (action === "prepare-package") return props.readinessReadPending ? undefined
       : <button type="button" className="vc-primary-action" onClick={() => props.onNavigate("render")}>Prepare successor package</button>;
-    if (action === "generate-audio" && stage?.issues.some(issue =>
-      ["missing-script-approval", "invalid-script-approval", "superseded-script-approval"].includes(issue.code))) {
+    if (action === "generate-audio" && (stage?.numericSpeechPreparation?.approval === "pending" || stage?.issues.some(issue =>
+      ["missing-script-approval", "invalid-script-approval", "superseded-script-approval"].includes(issue.code)))) {
       return props.workflow.guidance.recoveryActions?.some((recovery) => recovery.ownerStageId === "script" && recovery.section === "editorial-approval")
         ? undefined : <button type="button" className="vc-primary-action" onClick={() => props.onNavigate("script")}>Review Script approval</button>;
     }
@@ -1765,7 +1765,7 @@ function ArtifactTab({
     ? artifact?.editableFields.findIndex((field) => field.linkedNarration === undefined) ?? -1
     : -1;
   const scriptGuidance = isScript ? (
-    <p id="vc-script-edit-guidance">Edit spoken wording in Storyboard to save the script and scene narration together.</p>
+    <p id="vc-script-edit-guidance" tabIndex={-1}>Edit spoken wording in Storyboard to save the script and scene narration together.</p>
   ) : null;
   const utilities = (
     <div className="vc-artifact-utilities">
@@ -2340,6 +2340,7 @@ function NarrationTab(props: StageContentProps): ReactElement {
   const checkingReview = reviewFeedback?.refresh === "checking" && !reviewSourceChanged;
   const mutationsDisabled = actionDisabled || narrationActionLabel !== undefined;
   const narrationDisabled = mutationsDisabled || checkingReview;
+  const generationAllowed = stage?.numericSpeechPreparation?.approval !== "pending";
   const nextAction = reviewNeedsGeneration && stage?.recommendedNextAction === "prepare-package" ? "generate-timeline" : stage?.recommendedNextAction;
   const reuseTiming = nextAction === "generate-timing" && stage?.issues.some(issue =>
     issue.code === "missing-timing" && issue.alignmentRecovery === "reuse-current");
@@ -2356,6 +2357,7 @@ function NarrationTab(props: StageContentProps): ReactElement {
     <section aria-label="Narration preview" className="vc-stage-workspace">
       <NarrationActions
         disabled={narrationDisabled}
+        generationAllowed={generationAllowed}
         pendingLabel={narrationActionLabel}
         nextAction={nextAction}
         hasProductionAudio={stage !== undefined && stage.segments.length > 0 && stage.segments.every((segment) => segment.audioValidity === "verified")}
@@ -2402,6 +2404,10 @@ function NarrationTab(props: StageContentProps): ReactElement {
       ) : null}
       <NumericSpeechPanel key={projectId} apiClient={apiClient} projectId={projectId} disabled={mutationsDisabled || props.readinessReadPending}
         sourceVersion={stageData} issues={stage?.issues ?? (preview.status === "blocked" ? preview.issues : undefined)}
+        preparation={stage?.numericSpeechPreparation}
+        onEditorialRecovery={target => target.stageId === "storyboard"
+          ? props.onNavigate("storyboard", `field-${target.sceneId}.narration`, true)
+          : props.onNavigate("script", "vc-script-edit-guidance", true)}
         onChanged={onActionComplete} />
       {segments.map((segment) => (
         <article key={segment.segmentId} aria-label={`${segment.segmentId} narration`} className="vc-work-panel">
@@ -2415,7 +2421,7 @@ function NarrationTab(props: StageContentProps): ReactElement {
           <button
             id={`narration-segment-${segment.segmentId}`}
             type="button"
-            disabled={mutationsDisabled || (segment.audioValidity === "missing" && stage?.issues.some(issue => issue.segmentId === segment.segmentId
+            disabled={mutationsDisabled || !generationAllowed || (segment.audioValidity === "missing" && stage?.issues.some(issue => issue.segmentId === segment.segmentId
               && isNumericSpeechIssueCode(issue.code)) === true)}
             onClick={() => void runNarrationAction(
               `${segment.audioValidity === "missing" ? "Generating" : "Regenerating"} narration for ${segment.segmentId}…`,
@@ -2534,6 +2540,7 @@ function NarrationTab(props: StageContentProps): ReactElement {
 
 interface NarrationActionsProps {
   readonly disabled: boolean;
+  readonly generationAllowed: boolean;
   readonly pendingLabel?: string;
   readonly nextAction?: ShellNarrationStageDto["recommendedNextAction"];
   readonly hasProductionAudio: boolean;
@@ -2545,13 +2552,13 @@ interface NarrationActionsProps {
   readonly onReadiness: () => void;
 }
 
-function NarrationActions({ disabled, pendingLabel, nextAction, hasProductionAudio, onGenerate, onTiming, onCaptionRefresh, onExport, onTimeline, onReadiness }: NarrationActionsProps): ReactElement {
+function NarrationActions({ disabled, generationAllowed, pendingLabel, nextAction, hasProductionAudio, onGenerate, onTiming, onCaptionRefresh, onExport, onTimeline, onReadiness }: NarrationActionsProps): ReactElement {
   return (
     <section className="vc-work-panel" aria-label="Narration and subtitle actions">
       <h3>Narration and subtitle actions</h3>
       {pendingLabel ? <p role="status">{pendingLabel}</p> : null}
       <ActionGroup label="Generation and export">
-        <button id="generate-narration" className={nextAction === undefined || nextAction === "generate-audio" ? "vc-primary-action" : undefined} type="button" disabled={disabled || (nextAction !== undefined && nextAction !== "generate-audio")} onClick={onGenerate}>
+        <button id="generate-narration" className={nextAction === undefined || nextAction === "generate-audio" ? "vc-primary-action" : undefined} type="button" disabled={disabled || !generationAllowed || (nextAction !== undefined && nextAction !== "generate-audio")} onClick={onGenerate}>
           Generate narration
         </button>
         <button id="generate-subtitle-timing" className={nextAction === "generate-timing" ? "vc-primary-action" : undefined} type="button" disabled={disabled || (nextAction !== undefined && nextAction !== "generate-timing" && !(nextAction === "review-caption-failure" && hasProductionAudio))} onClick={onTiming}>

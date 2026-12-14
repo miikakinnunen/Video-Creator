@@ -435,6 +435,7 @@ export function createLocalShellServerDependencies(
     providerSelection,
     providerFactory: narrationProviderFactory,
     numericSpeechReader: numericSpeech,
+    numericSpeechPreparationReader: numericSpeech,
     productionTiming,
     pacingPolicy: effectivePacingPolicy,
     timelineReadiness: {

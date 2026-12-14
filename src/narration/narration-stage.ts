@@ -22,6 +22,7 @@ export interface ComposeNarrationStageInput {
   readonly pacing?: ShellNarrationStageDto["pacing"];
   readonly lastSuccess?: ShellNarrationLastSuccessDto;
   readonly lastExportedAt?: string;
+  readonly numericSpeechPreparation?: ShellNarrationStageDto["numericSpeechPreparation"];
 }
 
 /** Derives one mutually consistent narration-stage view without side effects. */
@@ -32,6 +33,8 @@ export function composeNarrationStage(input: ComposeNarrationStageInput): ShellN
     input.segments.length > 0 && input.segments.every(segment => segment.audioValidity === "verified")
     && !hasIssue("missing-audio", "missing-narration", "non-renderable-audio");
   const needsScriptRecovery = hasIssue("stale-script-approval", "missing-script-approval", "invalid-script-approval", "superseded-script-approval");
+  const preparation = input.numericSpeechPreparation;
+  const needsPreparation = !!preparation?.unresolved.length && (!hasProductionAudio || preparation.approval === "pending");
   const hasReviewedMismatch = sourceIssues.some(issue => issue.expectedSpokenText !== undefined);
   const hasCaptionFailure = hasReviewedMismatch || hasIssue("caption-timing-unsatisfied", "caption-correspondence-unresolved", "caption-storage-failed");
   const needsReviewedRegeneration = sourceIssues.some(issue => issue.synthesisRecovery === "regenerate-segment");
@@ -52,7 +55,8 @@ export function composeNarrationStage(input: ComposeNarrationStageInput): ShellN
   const hasNumericFailure = sourceIssues.some(issue => isNumericSpeechIssueCode(issue.code)
     && issue.synthesisRecovery === undefined && issue.expectedSpokenText === undefined);
   let recommendedNextAction: ShellNarrationStageDto["recommendedNextAction"];
-  if (needsScriptRecovery) recommendedNextAction = "generate-audio";
+  if (needsPreparation) recommendedNextAction = "review-numeric-speech";
+  else if (needsScriptRecovery) recommendedNextAction = "generate-audio";
   else if (hasNumericFailure) recommendedNextAction = "review-numeric-speech";
   else if (needsReviewedRegeneration) recommendedNextAction = "generate-audio";
   else if (!hasProductionAudio) recommendedNextAction = "generate-audio";
@@ -64,7 +68,7 @@ export function composeNarrationStage(input: ComposeNarrationStageInput): ShellN
   else recommendedNextAction = input.pacing ? "prepare-package" : "ready-for-render";
 
   const stageReady = recommendedNextAction === "prepare-package" || recommendedNextAction === "ready-for-render";
-  const hardBlocker = needsScriptRecovery || !hasProductionAudio || hasNumericFailure || hasCaptionFailure || recommendedNextAction === "review-pacing-failure";
+  const hardBlocker = needsScriptRecovery || !hasProductionAudio || needsPreparation || hasNumericFailure || hasCaptionFailure || recommendedNextAction === "review-pacing-failure";
   const stale = input.pacing?.status === "stale" || timing.status === "stale" || invalidations.length > 0;
   const readinessStatus = stageReady ? (input.warnings.length > 0 ? "warning" : "ready") : (!hardBlocker && stale ? "stale" : "blocked");
   const reviewAvailable = stageReady || recommendedNextAction === "generate-timeline";
@@ -78,6 +82,7 @@ export function composeNarrationStage(input: ComposeNarrationStageInput): ShellN
 
   return {
     projectId: input.projectId,
+    ...(preparation === undefined ? {} : { numericSpeechPreparation: preparation }),
     ...(pacing ? { pacing } : {}),
     segments: input.segments,
     totalMeasuredDurationSeconds: input.segments.reduce(

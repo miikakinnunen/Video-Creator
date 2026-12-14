@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import type { NumericSpeechService, NumericSpeechBlocked } from "../narration/numeric-speech-service.js";
-import type { SetNumericPronunciationRequestBody, RevokeNumericPronunciationRequestBody } from "../shared/numeric-speech-contracts.js";
+import type { SetNumericPronunciationRequestBody, RevokeNumericPronunciationRequestBody,
+  SaveNumericSpeechReviewBatchRequestBody, RevokeNumericSpeechReviewRequestBody } from "../shared/numeric-speech-contracts.js";
 const blocked = (reason: NumericSpeechBlocked["reason"], message: string): NumericSpeechBlocked => ({ status: "blocked", reason,
   issues: [{ code: "numeric-runtime-unavailable", message, remediation: "Restore numeric speech services and current readable approved sources, then reload pronunciation state." }] });
 const code = (result: { status: string; reason?: string }) => result.status !== "blocked" || result.reason === "domain" ? 200
@@ -29,6 +30,25 @@ export function registerNumericSpeechRoutes(server: FastifyInstance, service?: N
       const result = !object(body) || Object.keys(body).some(k => !["expectedRevision", "expressionId", "binding", "actor", "reason"].includes(k))
         ? blocked("invalid-request", "Supply the current expected revision, expression, revoke binding, actor and reason.")
         : service ? await service.revokeNumericPronunciation({ ...body, projectId: request.params.projectId }) : unavailable();
+      return reply.code(code(result)).send(result);
+    });
+    const preparation = `${path}/preparation`;
+    routes.get<{ Params: { projectId: string } }>(preparation, async (request, reply) => {
+      const result = service ? await service.readNumericSpeechPreparation(request.params) : unavailable();
+      return reply.header("cache-control", "no-store").code(code(result)).send(result);
+    });
+    routes.post<{ Params: { projectId: string }; Body: SaveNumericSpeechReviewBatchRequestBody }>(preparation, async (request, reply) => {
+      const body = request.body;
+      const result = !object(body) || Object.keys(body).some(key => !["actor", "expectedRevision", "snapshotToken", "mutationId", "items"].includes(key))
+        ? blocked("invalid-request", "Supply the script snapshot, decision revision, mutation ID, actor and selected reviews. Project ownership comes from the route.")
+        : service ? await service.saveNumericSpeechReviewBatch({ ...body, projectId: request.params.projectId }) : unavailable();
+      return reply.code(code(result)).send(result);
+    });
+    routes.delete<{ Params: { projectId: string }; Body: RevokeNumericSpeechReviewRequestBody }>(preparation, async (request, reply) => {
+      const body = request.body;
+      const result = !object(body) || Object.keys(body).some(key => !["actor", "reason", "expectedRevision", "snapshotToken", "expressionId", "decisionId"].includes(key))
+        ? blocked("invalid-request", "Supply the script snapshot, decision revision, expression, decision, actor and reason.")
+        : service ? await service.revokeNumericSpeechReview({ ...body, projectId: request.params.projectId }) : unavailable();
       return reply.code(code(result)).send(result);
     });
     routes.get<{ Params: { projectId: string }; Querystring: { expressionId: string; binding: string } }>(`${path}/preview`, async (request, reply) => {

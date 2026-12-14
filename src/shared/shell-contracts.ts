@@ -464,6 +464,8 @@ export interface ShellRecoveryDestinationDto {
 
 /** Stage readiness summary for tabs and dashboard refreshes. */
 export interface ShellStageReadinessDto {
+  /** Current preparation on the Narration card can remain available while generation awaits approval. */
+  readonly numericSpeechPreparation?: ShellNumericSpeechPreparationDto;
   /** Exact-output quality work, separate from technical encoder completion. */
   readonly quality?: import("../production-workflow/quality-output-presentation.js").QualityOutputPresentation;
   /** Dashboard stage represented by this readiness response. */
@@ -617,7 +619,15 @@ export type ShellNarrationBoundaryOutcome = ShellBoundaryReviewTransition & { re
   | { readonly outcome: "automatic" | "operator-reviewed"; readonly naturalSilenceSeconds: number; readonly addedSilenceSeconds: number });
 
 /** Complete current narration workflow state returned after reads and mutations. */
+/** Review readiness for the active script. The preparation endpoint supplies the writable snapshot. */
+export interface ShellNumericSpeechPreparationDto {
+  readonly revision: number;
+  readonly approval: import("../narration/numeric-speech-service.js").NumericSpeechPreparationSnapshot["approval"];
+  readonly unresolved: import("../narration/numeric-speech-service.js").NumericSpeechPreparationState["unresolved"];
+}
+
 export interface ShellNarrationStageDto {
+  readonly numericSpeechPreparation?: ShellNumericSpeechPreparationDto;
   readonly pacing?: {
     readonly policy: import("../timeline/scene-pacing-policy.js").ScenePacingPolicy;
     readonly status: "missing" | "current" | "stale" | "blocked";

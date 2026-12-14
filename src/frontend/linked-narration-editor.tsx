@@ -46,7 +46,7 @@ export function LinkedNarrationEditor({ field, link, disabled, onSave, className
               </div>
             );
           })}
-          <p>Saving creates a new version. Reapprove the Research Brief, Script, and Storyboard afterward.</p>
+          <p>Finish the linked edits before reviewing the pending approvals.</p>
           <button type="button" onClick={() => onSave({
             stageId: "storyboard",
             kind: "linked_scene_narration",

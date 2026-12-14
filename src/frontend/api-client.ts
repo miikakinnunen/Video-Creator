@@ -1,4 +1,6 @@
-import type { SetNumericPronunciationRequestBody, RevokeNumericPronunciationRequestBody, ReadNumericSpeechResult, MutateNumericSpeechResult, ReadNumericPronunciationPreviewResult } from "../shared/numeric-speech-contracts.js";
+import type { SetNumericPronunciationRequestBody, RevokeNumericPronunciationRequestBody, ReadNumericSpeechResult, MutateNumericSpeechResult,
+  ReadNumericPronunciationPreviewResult, ReadNumericSpeechPreparationResult, SaveNumericSpeechReviewBatchRequestBody,
+  SaveNumericSpeechReviewBatchResult, RevokeNumericSpeechReviewRequestBody, RevokeNumericSpeechReviewResult } from "../shared/numeric-speech-contracts.js";
 import type { BoundaryReviewClient, ReadBoundaryAudioResult } from "../shared/boundary-review-contracts.js";
 /**
  * Typed API client for the local React operator shell.
@@ -132,6 +134,9 @@ export interface ShellApiClient extends BoundaryReviewClient {
   readNumericSpeech(projectId: string, options?: { readonly signal?: AbortSignal }): Promise<ReadNumericSpeechResult>;
   setNumericPronunciation(projectId: string, body: SetNumericPronunciationRequestBody, options?: { readonly signal?: AbortSignal }): Promise<MutateNumericSpeechResult>;
   revokeNumericPronunciation(projectId: string, body: RevokeNumericPronunciationRequestBody, options?: { readonly signal?: AbortSignal }): Promise<MutateNumericSpeechResult>;
+  readNumericSpeechPreparation(projectId: string, options?: { readonly signal?: AbortSignal }): Promise<ReadNumericSpeechPreparationResult>;
+  saveNumericSpeechReviewBatch(projectId: string, body: SaveNumericSpeechReviewBatchRequestBody, options?: { readonly signal?: AbortSignal }): Promise<SaveNumericSpeechReviewBatchResult>;
+  revokeNumericSpeechReview(projectId: string, body: RevokeNumericSpeechReviewRequestBody, options?: { readonly signal?: AbortSignal }): Promise<RevokeNumericSpeechReviewResult>;
   readNumericPronunciationPreview(projectId: string, input: { readonly expressionId: string; readonly binding: string }, options?: { readonly signal?: AbortSignal }): Promise<ReadNumericPronunciationPreviewResult>;
 
   /** Optional for older injected shell clients; production always provides image routes. */
@@ -437,6 +442,12 @@ export function createShellApiClient(options: ShellApiClientOptions = {}): Shell
     readNumericSpeech: (projectId, options) => request(fetchImpl, baseUrl, numericRoute(projectId), { signal: options?.signal }),
     setNumericPronunciation: (projectId, body, options) => request(fetchImpl, baseUrl, numericRoute(projectId), { method: "POST", body, signal: options?.signal }),
     revokeNumericPronunciation: (projectId, body, options) => request(fetchImpl, baseUrl, numericRoute(projectId), { method: "DELETE", body, signal: options?.signal }),
+    readNumericSpeechPreparation: (projectId, options) =>
+      request(fetchImpl, baseUrl, `${numericRoute(projectId)}/preparation`, { signal: options?.signal }),
+    saveNumericSpeechReviewBatch: (projectId, body, options) =>
+      request(fetchImpl, baseUrl, `${numericRoute(projectId)}/preparation`, { method: "POST", body, signal: options?.signal }),
+    revokeNumericSpeechReview: (projectId, body, options) =>
+      request(fetchImpl, baseUrl, `${numericRoute(projectId)}/preparation`, { method: "DELETE", body, signal: options?.signal }),
     readNumericPronunciationPreview: async (projectId, input, options) => {
       const route = `${numericRoute(projectId)}/preview?${new URLSearchParams(input)}`;
       const response = await fetchImpl(`${baseUrl}${route}`, { signal: options?.signal });
