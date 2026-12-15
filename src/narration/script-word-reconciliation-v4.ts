@@ -52,6 +52,7 @@ export function reconcileScriptSpeechTimingV4(input: ScriptSpeechTimingInput, op
   readonly lookPastNumericEquivalences: boolean;
   readonly combineNearbyConflicts: boolean;
   readonly inferSentenceBreaks?: boolean;
+  readonly windowed?: boolean;
 }): ReconcileScriptSpeechTimingResult {
   const numericInterpretations = Object.fromEntries(input.approvedSegments.map(segment => {
     const expressions = parseNumericSpeech(segment.text, { policy: NUMERIC_SPEECH_POLICY, sourceId: segment.segmentId }).expressions;
@@ -72,6 +73,7 @@ export function reconcileScriptSpeechTimingV4(input: ScriptSpeechTimingInput, op
   }));
   const result = reconcileScriptSpeechTimingV3(input, { ...options, numericPolicy: NUMERIC_SPEECH_POLICY, numericInterpretations, reviewedMappings });
   if (result.status === "blocked") return { ...result, issues: result.issues.map(issue => {
+    if (issue.partitionFailure) return issue;
     const source = input.approvedSegments.find(s => s.segmentId === issue.segmentId);
     const conflict = issue.conflict;
     if (!source || !conflict) return issue;

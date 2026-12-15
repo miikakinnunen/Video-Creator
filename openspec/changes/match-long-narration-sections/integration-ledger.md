@@ -10,23 +10,23 @@
 <a id="icl-1"></a>
 #### ICL-1: Long-section matching reaches caption publication and Narration recovery
 
-Status: Open
+Status: In progress
 Project row: PIL-86
 Source: [Design decisions](design.md#decisions) and [runtime publication tasks](tasks.md#2-runtime-publication-and-narration-recovery)
 Needed by: `match-long-narration-sections`
 Required closure:
 - Carry the bounded result or localized failure through default startup, timing generation, reuse-current, the typed client and mounted Narration. Preserve the existing review workflow, exact source checks and atomic publication.
 Verification:
-- Planned, unexecuted. Exercise fresh and cached timing through the normal routes and UI, show scoped recovery, assert zero synthesis and alignment calls on cached refresh, and replay the Book of Enoch case on an isolated copy in tasks 2.1, 2.2 and 3.2.
+- [Bounded matching](evidence/phase-1.md#task-12) is verified at the matcher boundary. Tasks 2.1, 2.2 and 3.2 own runtime and project replay verification.
 
 <a id="icl-2"></a>
 #### ICL-2: Long-section caption proof reaches exports and timeline verification
 
-Status: Open
+Status: In progress
 Project row: PIL-87
 Source: [Source-bound publication and replay](design.md#keep-publication-and-replay-source-bound)
 Needed by: `match-long-narration-sections`
 Required closure:
 - Enable existing source JSON/SRT/VTT and timeline consumers to validate the current windowed result after restart with exact original word identities, timings and grouped speech evidence. Preserve short-section outputs, historic reads, downstream freshness and independent verification gates.
 Verification:
-- Planned, unexecuted. Use the long publishing fixture, changed-source and invalid-proof controls, and the short-section regression baselines in tasks 1.3, 3.1 and 3.3.
+- [Versioned source replay](evidence/phase-1.md#task-13) verifies retained measurements, tampered proof rejection and historical replay. Tasks 3.1 and 3.3 own default export and timeline verification.

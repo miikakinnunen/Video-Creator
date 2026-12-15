@@ -8,6 +8,7 @@ import { reconcileScriptSpeechTimingV3 } from "./script-word-reconciliation-v3.j
 import { hashSpeechTiming } from "./speech-timing.js";
 import { reconcileScriptSpeechTimingV4 } from "./script-word-reconciliation-v4.js";
 import type { CaptionWordingAcceptance } from "./caption-wording-acceptance.js";
+import type { PartitionFailureReason } from "./caption-correspondence-windows.js";
 
 export interface ScriptSpeechTimingInput {
   readonly timing: SpeechTimingFile;
@@ -24,24 +25,29 @@ export interface ScriptSpeechTimingInput {
 }
 export type ReconcileScriptSpeechTimingResult =
   | { readonly status: "resolved"; readonly timing: SpeechTimingFile; readonly segments: readonly SpeechTimingSegment[]; readonly effectiveSegments?: readonly EffectiveCaptionSegment[] }
-  | { readonly status: "blocked"; readonly issues: readonly (NumericSpeechIssueDetails & { readonly code?: NumericSpeechIssueCode; readonly segmentId?: string; readonly message: string; readonly conflict?: CaptionCorrespondenceConflict })[] };
+  | { readonly status: "blocked"; readonly issues: readonly (NumericSpeechIssueDetails & { readonly code?: NumericSpeechIssueCode; readonly segmentId?: string; readonly message: string; readonly conflict?: CaptionCorrespondenceConflict;
+    readonly partitionFailure?: PartitionFailureReason })[] };
 
 const blocked = (segmentId: string | undefined, detail: string): ReconcileScriptSpeechTimingResult => ({
   status: "blocked", issues: [{ segmentId, message: `${detail} Review approved text and measured alignment; refresh source captions from current alignment or regenerate unsafe alignment.` }]
 });
 
 /** Explicit generation uses current policy; persisted reads dispatch frozen policies. */
-export function reconcileScriptSpeechTiming(input: ScriptSpeechTimingInput): ReconcileScriptSpeechTimingResult {
+export function reconcileScriptSpeechTiming(input: ScriptSpeechTimingInput, options: { readonly windowed?: boolean } = {}): ReconcileScriptSpeechTimingResult {
   return input.numericSpeech ? reconcileScriptSpeechTimingV4(input, {
+    ...options,
     bundleMeasuredSubstitutions: true, lookPastNumericEquivalences: true, combineNearbyConflicts: true, inferSentenceBreaks: true
-  }) : reconcileScriptSpeechTimingV3(input, { bundleMeasuredSubstitutions: true, combineNearbyConflicts: true, inferSentenceBreaks: true });
+  }) : reconcileScriptSpeechTimingV3(input, { ...options, bundleMeasuredSubstitutions: true, combineNearbyConflicts: true, inferSentenceBreaks: true });
 }
 
 /** Validates persisted provenance against raw timing/current approved text before applying it. */
 export function resolveReconciledSpeechTiming(input: ScriptSpeechTimingInput): ReconcileScriptSpeechTimingResult {
   const envelope = input.timing.reconciliation;
+  const windowed = envelope && envelope.schemaVersion !== 1 ? envelope.windowedCorrespondence : undefined;
+  if (windowed !== undefined && windowed?.schemaVersion !== 1) return blocked(undefined, "Unsupported windowed caption correspondence proof.");
   if (envelope?.schemaVersion === 3 && envelope.algorithmVersion === 4) {
     const result = reconcileScriptSpeechTimingV4(input, {
+      windowed: windowed !== undefined,
       bundleMeasuredSubstitutions: envelope.policy?.bundledSubstitutionSupport === "whole-measured-word-v1",
       lookPastNumericEquivalences: envelope.policy?.numericAnchorContext === "verified-expression-v1",
       combineNearbyConflicts: envelope.policy?.nearbyConflictSupport === "exact-connector-v1",
@@ -54,6 +60,7 @@ export function resolveReconciledSpeechTiming(input: ScriptSpeechTimingInput): R
   }
   if (envelope?.schemaVersion === 2 && envelope.algorithmVersion === 3) {
     const result = reconcileScriptSpeechTimingV3(input, {
+      windowed: windowed !== undefined,
       bundleMissingArticles: envelope.policy?.missingArticleSupport === "following-measured-word-v1",
       bundleMeasuredSubstitutions: envelope.policy?.bundledSubstitutionSupport === "whole-measured-word-v1",
       combineNearbyConflicts: envelope.policy?.nearbyConflictSupport === "exact-connector-v1",

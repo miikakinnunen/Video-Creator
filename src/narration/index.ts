@@ -336,6 +336,15 @@ export interface AnchoredSpeechTimingReconciliation {
   readonly corrections: readonly SpeechTimingCorrection[];
   readonly replacements: readonly AnchoredCaptionReplacement[];
   readonly effectiveSegments: readonly EffectiveCaptionSegment[];
+  /** Present only when generation used bounded correspondence. Replay must independently derive the same seams. */
+  readonly windowedCorrespondence?: {
+    readonly schemaVersion: 1;
+    readonly sections: readonly (import("./caption-correspondence-windows.js").CaptionWindowProof & {
+      readonly segmentId: string;
+      /** Hash of the exact source-bound wording decisions applied in this section. */
+      readonly wordingReviewHash?: string;
+    })[];
+  };
 }
 
 /** Numeric successor retains original anchored support and records separately
