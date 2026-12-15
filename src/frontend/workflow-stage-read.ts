@@ -21,7 +21,8 @@ export async function observeStageData(
       clearTimeout(timer);
     }
   }
-  const lightRead = stageId === "sources" || stageId === "research_brief" || stageId === "script" || stageId === "narration_subtitles";
+  // Narration verifies audio and alignment files, which can be large on long projects.
+  const lightRead = stageId === "sources" || stageId === "research_brief" || stageId === "script";
   const budgetMs = lightRead ? lightWorkflowReadBudgetMs : inspectionWorkflowReadBudgetMs;
   return readWithDeadline(signal => loadStageData(apiClient, projectId, stageId, packageTaskId, signal),
     lifetime, budgetMs, { delayMs: workflowReadDelayMs, onDelayed });

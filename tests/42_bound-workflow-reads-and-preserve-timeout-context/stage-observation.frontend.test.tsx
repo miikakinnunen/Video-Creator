@@ -4,6 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { App } from "../../src/frontend/App.js";
 import { createShellApiClient, type ShellApiClient } from "../../src/frontend/api-client.js";
 import { inspectionWorkflowReadBudgetMs, lightWorkflowReadBudgetMs, workflowReadDelayMs } from "../../src/frontend/read-with-deadline.js";
+import { composeNarrationStage } from "../../src/narration/narration-stage.js";
 import type { ShellDashboardDto } from "../../src/shared/index.js";
 
 afterEach(() => {
@@ -65,6 +66,25 @@ it("reports a slow stage entry and clears it when evidence arrives before the de
   expect(screen.queryByText(/still checking/i)).toBeNull();
   expect(screen.getByText("Current source evidence")).toBeTruthy();
   expect(screen.getByRole<HTMLButtonElement>("button", { name: "Refresh Sources" }).disabled).toBe(false);
+});
+
+it("enables cached caption refresh when Narration audio verification exceeds the editorial read budget", async () => {
+  const preview = deferred<Awaited<ReturnType<ShellApiClient["readNarrationPreview"]>>>();
+  const readNarrationPreview = vi.fn<ShellApiClient["readNarrationPreview"]>().mockReturnValue(preview.promise);
+  const stage = composeNarrationStage({
+    projectId: "one",
+    segments: [{ segmentId: "script-context", sourceLabel: "Context", textPreview: "Ethiopic",
+      status: "generated", audioValidity: "verified", warnings: [] }],
+    timing: { status: "missing", cueCount: 0 },
+    artifacts: [],
+    issues: [{ code: "caption-correspondence-unresolved", message: "Caption wording review is saved." }],
+    warnings: [],
+  });
+  await mount({ openProject: async () => dashboard("Project One", "narration_subtitles"), readNarrationPreview });
+  await advance(lightWorkflowReadBudgetMs + 1);
+  expect(readNarrationPreview.mock.calls[0]?.[1]?.signal?.aborted).toBe(false);
+  await act(async () => { preview.resolve({ status: "ready", segments: stage.segments, warnings: [], stage }); });
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Refresh captions from existing alignment" }).disabled).toBe(false);
 });
 
 it("applies a refreshed dashboard while stage evidence stalls, then retries just the stage", async () => {

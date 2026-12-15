@@ -93,6 +93,8 @@ local integration closure ledgers to relevant records here.
 | PIL-83 | Closed | Narration phrase reviews must survive compatible editorial approvals | `review-narration-phrase-grouping` | archive |
 | PIL-84 | Closed | Batch phrase review must reach the default Narration workflow without interleaved approvals | `review-narration-phrase-grouping` | archive |
 | PIL-85 | Closed | Confirmed groupings must reach approved synthesis, captions and timeline verification | `review-narration-phrase-grouping` | archive |
+| PIL-86 | Open | Long-section matching reaches caption publication and Narration recovery | `match-long-narration-sections` | active |
+| PIL-87 | Open | Long-section caption proof reaches exports and timeline verification | `match-long-narration-sections` | active |
 
 <a id="pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline"></a>
 PIL-38 is Closed; its full record and current proof are in the [project archive](integration-ledger-closed.md#pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline).
@@ -246,3 +248,25 @@ PIL-79 is Closed. [Current closure and proof](integration-ledger-closed.md#pil-7
 
 <a id="pil-80"></a>
 PIL-80 is Closed. [Current closure and proof](integration-ledger-closed.md#pil-80).
+
+## PIL-86: Long-section matching reaches caption publication and Narration recovery
+
+Status: Open
+Introduced by: `match-long-narration-sections` proposal
+Needed by: `match-long-narration-sections`
+Change record: [ICL-1](../openspec/changes/match-long-narration-sections/integration-ledger.md#icl-1)
+Required closure:
+- Carry bounded correspondence and localized failures through current timing generation, cached refresh, default routes and mounted Narration. Keep source checks, approval bindings, caption review and atomic publication in force.
+Verification:
+- Planned, unexecuted. Verify fresh and cached runtime paths, zero model calls during cached refresh, operator recovery and the isolated Book of Enoch replay.
+
+## PIL-87: Long-section caption proof reaches exports and timeline verification
+
+Status: Open
+Introduced by: `match-long-narration-sections` proposal
+Needed by: `match-long-narration-sections`
+Change record: [ICL-2](../openspec/changes/match-long-narration-sections/integration-ledger.md#icl-2)
+Required closure:
+- Consume and validate long-section evidence from the existing subtitle exports and production timeline after restart, retaining original measurements, grouped speech, historic proof behavior and current downstream freshness.
+Verification:
+- Planned, unexecuted. Run long-fixture publication and timeline tests, stale or invalid proof controls and unchanged short-section regression tests.

@@ -143,7 +143,7 @@ describe("paced narration workflow through startup, typed client and mounted UI"
         () => expect(summary().getByText("Scene pacing is blocked.")).toBeTruthy(),
         { timeout: 10_000 },
       );
-      expect(summary().getByText("Scene: scene-1")).toBeTruthy();
+      expect(summary().getByText("Scene:", { selector: "strong" }).parentElement?.textContent).toBe("Scene: scene-1");
       const failed = f.requests
         .filter((r) => r.url.endsWith("/narration/timeline"))
         .at(-1)!;

@@ -8,7 +8,7 @@ import type { NumericSpeechPreparationState, SaveNumericSpeechReviewBatchResult 
 import { NUMERIC_SPEECH_POLICY, parseNumericSpeech, reviewRejectedNumericPhrase } from "../../src/shared/numeric-speech.js";
 
 const hook = "They counted fifty-two seven-day weeks. The first seven weeks were quiet.";
-const context = "At that point the account changes.";
+const context = "At that point the account changes. In the usual chapter numbering, there are a hundred and eight chapters.";
 
 afterEach(cleanup);
 
@@ -57,7 +57,7 @@ async function press(user: ReturnType<typeof userEvent.setup>, control: HTMLElem
 async function stageGrouping(user: ReturnType<typeof userEvent.setup>, name: string) {
   const row = within(await screen.findByRole("group", { name }));
   await press(user, row.getByRole("button", { name: "Review phrase" }));
-  await press(user, row.getByRole("button", { name: "Use wording as written" }));
+  await press(user, row.getByRole("button", { name: "Add phrase to batch" }));
 }
 
 it("reviews via keyboard, previews exact grouping, and keeps an unsubmitted draft after a committed batch and failed workflow read", async () => {
@@ -73,27 +73,38 @@ it("reviews via keyboard, previews exact grouping, and keeps an unsubmitted draf
   const { rerender } = render(<NumericSpeechPanel {...props} />);
 
   expect(await screen.findByText("Script approval is pending. You can save reviews now.")).toBeTruthy();
+  const chapters = within(await screen.findByRole("group", { name: "Review hundred and eight" }));
+  await press(user, chapters.getByRole("button", { name: "Review phrase" }));
+  expect(chapters.getByText("How the app interpreted the highlighted phrase", { selector: "dt" })).toBeTruthy();
+  expect(chapters.getByText("A count of 108 chapters")).toBeTruthy();
+  expect(chapters.getByRole("status", { name: "Spoken preview" }).textContent).toBe("a hundred and eight chapters");
   const modifier = within(await screen.findByRole("group", { name: "Review fifty-two seven" }));
   await press(user, modifier.getByRole("button", { name: "Review phrase" }));
+  expect(modifier.getByText("Script context")).toBeTruthy();
+  expect(modifier.getByText("fifty-two seven-day weeks", { selector: "mark" })).toBeTruthy();
+  expect(modifier.getByRole("status", { name: "Spoken preview" }).textContent).toBe("fifty-two seven-day weeks");
+  await user.click(modifier.getByText("Adjust highlighted words"));
   const start = modifier.getByRole("combobox", { name: "Start word" });
   await user.selectOptions(start, within(start).getByRole("option", { name: "counted" }));
-  expect((modifier.getByRole("button", { name: "Use wording as written" }) as HTMLButtonElement).disabled).toBe(true);
-  await user.selectOptions(start, within(start).getByRole("option", { name: "fifty-two" }));
-  expect(modifier.getByText("fifty-two seven-day weeks", { selector: "output" })).toBeTruthy();
-  expect(modifier.getByText(/52 weeks.*7-day/)).toBeTruthy();
-  await press(user, modifier.getByRole("button", { name: "Use wording as written" }));
+  expect((modifier.getByRole("button", { name: "Add phrase to batch" }) as HTMLButtonElement).disabled).toBe(true);
+  expect(modifier.queryByRole("status", { name: "Spoken preview" })).toBeNull();
+  await press(user, modifier.getByRole("button", { name: "Restore suggested phrase" }));
+  expect(modifier.getByRole("status", { name: "Spoken preview" }).textContent).toBe("fifty-two seven-day weeks");
+  expect(modifier.getByText("52 weeks, each with 7 days")).toBeTruthy();
+  await press(user, modifier.getByRole("button", { name: "Add phrase to batch" }));
+  expect(screen.getByRole("checkbox", { name: "Include fifty-two seven-day weeks" })).toBeTruthy();
   await stageGrouping(user, "Review first seven");
 
   const point = within(screen.getByRole("group", { name: "Review point" }));
   await press(user, point.getByRole("button", { name: "Add to batch" }));
-  const remaining = screen.getByRole("checkbox", { name: "Include first seven" });
+  const remaining = screen.getByRole("checkbox", { name: "Include first seven weeks" });
   await user.click(remaining);
   await press(user, screen.getByRole("button", { name: "Save 2 reviews" }));
 
   expect(await screen.findByText(/2 reviews saved/)).toBeTruthy();
   expect(screen.getByText("Current workflow readiness could not be checked.")).toBeTruthy();
   expect(screen.getByRole("group", { name: "Review first seven" })).toBeTruthy();
-  expect((screen.getByRole("checkbox", { name: "Include first seven" }) as HTMLInputElement).checked).toBe(false);
+  expect((screen.getByRole("checkbox", { name: "Include first seven weeks" }) as HTMLInputElement).checked).toBe(false);
   expect(saveNumericSpeechReviewBatch).toHaveBeenCalledWith("project-a", expect.objectContaining({ expectedRevision: 0,
     snapshotToken: initial.snapshot.snapshotToken, items: [
       expect.objectContaining({ choice: expect.objectContaining({ kind: "grouped" }) }),
@@ -138,5 +149,5 @@ it("retains a staged review across conflict and a new approval snapshot, and ign
   expect(screen.queryByText(/review saved/)).toBeNull();
   expect(props.onChanged).not.toHaveBeenCalled();
   expect(await screen.findByRole("group", { name: "Review first seven" })).toBeTruthy();
-  expect(screen.queryByRole("checkbox", { name: "Include first seven" })).toBeNull();
+  expect(screen.queryByRole("checkbox", { name: "Include first seven weeks" })).toBeNull();
 });

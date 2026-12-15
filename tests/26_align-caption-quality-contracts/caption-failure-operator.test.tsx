@@ -45,14 +45,14 @@ describe("caption failure operator guidance", () => {
     })} />);
     await openNarrationTab();
     expect(await screen.findByText("Subtitle generation is blocked.")).toBeTruthy();
-    expect(screen.getByText("Segment: hook")).toBeTruthy();
-    expect(screen.getByText("Cue: cue-hook-1")).toBeTruthy();
+    expect(screen.getByText("Segment:", { selector: "strong" }).parentElement?.textContent).toBe("Segment: hook");
+    expect(screen.getByText("Cue:", { selector: "strong" }).parentElement?.textContent).toBe("Cue: cue-hook-1");
     expect(screen.getByText(issue.remediation)).toBeTruthy();
     expect(screen.getByText("Earlier successful action: Regenerate segment (hook) at 2026-10-21T08:00:00Z.")).toBeTruthy();
     expect(screen.getByText("An unchanged timing retry may repeat this failure. Review the constraint and remediation before retrying.")).toBeTruthy();
     if (withSeconds) {
-      expect(screen.getByText("Available display time: at most 0.2 seconds.")).toBeTruthy();
-      expect(screen.getByText("Required display time: 0.4 seconds.")).toBeTruthy();
+      expect(screen.getByText("at most 0.2 seconds.", { selector: "p" })).toBeTruthy();
+      expect(screen.getByText("0.4 seconds.", { selector: "p" })).toBeTruthy();
     } else {
       expect(screen.queryByText(/Available display time|Required display time/)).toBeNull();
     }

@@ -74,13 +74,13 @@ describe("inspectable automatic caption replacements", () => {
       await waitFor(() => {
         expect(screen.getByRole("button", { name: "Refresh Narration & Subtitles" })).toHaveProperty("disabled", false);
       });
-      expect(await summary.findByText("Observed: not")).toBeTruthy();
-      expect(within(summary.getByText("Observed: not").closest("div")!).getByText("Approved: bright and")).toBeTruthy();
+      const observed = await summary.findByText("not", { selector: "p" });
+      const blocker = within(observed.closest("article")!);
+      expect(blocker.getByText("Approved:", { selector: "strong" }).parentElement?.textContent).toBe("Approved: bright and");
       expect(summary.getByText(/Original anchors:/)).toBeTruthy();
       expect(summary.getByText(/Earlier successful action:/)).toBeTruthy();
       expect(summary.queryByText(/^Generate timing succeeded/)).toBeNull();
-      expect(screen.getAllByText("Observed: not")).toHaveLength(1);
-      const blocker = within(summary.getByText("Observed: not").closest("div")!);
+      expect(screen.getAllByText("not", { selector: "p" })).toHaveLength(1);
       expect(blocker.queryByRole("button", { name: "Accept approved wording" })).toBeNull();
       const protectedIssue = (await f.client.readNarrationPreview(f.projectId)).stage?.issues
         .find(issue => issue.conflict?.observedText === "not");
@@ -105,8 +105,7 @@ describe("inspectable automatic caption replacements", () => {
       await f.restart();
       const reloaded = await mount();
       expect(await reloaded.findByText("Next action: Review caption failure")).toBeTruthy();
-      expect(reloaded.getByText("Observed: not")).toBeTruthy();
-      expect(within(reloaded.getByText("Observed: not").closest("div")!).getByRole("button", { name: "Listen to original audio" })).toBeTruthy();
+      expect(within(reloaded.getByText("not", { selector: "p" }).closest("article")!).getByRole("button", { name: "Listen to original audio" })).toBeTruthy();
       expect([f.audioCalls, f.alignmentCalls]).toEqual(calls);
       if (previewId && blockedPreviewId) {
         await f.client.regenerateNarrationSegment(f.projectId, raw.segments[0].segmentId);
@@ -147,8 +146,8 @@ it("saves a listening-confirmed caption mismatch and publishes it from original 
     view = render(<App apiClient={f.client} />);
     fireEvent.click(await findProjectResumeButton("Caption service verification"));
     fireEvent.click(await findWorkflowTab("Narration & Subtitles"));
-    const approved = await screen.findByText("Approved: creates");
-    const blocker = within(approved.closest("div")!);
+    const approved = await screen.findByText("creates", { selector: "p" });
+    const blocker = within(approved.closest("article")!);
     const accept = blocker.getByRole("button", { name: "Accept approved wording" });
     expect(accept).toHaveProperty("disabled", true);
     fireEvent.click(blocker.getByRole("button", { name: "Listen to original audio" }));
@@ -213,8 +212,8 @@ it.each([
     view = render(<App apiClient={f.client} />);
     fireEvent.click(await findProjectResumeButton("Caption service verification"));
     fireEvent.click(await findWorkflowTab("Narration & Subtitles"));
-    const observed = await screen.findByText(`Observed: ${recognized}`);
-    const blocker = within(observed.closest("div")!);
+    const observed = await screen.findByText(recognized, { selector: "p" });
+    const blocker = within(observed.closest("article")!);
     const confirm = blocker.getByRole("button", { name: "Confirm equivalent number" });
     expect(confirm).toHaveProperty("disabled", true);
     fireEvent.click(blocker.getByRole("button", { name: "Listen to original audio" }));

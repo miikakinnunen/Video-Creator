@@ -218,11 +218,12 @@ interface RowProps {
 }
 function PreparationRow(props: RowProps) {
   const { expression, segmentId, text, options, stage, disabled, onEditorialRecovery } = props;
-  const enqueue = (choice: NumericSpeechReviewChoice) => stage({ segmentId, expressionId: expression.expressionId, choice }, text, expression.text);
+  const enqueue: Enqueue = (choice, label = expression.text) =>
+    stage({ segmentId, expressionId: expression.expressionId, choice }, text, label);
   const context = options?.grouping?.context;
   const destination = options?.editorialRecovery;
   return <fieldset aria-label={`Review ${expression.text}`} className="vc-numeric-expression vc-numeric-expression--required" disabled={disabled}>
-    <legend>{expression.text}</legend>
+    <legend>{options?.grouping?.suggestion ? "Flagged fragment: " : ""}{expression.text}</legend>
     {options?.grouping?.suggestion ? <GroupingEditor {...props} suggestion={options.grouping.suggestion} enqueue={enqueue} />
       : options?.reviewedWording ? <>
         {context && <p>{text.slice(context.range.start, expression.range.start)}<mark>{expression.text}</mark>{text.slice(expression.range.end, context.range.end)}</p>}
@@ -240,7 +241,7 @@ function PreparationRow(props: RowProps) {
   </fieldset>;
 }
 
-type Enqueue = (choice: NumericSpeechReviewChoice) => void;
+type Enqueue = (choice: NumericSpeechReviewChoice, label?: string) => void;
 
 function GroupingEditor({ expression, text, options, suggestion, enqueue }: RowProps & {
   suggestion: NonNullable<NonNullable<NumericSpeechPreparationReviewOptions["grouping"]>["suggestion"]>;
@@ -259,35 +260,52 @@ function GroupingEditor({ expression, text, options, suggestion, enqueue }: RowP
   const phrase = selected.start === suggestion.range.start && selected.end === suggestion.range.end ? suggestion : undefined;
 
   return <>
-    <p>{text.slice(range.start, selected.start)}<mark>{text.slice(selected.start, selected.end)}</mark>{text.slice(selected.end, range.end)}</p>
+    <dl className="vc-phrase-review-values">
+      <dt>Script context</dt>
+      <dd>{text.slice(range.start, selected.start)}<mark>{text.slice(selected.start, selected.end)}</mark>{text.slice(selected.end, range.end)}</dd>
+    </dl>
     <button type="button" aria-expanded={open} aria-controls={`grouping-${expression.expressionId}`}
       onClick={() => setOpen(previous => !previous)}>{open ? "Close phrase review" : "Review phrase"}</button>
     {open && <div id={`grouping-${expression.expressionId}`} className="vc-phrase-grouping">
-      <label>Start word<select value={selected.start}
-        onChange={event => setSelection({ ...selected, start: Number(event.currentTarget.value) })}>
-        {words.filter(word => word.start < selected.end).map(word => <option key={word.start} value={word.start}>{word.text}</option>)}
-      </select></label>
-      <label>End word<select value={selected.end}
-        onChange={event => setSelection({ ...selected, end: Number(event.currentTarget.value) })}>
-        {words.filter(word => word.end > selected.start).map(word => <option key={word.end} value={word.end}>{word.text}</option>)}
-      </select></label>
-      {phrase ? <>
-        <p>{groupingMeaning(phrase.grouping)}</p>
-        <p>Spoken wording <output>{phrase.spokenText}</output></p>
-      </> : <p>Select the complete phrase, including its numbers and units.</p>}
-      <button type="button" onClick={() => setSelection(undefined)}>Use suggested boundaries</button>
-      <button type="button" disabled={!phrase} onClick={() => {
-        if (phrase) enqueue({ kind: "grouped", range: phrase.range, grouping: phrase.grouping });
-      }}>Use wording as written</button>
+      {phrase ? <dl className="vc-phrase-review-values vc-phrase-review-preview">
+        <dt>How the app interpreted the highlighted phrase</dt>
+        <dd>{groupingMeaning(phrase.grouping)}</dd>
+        <dt id={`spoken-${expression.expressionId}`}>Spoken preview</dt>
+        <dd><output aria-labelledby={`spoken-${expression.expressionId}`}>{phrase.spokenText}</output></dd>
+      </dl> : <p role="status">This selection can’t be confirmed. Restore the suggested phrase to continue.</p>}
+      <button className="vc-primary-action" type="button" disabled={!phrase} onClick={() => {
+        if (phrase) enqueue({ kind: "grouped", range: phrase.range, grouping: phrase.grouping }, phrase.spokenText);
+      }}>Add phrase to batch</button>
+      <p className="vc-phrase-review-help">Save the batch to use these exact words for new narration.</p>
+      <details className="vc-phrase-review-boundaries">
+        <summary>Adjust highlighted words</summary>
+        <p className="vc-phrase-review-help">The app can confirm the complete suggested phrase.</p>
+        <div className="vc-phrase-review-word-controls">
+          <label>Start word<select value={selected.start}
+            onChange={event => setSelection({ ...selected, start: Number(event.currentTarget.value) })}>
+            {words.filter(word => word.start < selected.end).map(word => <option key={word.start} value={word.start}>{word.text}</option>)}
+          </select></label>
+          <label>End word<select value={selected.end}
+            onChange={event => setSelection({ ...selected, end: Number(event.currentTarget.value) })}>
+            {words.filter(word => word.end > selected.start).map(word => <option key={word.end} value={word.end}>{word.text}</option>)}
+          </select></label>
+        </div>
+        <button type="button" onClick={() => setSelection(undefined)}>Restore suggested phrase</button>
+      </details>
     </div>}
   </>;
 }
 
 function groupingMeaning(grouping: NumericPhraseGrouping) {
   switch (grouping.kind) {
-    case "count-with-modifier": return `${grouping.count} ${grouping.countedUnit} with a ${grouping.modifier.count}-${grouping.modifier.unit} modifier`;
-    case "ordinal-with-count": return `Ordinal ${grouping.ordinal} selects the leading ${grouping.count} ${grouping.countedUnit}`;
-    case "cardinal-with-article": return `A complete cardinal of ${grouping.count}${grouping.countedUnit ? ` ${grouping.countedUnit}` : ""}`;
+    case "count-with-modifier": {
+      const { count, unit } = grouping.modifier;
+      const pluralUnit = unit === "foot" ? "feet" : unit === "inch" ? "inches" : `${unit}s`;
+      return `${grouping.count} ${grouping.countedUnit}, each with ${count} ${count === "1" ? unit : pluralUnit}`;
+    }
+    case "ordinal-with-count": return grouping.ordinal === "1" ? `The first ${grouping.count} ${grouping.countedUnit} in the sequence`
+      : `A group of ${grouping.count} ${grouping.countedUnit} at position ${grouping.ordinal}`;
+    case "cardinal-with-article": return grouping.countedUnit ? `A count of ${grouping.count} ${grouping.countedUnit}` : `The number ${grouping.count}`;
   }
 }
 

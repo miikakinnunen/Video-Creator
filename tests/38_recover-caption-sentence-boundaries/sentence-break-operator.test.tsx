@@ -31,14 +31,14 @@ it.each(["current", "obsolete", "ineligible", "unavailable"] as const)("handles 
     fireEvent.click(await findWorkflowTab("Narration & Subtitles"));
     const blockers = within(await screen.findByRole("region", { name: "Narration blockers" }));
     if (reply === "ineligible") {
-      expect(await blockers.findByText("Observed: Cacing")).toBeTruthy();
+      expect((await blockers.findByText("Observed:", { selector: "strong" })).parentElement?.textContent).toBe("Observed: Cacing");
       expect(blockers.queryByRole("button", { name: "Confirm wording and sentence break" })).toBeNull();
       expect(screen.getByRole("button", { name: "Retry subtitle timing" })).toBeTruthy();
       expect(screen.getByRole("button", { name: "Regenerate script-hook" })).toBeTruthy();
       return;
     }
-    expect(await blockers.findByText("Observed passage: Cacing watched the sky, one")).toBeTruthy();
-    expect(blockers.getAllByText("Proposed passage: Kaysing watched the sky. One")).toHaveLength(1);
+    expect(await blockers.findByText("Cacing watched the sky, one", { selector: "p" })).toBeTruthy();
+    expect(blockers.getAllByText("Kaysing watched the sky. One", { selector: "p" })).toHaveLength(1);
     const confirm = blockers.getByRole("button", { name: "Confirm wording and sentence break" });
     expect(confirm).toHaveProperty("disabled", true);
     expect(blockers.queryByRole("button", { name: "Accept approved wording" })).toBeNull();

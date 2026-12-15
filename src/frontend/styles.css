@@ -1255,6 +1255,32 @@ article {
   background: var(--vc-color-warning-surface);
 }
 
+.vc-narration-blocker,
+.vc-narration-blocker__comparison {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--vc-space-2);
+}
+
+.vc-narration-blocker + .vc-narration-blocker {
+  border-block-start: 1px solid var(--vc-color-border-strong);
+  padding-block-start: var(--vc-space-3);
+}
+
+.vc-narration-blocker > p,
+.vc-narration-blocker__comparison > p {
+  margin: 0;
+}
+
+.vc-narration-blocker__message { font-weight: 600; }
+
+.vc-narration-blocker__comparison {
+  padding: var(--vc-space-2) var(--vc-space-3);
+  border: 1px solid var(--vc-color-border);
+  border-radius: var(--vc-radius-control);
+  background: var(--vc-color-surface);
+}
+
 .vc-stage-workspace :is(h2, h3) {
   margin: 0;
   font: 500 1.5rem/1.2 var(--vc-font-display);
@@ -1664,6 +1690,22 @@ pre {
 .vc-numeric-expression p, .vc-numeric-speech article p { white-space: pre-wrap; }
 .vc-phrase-grouping { display: grid; min-width: 0; gap: .65rem; }
 .vc-phrase-grouping label { display: grid; min-width: 0; gap: .25rem; }
+.vc-phrase-review-values { margin: 0; }
+.vc-phrase-review-values dt { font-weight: 700; }
+.vc-phrase-review-values dd { margin: .25rem 0 0; white-space: pre-wrap; }
+.vc-phrase-review-values dd + dt { margin-block-start: .75rem; }
+.vc-phrase-review-preview {
+  padding: .75rem;
+  border: 1px solid var(--vc-color-accent-border);
+  border-radius: var(--vc-radius-control);
+  background: var(--vc-color-accent-surface);
+}
+.vc-phrase-review-preview output { font-weight: 700; }
+.vc-phrase-review-help { margin: 0; color: var(--vc-color-text-muted); }
+.vc-phrase-review-boundaries { border-block-start: 1px solid var(--vc-color-border); padding-block-start: .65rem; }
+.vc-phrase-review-boundaries summary { cursor: pointer; }
+.vc-phrase-review-boundaries[open] > :not(summary) { margin-block-start: .65rem; }
+.vc-phrase-review-word-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .65rem; }
 .vc-numeric-expression output { white-space: pre-wrap; }
 
 .vc-boundary-review { margin-block: var(--vc-space-4); min-width: 0; }

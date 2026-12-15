@@ -98,8 +98,8 @@ test("saves grouped speech by keyboard, preserves current approvals and retains 
     for (const [label, expected] of [["fifty-two seven", "fifty-two seven-day weeks"], ["first seven", "first seven weeks"]]) {
       const row = reviews.getByRole("group", { name: `Review ${label}`, exact: true });
       await press(row.getByRole("button", { name: "Review phrase" }));
-      await expect(row.locator("output")).toHaveText(expected);
-      await press(row.getByRole("button", { name: "Use wording as written" }));
+      await expect(row.getByRole("status", { name: "Spoken preview" })).toHaveText(expected);
+      await press(row.getByRole("button", { name: "Add phrase to batch" }));
     }
     const sizes = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, content: document.documentElement.scrollWidth }));
     expect(sizes.content).toBe(sizes.viewport);
@@ -192,7 +192,7 @@ test("links two ineligible phrases to their scenes and guides one approval pass 
     await expect(reviews.getByRole("region", { name: "Preparation decisions" }).getByText(/point.*saved/)).toBeVisible();
     const pendingRow = reviews.getByRole("group", { name: "Review thirty-four five", exact: true });
     await press(pendingRow.getByRole("button", { name: "Review phrase" }));
-    await press(pendingRow.getByRole("button", { name: "Use wording as written" }));
+    await press(pendingRow.getByRole("button", { name: "Add phrase to batch" }));
     await press(reviews.getByRole("button", { name: "Save 1 review" }));
     await expect(reviews.getByText("1 review saved.")).toBeVisible();
     expect(await readFile(approvals)).toEqual(originalApprovals);

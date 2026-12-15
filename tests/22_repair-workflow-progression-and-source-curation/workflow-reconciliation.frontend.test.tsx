@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import { App } from "../../src/frontend/App.js";
-import { inspectionWorkflowReadBudgetMs, lightWorkflowReadBudgetMs, workflowReadDelayMs } from "../../src/frontend/read-with-deadline.js";
+import { inspectionWorkflowReadBudgetMs, workflowReadDelayMs } from "../../src/frontend/read-with-deadline.js";
 import type { ShellApiClient } from "../../src/frontend/api-client.js";
 import { initialShellAppState, shellAppReducer, type ShellAppAction } from "../../src/frontend/app-state.js";
 import { shellStageIds, type ShellDashboardDto, type ShellStageId } from "../../src/shared/index.js";
@@ -303,7 +303,7 @@ it("retries only the stalled approval destination while keeping the confirmed ap
   vi.useFakeTimers();
   mocks.readNarrationPreview.mockImplementationOnce(() => new Promise(() => {}));
   await act(async () => { fireEvent.click(approve); });
-  await act(async () => { await vi.advanceTimersByTimeAsync(lightWorkflowReadBudgetMs); });
+  await act(async () => { await vi.advanceTimersByTimeAsync(inspectionWorkflowReadBudgetMs); });
   expect(screen.getByText("Storyboard approval saved.")).toBeTruthy();
   expect(screen.getByText(/Next stage: The browser stopped waiting/i)).toBeTruthy();
   expect(getWorkflowTab("Storyboard").getAttribute("aria-selected")).toBe("true");

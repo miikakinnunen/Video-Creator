@@ -2762,39 +2762,41 @@ function NarrationIssueDetails({ issue, apiClient, projectId }: {
   const diagnostic = issue.boundaryDiagnostic;
   const range = diagnostic?.sourceRange;
   return (
-    <div>
-      <p>{issue.message}</p>
+    <article className="vc-narration-blocker">
+      <p className="vc-narration-blocker__message">{issue.message}</p>
       {issue.boundarySceneIds ? <p>Transition from {issue.boundarySceneIds[0]} to {issue.boundarySceneIds[1]}</p>
-        : issue.boundaryId ? <p>Boundary: {issue.boundaryId}</p> : null}
+        : issue.boundaryId ? <p><strong>Boundary:</strong> {issue.boundaryId}</p> : null}
       {diagnostic?.affected.map(owner => <p key={owner.side}>
         {owner.side === "outgoing" ? "Outgoing" : "Incoming"} word in {owner.sceneId}, segment {owner.segmentId}: “{owner.effectiveText}”
       </p>)}
       {range && <p>Diagnostic source range in {range.segmentId}, frames {range.startFrame}–{range.endFrame} (end excluded).</p>}
       {diagnostic && !issue.message.includes(diagnostic.remediation) && diagnostic.remediation !== issue.remediation
         ? <p>{diagnostic.remediation}</p> : null}
-      {issue.sceneId === undefined ? null : <p>Scene: {issue.sceneId}</p>}
-      {issue.segmentId === undefined ? null : <p>Segment: {issue.segmentId}</p>}
-      {issue.segmentIds === undefined ? null : <p>Segments: {issue.segmentIds.join(", ")}</p>}
-      {issue.cueId === undefined ? null : <p>Cue: {issue.cueId}</p>}
-      {issue.measuredDurationSeconds === undefined ? null : <p>Available display time: at most {issue.measuredDurationSeconds} seconds.</p>}
-      {issue.requiredDurationSeconds === undefined ? null : <p>Required display time: {issue.requiredDurationSeconds} seconds.</p>}
-      {issue.expectedSpokenText === undefined ? null : <p>Expected spoken wording: {issue.expectedSpokenText}</p>}
-      {issue.conflict === undefined && issue.expression && <p>Script text near the issue: {issue.expression}</p>}
+      {issue.sceneId === undefined ? null : <p><strong>Scene:</strong> {issue.sceneId}</p>}
+      {issue.segmentId === undefined ? null : <p><strong>Segment:</strong> {issue.segmentId}</p>}
+      {issue.segmentIds === undefined ? null : <p><strong>Segments:</strong> {issue.segmentIds.join(", ")}</p>}
+      {issue.cueId === undefined ? null : <p><strong>Cue:</strong> {issue.cueId}</p>}
+      {issue.measuredDurationSeconds === undefined ? null : <p><strong>Available display time:</strong> at most {issue.measuredDurationSeconds} seconds.</p>}
+      {issue.requiredDurationSeconds === undefined ? null : <p><strong>Required display time:</strong> {issue.requiredDurationSeconds} seconds.</p>}
+      {issue.expectedSpokenText === undefined ? null : <p><strong>Expected spoken wording:</strong> {issue.expectedSpokenText}</p>}
+      {issue.conflict === undefined && issue.expression && <p><strong>Script text near the issue:</strong> {issue.expression}</p>}
       {issue.conflict === undefined && issue.startSeconds !== undefined && issue.endSeconds !== undefined
-        && <p>Source support: {issue.startSeconds}–{issue.endSeconds} seconds.</p>}
+        && <p><strong>Source support:</strong> {issue.startSeconds}–{issue.endSeconds} seconds.</p>}
       {issue.conflict === undefined ? null : <>
-        {issue.sentenceBreakReview ? <>
-          <p>Observed passage: {issue.sentenceBreakReview.observedPassage}</p>
-          <p>Proposed passage: {issue.sentenceBreakReview.approvedPassage}</p>
-        </> : <>
-          <p>Observed: {issue.conflict.observedText || "(no recognized words)"}</p>
-          <p>Approved: {issue.conflict.approvedText || "(no approved words)"}</p>
-        </>}
-        <p>Reason: {issue.conflict.reason}</p>
+        <div className="vc-narration-blocker__comparison">
+          {issue.sentenceBreakReview ? <>
+            <p><strong>Observed passage:</strong> {issue.sentenceBreakReview.observedPassage}</p>
+            <p><strong>Proposed passage:</strong> {issue.sentenceBreakReview.approvedPassage}</p>
+          </> : <>
+            <p><strong>Observed:</strong> {issue.conflict.observedText || "(no recognized words)"}</p>
+            <p><strong>Approved:</strong> {issue.conflict.approvedText || "(no approved words)"}</p>
+          </>}
+        </div>
+        <p><strong>Reason:</strong> {issue.conflict.reason}</p>
         {issue.conflict.startSeconds === undefined || issue.conflict.endSeconds === undefined ? null
-          : <p>Source support: {issue.conflict.startSeconds}–{issue.conflict.endSeconds} seconds.</p>}
-        <p>Original word IDs: {issue.conflict.sourceWordIds.join(", ") || "none"}</p>
-        <p>Original anchors: {[...issue.conflict.beforeAnchors, ...issue.conflict.afterAnchors].map(a => a.wordId).join(", ") || "none"}</p>
+          : <p><strong>Source support:</strong> {issue.conflict.startSeconds}–{issue.conflict.endSeconds} seconds.</p>}
+        <p><strong>Original word IDs:</strong> {issue.conflict.sourceWordIds.join(", ") || "none"}</p>
+        <p><strong>Original anchors:</strong> {[...issue.conflict.beforeAnchors, ...issue.conflict.afterAnchors].map(a => a.wordId).join(", ") || "none"}</p>
         {issue.audioPreviewId && <CaptionWarningPlayer key={`${projectId}:${issue.audioPreviewId}`}
           apiClient={apiClient} projectId={projectId} previewId={issue.audioPreviewId} wordingReview={issue.wordingReview}
           wordingReviewKind={issue.wordingReviewKind} />}
@@ -2803,7 +2805,7 @@ function NarrationIssueDetails({ issue, apiClient, projectId }: {
         <p>Retry subtitle timing if recognition is wrong. If the speech is wrong, regenerate only the affected narration segment, then generate timing again.</p>
       </>}
       {issue.remediation === undefined ? null : <p>{issue.remediation}</p>}
-    </div>
+    </article>
   );
 }
 
