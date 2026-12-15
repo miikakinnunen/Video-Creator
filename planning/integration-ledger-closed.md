@@ -1511,16 +1511,16 @@ Verification:
 Status: Closed
 Introduced by: `review-narration-phrase-grouping` proposal
 Needed by: `review-narration-phrase-grouping`
-Change record: [ICL-1](../openspec/changes/review-narration-phrase-grouping/integration-ledger.md#icl-1)
+Change record: [ICL-1](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/integration-ledger.md#icl-1)
 Required closure:
 - Revalidate legacy and grouped new-synthesis reviews across approval and compatible source changes using exact occurrence proof. Keep historical records and existing-audio bindings intact and derive effective authority under the current approved script.
 Verification:
-- The default service graph reads exact pending preparation snapshots while the generation gate remains closed. [Task 2.1 proof](../openspec/changes/review-narration-phrase-grouping/evidence/phase-1.md#task-21)
-- Atomic persistence is verified. [Task 2.2 proof](../openspec/changes/review-narration-phrase-grouping/evidence/phase-1.md#task-22)
-- Occurrence continuity and effective approval binding are verified at the service boundary. [Task 2.3 proof](../openspec/changes/review-narration-phrase-grouping/evidence/phase-1.md#task-23)
-- Public preparation reads and mutations are verified through default startup, with exact pending approval and remaining occurrences projected. [Task 3.1 proof](../openspec/changes/review-narration-phrase-grouping/evidence/phase-2.md#task-31)
-- Grouped synthesis uses current approved authority and explicit regeneration. [Task 4.1 proof](../openspec/changes/review-narration-phrase-grouping/evidence/phase-3.md#task-41)
-- Mounted verification confirms immutable history, retained compatible reviews and targeted changed/duplicate recovery after approvals and restart. [Task 5.1 proof](../openspec/changes/review-narration-phrase-grouping/evidence/phase-3.md#task-51)
+- The default service graph reads exact pending preparation snapshots while the generation gate remains closed. [Task 2.1 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-1.md#task-21)
+- Atomic persistence is verified. [Task 2.2 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-1.md#task-22)
+- Occurrence continuity and effective approval binding are verified at the service boundary. [Task 2.3 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-1.md#task-23)
+- Public preparation reads and mutations are verified through default startup, with exact pending approval and remaining occurrences projected. [Task 3.1 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-2.md#task-31)
+- Grouped synthesis uses current approved authority and explicit regeneration. [Task 4.1 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-3.md#task-41)
+- Mounted verification confirms immutable history, retained compatible reviews and targeted changed/duplicate recovery after approvals and restart. [Task 5.1 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-3.md#task-51)
 
 <a id="pil-84"></a>
 ## PIL-84: Batch phrase review must reach the default Narration workflow without interleaved approvals
@@ -1528,16 +1528,16 @@ Verification:
 Status: Closed
 Introduced by: `review-narration-phrase-grouping` proposal
 Needed by: `review-narration-phrase-grouping`
-Change record: [ICL-2](../openspec/changes/review-narration-phrase-grouping/integration-ledger.md#icl-2)
+Change record: [ICL-2](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/integration-ledger.md#icl-2)
 Required closure:
 - Connect versioned batch review to public commands, real HTTP, the client, the mounted Narration panel and the linked editorial workflow. Preserve current editorial approvals for pronunciation-only changes and allow review while edits await a final approval pass.
 Verification:
-- The shared validator verifies bounded suggestions and exact wording. [Task 1.2 proof](../openspec/changes/review-narration-phrase-grouping/evidence/phase-1.md#task-12)
-- Atomic service-level saves and retry recovery are verified. [Task 2.2 proof](../openspec/changes/review-narration-phrase-grouping/evidence/phase-1.md#task-22)
-- Commands and typed HTTP/client return committed state independently of follow-up workflow reads. [Task 3.1 proof](../openspec/changes/review-narration-phrase-grouping/evidence/phase-2.md#task-31)
-- Mounted grouping, keyboard confirmation, draft retention and read-only refresh recovery are verified. [Task 3.2 proof](../openspec/changes/review-narration-phrase-grouping/evidence/phase-2.md#task-32)
-- Linked editing and a single pass over pending approvals preserve applicable prior decisions. [Task 3.3 proof](../openspec/changes/review-narration-phrase-grouping/evidence/phase-2.md#task-33)
-- Mounted verification confirms one grouped batch with current approvals and a separate pending-review flow with two linked edits followed by one approval pass. [Task 5.1 proof](../openspec/changes/review-narration-phrase-grouping/evidence/phase-3.md#task-51)
+- The shared validator verifies bounded suggestions and exact wording. [Task 1.2 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-1.md#task-12)
+- Atomic service-level saves and retry recovery are verified. [Task 2.2 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-1.md#task-22)
+- Commands and typed HTTP/client return committed state independently of follow-up workflow reads. [Task 3.1 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-2.md#task-31)
+- Mounted grouping, keyboard confirmation, draft retention and read-only refresh recovery are verified. [Task 3.2 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-2.md#task-32)
+- Linked editing and a single pass over pending approvals preserve applicable prior decisions. [Task 3.3 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-2.md#task-33)
+- Mounted verification confirms one grouped batch with current approvals and a separate pending-review flow with two linked edits followed by one approval pass. [Task 5.1 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-3.md#task-51)
 
 <a id="pil-85"></a>
 ## PIL-85: Confirmed groupings must reach approved synthesis, captions and timeline verification
@@ -1545,9 +1545,9 @@ Verification:
 Status: Closed
 Introduced by: `review-narration-phrase-grouping` proposal
 Needed by: `review-narration-phrase-grouping`
-Change record: [ICL-3](../openspec/changes/review-narration-phrase-grouping/integration-ledger.md#icl-3)
+Change record: [ICL-3](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/integration-ledger.md#icl-3)
 Required closure:
 - Carry the same grouped decision through the exact current approved synthesis plan, verified audio, complete measured caption mapping and production acoustic reference. Preserve downstream freshness, raw support and independent cut checks.
 Verification:
-- Default startup reaches verified grouped synthesis, measured captions and timeline from current grouped authority. The model request and evidence validation share original support, and stale or unsafe inputs block successors. [Task 4.1 proof](../openspec/changes/review-narration-phrase-grouping/evidence/phase-3.md#task-41) · [Task 4.2 proof](../openspec/changes/review-narration-phrase-grouping/evidence/phase-3.md#task-42) · [Task 4.3 proof](../openspec/changes/review-narration-phrase-grouping/evidence/phase-3.md#task-43)
-- The configured provider and recognition produced exported captions and a ready timeline from reviewed groupings. [Task 5.2 proof](../openspec/changes/review-narration-phrase-grouping/evidence/phase-3.md#task-52) [Passed full verification and final audit](../openspec/changes/review-narration-phrase-grouping/evidence/phase-3.md#final-gate).
+- Default startup reaches verified grouped synthesis, measured captions and timeline from current grouped authority. The model request and evidence validation share original support, and stale or unsafe inputs block successors. [Task 4.1 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-3.md#task-41) · [Task 4.2 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-3.md#task-42) · [Task 4.3 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-3.md#task-43)
+- The configured provider and recognition produced exported captions and a ready timeline from reviewed groupings. [Task 5.2 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-3.md#task-52) [Passed full verification and final audit](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-3.md#final-gate).

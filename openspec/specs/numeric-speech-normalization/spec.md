@@ -92,7 +92,7 @@ The system SHALL prefer compatible current listening-confirmed choices, saved au
 - **THEN** pronunciation selection cannot manufacture agreement and ordinary content/alignment recovery remains required
 
 ### Requirement: Pronunciation choices are semantic and source bound
-The system SHALL expose read/set/revoke operations with expected revision and exact expression/source binding. Set SHALL distinguish new-synthesis intent from existing-audio listening confirmation. The existing numeric-reading actions SHALL accept only supported readings or custom spoken text validated to the same numeric semantics. For new synthesis, set SHALL also support **Use wording as written** and **Set spoken wording** on an eligible rejected range without an available interpretation. An unchanged decision SHALL preserve the full range. Custom wording SHALL be nonempty and bounded and SHALL be validated against exact lexical or independently established complete constituent equivalence. Neither decision SHALL bypass an available required interpretation, change identifiable numeric meaning or accept an unsupported range with unresolved semantics and no safe unchanged comparison. Existing-audio confirmation SHALL require an available current bounded preview and explicit listening confirmation. Persisted plans/choices/history SHALL be atomic, revisioned and preserved across restart. Changing or revoking a choice SHALL invalidate dependent authority without silently changing script approval, existing audio, raw recognition or cut decisions.
+The system SHALL expose read/set/revoke operations with expected revision and exact expression/source binding. Set SHALL distinguish new-synthesis intent from existing-audio listening confirmation. New-synthesis review SHALL validate writes against the exact active script snapshot and decision revision. A valid review saved while approval is pending SHALL remain preparation until the applicable script is approved. The existing numeric-reading actions SHALL accept only supported readings or custom spoken text validated to the same numeric semantics. For new synthesis, set SHALL also support **Use wording as written** and **Set spoken wording** on an eligible rejected range without an available interpretation. An unchanged decision SHALL preserve the full range. Custom wording SHALL be nonempty and bounded and SHALL be validated against exact lexical or independently established complete constituent equivalence. Neither decision SHALL bypass an available required interpretation, change identifiable numeric meaning or accept an unsupported range with unresolved semantics and no safe unchanged comparison. Existing-audio confirmation SHALL require an available current bounded preview and explicit listening confirmation. Persisted plans/choices/history SHALL be atomic, revisioned and preserved across restart. Changing or revoking a choice SHALL invalidate dependent authority without silently changing script approval, existing audio, raw recognition or cut decisions.
 
 #### Scenario: Confirm a recording reading without editing script
 - **WHEN** an operator listens to a current preview of `1989`, chooses or enters a valid year reading and confirms it with the current revision/binding
@@ -161,7 +161,7 @@ Operation-scoped support/index reuse SHALL preserve duplicate detection, origina
 - **THEN** the service rejects the mutation with specific correction guidance and leaves the current decision and reusable artifacts intact
 
 #### Scenario: Decisions apply to one current occurrence
-- **WHEN** the same source text appears twice, the current approval or range changes, or a stale editor attempts to overwrite a newer revision
+- **WHEN** the same source text appears twice, a submitted source snapshot or range is obsolete, or a stale editor attempts to overwrite a newer revision
 - **THEN** a current decision applies only to its bound occurrence and a stale mutation reports actionable reload or review without applying elsewhere
 
 ### Requirement: Pronunciation previews are bounded and contained
@@ -174,3 +174,40 @@ The system SHALL derive browser-playable audio previews from registered current 
 #### Scenario: Source replaced or preview unavailable
 - **WHEN** preview media/support is absent, out of bounds, changed or cancelled
 - **THEN** the request fails with actionable recovery without synthesizing audio, inventing timing or saving listening confirmation
+
+### Requirement: Rejected numeric phrases can be reviewed as complete groupings
+
+The system SHALL offer bounded grouped review for rejected English numeric candidates. A review SHALL identify the complete source phrase, the grouping and the role of each constituent, and use the exact source wording for synthesis. The validator SHALL account for the complete phrase and preserve its ordered values, signs, units, qualifiers, dates, digit sequences, lexical roles and negation. It SHALL preserve the normal parser behavior for supported expressions and keep genuine ambiguity in the existing interpretation or editorial workflow.
+
+#### Scenario: Recover different kinds of valid English grouping
+- **WHEN** the operator confirms validated groupings for “fifty-two seven-day weeks,” “the first seven weeks,” or “a hundred and eight chapters”
+- **THEN** the service records, respectively, a count of fifty-two with a seven-day modifier, the first group of seven weeks, or a complete cardinal of one hundred and eight including its article
+- **AND** the same validation works for other values in the supported constructions and preserves the exact reviewed source wording
+
+#### Scenario: Reject incomplete or contradictory groupings
+- **WHEN** a submission drops a unit, absorbs a distinct supported expression, overlaps another choice, changes meaning, splits an indivisible number, leaves the allowed source boundary, or lacks a complete valid interpretation
+- **THEN** the service returns occurrence-specific recovery and retains existing decisions
+
+### Requirement: New-synthesis reviews save and survive compatible editorial transitions
+
+The system SHALL save a selected set of validated new-synthesis reviews atomically against one active script snapshot and expected decision revision. Unsubmitted blockers SHALL remain actionable. Saving SHALL preserve editorial versions and approval records and SHALL invoke neither synthesis nor recognition. New-synthesis reviews SHALL remain available for the readable active script while any required approval is pending. Generation SHALL consume the applicable reviews only with a current approved script, rebinding their effective authority to that exact approval and current occurrence.
+
+The system SHALL revalidate saved and legacy new-synthesis decisions by source lineage, exact reviewed text, uniquely established occurrence and interpretation-relevant context. It SHALL preserve immutable decision and approval history. Changed, removed, ambiguous, conflicting, superseded or revoked decisions SHALL never be silently applied to a current occurrence. Existing-audio listening decisions SHALL retain their current strict source, audio and evidence bindings.
+
+#### Scenario: Batch review remains usable with approval pending
+- **WHEN** an operator submits several validated reviews while some other blockers remain and the active script awaits approval
+- **THEN** all submitted reviews save together, the remaining blockers can still be reviewed, editorial approval state stays as it was, and the generation gate remains closed until approval
+
+#### Scenario: Reapproval retains prior valid decisions
+- **WHEN** older “point” reviews and new phrase groupings exist and the operator reapproves unchanged content or approves a revision with unrelated edits
+- **THEN** compatible reviews remain resolved after reload and restart, including uniquely identified occurrences whose offsets moved
+- **AND** generation binds them to the new current approval while retaining the original decision records
+
+#### Scenario: Changed or duplicated source needs targeted recovery
+- **WHEN** an edit changes a reviewed phrase or its meaning, removes its occurrence, or makes old-to-new ownership ambiguous
+- **THEN** the service reports the affected items separately and preserves unrelated valid reviews
+
+#### Scenario: Batch conflicts and retries preserve history
+- **WHEN** a source or revision changes, a batch includes an invalid item, or the write fails before commit
+- **THEN** none of that batch is partially applied, prior decisions remain recoverable, and reload exposes the authoritative state
+- **AND** retry after an already committed save preserves a single committed set and cannot resurrect a revoked or superseded decision

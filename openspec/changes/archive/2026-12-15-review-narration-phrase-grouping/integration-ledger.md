@@ -1,6 +1,6 @@
 # Integration Closure Ledger
 
-Project index and active records are in the [project ledger](../../../planning/integration-ledger.md).
+Project index and active records are in the [project ledger](../../../../planning/integration-ledger.md).
 
 <a id="icl-1"></a>
 #### ICL-1: Keep pronunciation decisions applicable through compatible approvals
@@ -53,6 +53,6 @@ Verification:
 
 ## Dependency and configuration audit
 
-The change has no formal `blocked-by` declaration. It consumes shipped numeric read, set, revoke and reviewed wording contracts through tasks 2.1–3.2, linked edit and approval contracts through tasks 3.3 and 5.1, and approved synthesis, measured caption refresh/export and acoustic-reference verification through tasks 4.1–5.2. Current bounded existing-audio preview and listening confirmation stay available through the shipped path. Tasks 2.1 and 2.2 require compatibility for those callers. The prior [PIL-69 through PIL-71 closures](../../../planning/integration-ledger-closed.md#pil-69) establish the predecessor behavior. The new records cover grouping, batch review and approval continuity. The audit found no unexposed prerequisite capability requiring deferral or a new owner.
+The change has no formal `blocked-by` declaration. It consumes shipped numeric read, set, revoke and reviewed wording contracts through tasks 2.1–3.2, linked edit and approval contracts through tasks 3.3 and 5.1, and approved synthesis, measured caption refresh/export and acoustic-reference verification through tasks 4.1–5.2. Current bounded existing-audio preview and listening confirmation stay available through the shipped path. Tasks 2.1 and 2.2 require compatibility for those callers. The prior [PIL-69 through PIL-71 closures](../../../../planning/integration-ledger-closed.md#pil-69) establish the predecessor behavior. The new records cover grouping, batch review and approval continuity. The audit found no unexposed prerequisite capability requiring deferral or a new owner.
 
-The proposal adds no credential, environment variable, external tool, port, feature flag, model, provider or storage service. Tasks 2.2 and 5.2 reuse the existing narration storage, setup and runtime contracts, including actionable handling of current storage and provider failures. [Current narration setup and diagnostics](../../../docs/narration-runtime.md)
+The proposal adds no credential, environment variable, external tool, port, feature flag, model, provider or storage service. Tasks 2.2 and 5.2 reuse the existing narration storage, setup and runtime contracts, including actionable handling of current storage and provider failures. [Current narration setup and diagnostics](../../../../docs/narration-runtime.md)

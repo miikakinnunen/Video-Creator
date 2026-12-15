@@ -4,7 +4,7 @@ The scanner in `src/shared/numeric-speech.ts` groups adjacent numeric pieces bef
 
 The current new-synthesis decision binding in `src/narration/numeric-speech-service.ts` includes the script approval identity, entire section text, expression ID and range. The current reader in `numeric-speech-runtime.ts` requires a current script approval. Book of Enoch's saved history includes separate approvals for versions 1, 3 and 4 and repeated “point” reviews. These bindings explain why a new approval or unrelated section edit can make a still-correct decision disappear from the active set. The reported requirement to approve all three editorial tabs between fixes still needs a baseline application reproduction. Keep that distinction in the acceptance evidence.
 
-This builds on the previous [pronunciation review design](../archive/2026-12-08-resolve-narration-pronunciation-blockers/design.md) and its [end-to-end acceptance](../archive/2026-12-08-resolve-narration-pronunciation-blockers/evidence/phase-2.md#task-41). The grouping editor and approval-cycle coverage extend that work.
+This builds on the previous [pronunciation review design](../2026-12-08-resolve-narration-pronunciation-blockers/design.md) and its [end-to-end acceptance](../2026-12-08-resolve-narration-pronunciation-blockers/evidence/phase-2.md#task-41). The grouping editor and approval-cycle coverage extend that work.
 
 ## Goals / Non-Goals
 

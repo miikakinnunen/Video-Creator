@@ -1248,7 +1248,7 @@ and SHALL NOT silently fall back to unverified cuts or source regeneration. The 
 - **THEN** the UI acknowledges the exact saved review, requests explicit regeneration and a current successor package as appropriate, and preserves the old output/package bytes without enabling rendering from save success alone
 
 ### Requirement: Numeric speech operations are reachable through the normal application
-The system SHALL construct/inject the shared speech service at default startup and expose read/set/revoke pronunciation operations plus bounded existing-audio preview through public commands and typed HTTP/client contracts. Mutations SHALL require expected revision, exact expression/source binding and validated new-synthesis or existing-audio mode. Normal startup, existing public commands and typed HTTP/client operations SHALL support both rejected-phrase decision variants and return updated availability and recovery. Missing dependencies and stale requests SHALL return actionable typed results without pretending to save. Preview SHALL accept server-owned expression identity/binding rather than arbitrary paths/times.
+The system SHALL construct/inject the shared speech service at default startup and expose read/set/revoke pronunciation operations plus bounded existing-audio preview through public commands and typed HTTP/client contracts. Mutations SHALL require expected revision, exact expression/source binding and validated new-synthesis or existing-audio mode. Normal startup, existing public commands and typed HTTP/client operations SHALL support both rejected-phrase decision variants and return updated availability and recovery. Default startup, public commands and typed HTTP/client operations SHALL also expose grouped new-synthesis review and a revision-checked atomic save for multiple reviewed occurrences. Successful saves SHALL return authoritative updated review state independently of the follow-up workflow read. Missing dependencies and stale requests SHALL return actionable typed results without pretending to save. Preview SHALL accept server-owned expression identity/binding rather than arbitrary paths/times.
 
 #### Scenario: End-to-end pronunciation operation
 - **WHEN** an operator reads, saves or revokes a reading through the Narration UI or a scriptable caller
@@ -1297,6 +1297,20 @@ The system SHALL display numeric source text alongside selected spoken wording a
 - **WHEN** recognition later conflicts with the expected spoken wording or lacks reliable measured support
 - **THEN** the workflow identifies the affected phrase, shows approved, expected and available observed text, and offers the current bounded original audio when supported
 - **AND** it reports the specific recognition or timing failure and directs timing, audio or editorial recovery as appropriate
+
+#### Scenario: Review and save the rejected phrases in one visit
+- **WHEN** Narration presents two or more eligible rejected phrases
+- **THEN** the operator can open each phrase in context, accept a validated grouping suggestion or adjust its boundaries, preview the wording and save the confirmed set in Narration
+- **AND** no editorial approval is required between items, saved status survives reload, and existing current Research Brief, Script and Storyboard approvals stay current
+
+#### Scenario: Finish reviews before one necessary approval pass
+- **WHEN** a project contains both recoverable pronunciation items and phrases requiring actual editorial wording edits
+- **THEN** Narration exposes all recoverable items, links the others to existing editorial editing, and keeps review and save available while the updated active script waits for approval
+- **AND** the operator can finish the required edits and reviews without intermediate approvals, approve each actually affected editorial stage once for the resulting version, and return to Narration with unaffected prior and newly saved decisions still resolved
+
+#### Scenario: Report a saved batch when workflow refresh is unavailable
+- **WHEN** the batch commits but the follow-up workflow read fails or times out
+- **THEN** the panel acknowledges the save, preserves unsubmitted drafts, and provides read-only recovery of current readiness without replaying the mutation
 
 ### Requirement: Typed manifest discovery is reachable from initial browser loading
 The default backend SHALL expose `GET /api/projects/discovery` backed by workspace manifest discovery, returning a distinct typed discovery DTO with project identity, title/update metadata, pending workflow state and guided discovery issues. The typed API client and initial frontend load SHALL use it. Existing `GET /api/projects` SHALL retain its authoritative summary contract. Discovery SHALL NOT invoke narration, timeline, render or other domain readiness/projection services.
