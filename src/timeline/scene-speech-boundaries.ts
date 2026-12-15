@@ -91,7 +91,7 @@ export function matchSceneSpeechBoundaries(inputs: ProductionTimelineCurrentInpu
   const lexicalTokens = (text: string) => tokens(text, numericPolicy);
   const scenes = [...inputs.editorial.storyboardScenes].sort((a, b) => a.order - b.order);
   const first = scenes[0];
-  if (inputs.narration.segments.some(segment => segment.speechPlan?.schemaVersion === 2)) {
+  if (inputs.narration.segments.some(segment => segment.speechPlan && segment.speechPlan.schemaVersion >= 2)) {
     const reference = resolveNumericReferenceAuthority(inputs);
     if (reference.status === "blocked") return reference;
     if (proof?.schemaVersion !== 3 || proof.numericAuthority.authorityHash !== reference.authority.authorityHash) {

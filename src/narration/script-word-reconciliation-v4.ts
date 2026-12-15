@@ -15,7 +15,8 @@ function reviewedExpectation(input: ScriptSpeechTimingInput, segmentId: string, 
   const source = input.approvedSegments.find(segment => segment.segmentId === segmentId);
   if (!spoken || !source || !measured || spoken.inputAudioHash !== measured.inputAudioHash
     || spoken.plan.segmentId !== segmentId || spoken.plan.displayText !== source.text) return;
-  const mapping = spoken.plan.sourceMap.find(row => row.expressionId === expressionId && row.selectionReason === "reviewed");
+  const mapping = spoken.plan.sourceMap.find(row => row.expressionId === expressionId
+    && (row.selectionReason === "reviewed" || row.selectionReason === "grouped"));
   if (mapping) return { mapping, measured, source };
 }
 
@@ -37,9 +38,9 @@ function describeReviewedMismatch(input: ScriptSpeechTimingInput, issue: Numeric
     || words[0].word.startSeconds !== issue.startSeconds || words.at(-1)?.word.endSeconds !== issue.endSeconds
     || issue.endSeconds <= issue.startSeconds) return diagnostic;
   return { ...diagnostic, conflict: {
-    approvedRange: { characterStart: expression.range.start, characterEnd: expression.range.end,
+    approvedRange: { characterStart: issue.range.start, characterEnd: issue.range.end,
       tokenStart: expression.tokenRange.start, tokenEnd: expression.tokenRange.end },
-    approvedText: expression.text, observedText: words.map(row => row.word.text).join(" "),
+    approvedText: issue.expression, observedText: words.map(row => row.word.text).join(" "),
     startSeconds: issue.startSeconds, endSeconds: issue.endSeconds,
     sourceWordIds: issue.sourceWordIds, sourcePhraseIds: issue.sourcePhraseIds,
     beforeAnchors: [], afterAnchors: [], reason: issue.message,
@@ -62,12 +63,12 @@ export function reconcileScriptSpeechTimingV4(input: ScriptSpeechTimingInput, op
   }));
   const reviewedMappings = Object.fromEntries(input.approvedSegments.flatMap(source => {
     const saved = input.numericSpeech?.audioPlans?.[source.segmentId];
-    if (saved?.schemaVersion !== 2) return [];
+    if (!saved || saved.schemaVersion < 2) return [];
     const measured = input.timing.segments.find(segment => segment.segmentId === source.segmentId);
     if (!measured || !validateNumericAudioSpeechPlan(saved, { scriptApproval: saved.plan.scriptApproval },
       { segmentId: source.segmentId, text: source.text, providerId: saved.providerMetadata?.id, providerMetadata: saved.providerMetadata },
       measured.inputAudioHash)) return [];
-    return [[source.segmentId, saved.plan.sourceMap.filter(mapping => mapping.selectionReason === "reviewed")]];
+    return [[source.segmentId, saved.plan.sourceMap.filter(mapping => mapping.selectionReason === "reviewed" || mapping.selectionReason === "grouped")]];
   }));
   const result = reconcileScriptSpeechTimingV3(input, { ...options, numericPolicy: NUMERIC_SPEECH_POLICY, numericInterpretations, reviewedMappings });
   if (result.status === "blocked") return { ...result, issues: result.issues.map(issue => {
@@ -84,7 +85,8 @@ export function reconcileScriptSpeechTimingV4(input: ScriptSpeechTimingInput, op
     const reviewed = reviewedExpectation(input, source.segmentId, expression.expressionId);
     const code = reviewed ? "numeric-semantic-conflict" as const : expression.status === "unsupported" ? "numeric-expression-unsupported" as const
       : expression.status === "choice-required" ? "numeric-pronunciation-required" as const : "numeric-semantic-conflict" as const;
-    return { ...issue, code, expression: expression.text, expressionId: expression.expressionId, range: expression.range,
+    const range = reviewed?.mapping.displayRange ?? expression.range;
+    return { ...issue, code, expression: source.text.slice(range.start, range.end), expressionId: expression.expressionId, range,
       ...(reviewed ? { expectedSpokenText: reviewed.mapping.spokenText } : {}),
       sourceWordIds: conflict.sourceWordIds, sourcePhraseIds: conflict.sourcePhraseIds,
       ...(conflict.startSeconds === undefined ? {} : { startSeconds: conflict.startSeconds }),

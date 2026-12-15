@@ -40,11 +40,11 @@ Why these splits: Persistence, browser and editorial workflow, and production ve
 
 ## 4. Approved synthesis, caption and timeline consumers
 
-- [ ] 4.1 Carry applicable groupings through generation preflight, exact provider request and verified audio plan. Verify missing approval and remaining required blockers keep provider calls at zero and changed current decisions require explicit regeneration of affected audio.
-- [ ] 4.2 Match grouped approved wording to complete original measurements, including supported digit forms. Verify cached timing refresh, post-restart JSON/SRT/VTT, preserved raw word IDs and outer support, and precise mismatch recovery.
-- [ ] 4.3 Bind timeline request/expected references and downstream freshness to the same current plan and measured group. Verify stale authority, partial evidence and independent acoustic/PCM failures still block affected successors.
+- [x] 4.1 Carry applicable groupings through generation preflight, exact provider request and verified audio plan. Verify missing approval and remaining required blockers keep provider calls at zero and changed current decisions require explicit regeneration of affected audio.
+- [x] 4.2 Match grouped approved wording to complete original measurements, including supported digit forms. Verify cached timing refresh, post-restart JSON/SRT/VTT, preserved raw word IDs and outer support, and precise mismatch recovery.
+- [x] 4.3 Bind timeline request/expected references and downstream freshness to the same current plan and measured group. Verify stale authority, partial evidence and independent acoustic/PCM failures still block affected successors.
 
 ## 5. End-to-end acceptance
 
-- [ ] 5.1 Exercise default startup and mounted Narration with multiple blockers and earlier “point” decisions. Verify one review batch preserves all three approvals, and a separate real editorial edit path lets the operator defer approvals until the end, approve each affected stage once, then resume after restart with valid reviews retained. Include a truly changed phrase and a duplicate-occurrence conflict to verify only affected reviews return.
-- [ ] 5.2 Verify configured synthesis, alignment, caption exports and production reference validation through the ordinary entry points in an isolated workspace. Separate genuine acoustic failures from successful pronunciation recovery. Run focused regressions, full relevant test/build gates and strict OpenSpec validation.
+- [x] 5.1 Exercise default startup and mounted Narration with multiple blockers and earlier “point” decisions. Verify one review batch preserves all three approvals, and a separate real editorial edit path lets the operator defer approvals until the end, approve each affected stage once, then resume after restart with valid reviews retained. Include a truly changed phrase and a duplicate-occurrence conflict to verify only affected reviews return.
+- [x] 5.2 Verify configured synthesis, alignment, caption exports and production reference validation through the ordinary entry points in an isolated workspace. Separate genuine acoustic failures from successful pronunciation recovery. Run focused regressions, full relevant test/build gates and strict OpenSpec validation.

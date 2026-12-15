@@ -5,7 +5,7 @@ Project index and active records are in the [project ledger](../../../planning/i
 <a id="icl-1"></a>
 #### ICL-1: Keep pronunciation decisions applicable through compatible approvals
 
-Status: In progress
+Status: Closed
 Project row: PIL-83
 Source: [Decision continuity design](design.md#preserve-decisions-and-derive-current-authority-independently)
 Needed by: `review-narration-phrase-grouping`
@@ -17,12 +17,13 @@ Verification:
 - Atomic preparation persistence is verified. [Task 2.2 proof](evidence/phase-1.md#task-22)
 - Exact and uniquely shifted matches, current approval binding, and logical revocation are verified. [Task 2.3 proof](evidence/phase-1.md#task-23)
 - Public preparation reads and mutations are verified through default startup, with exact pending approval and remaining occurrences projected. [Task 3.1 proof](evidence/phase-2.md#task-31)
-- Task 5.1 owns mounted continuity proof. Task 4.1 owns approved grouped-plan consumption.
+- Grouped synthesis uses current approved authority and explicit regeneration. [Task 4.1 proof](evidence/phase-3.md#task-41)
+- Mounted verification confirms immutable history, retained compatible reviews and targeted changed/duplicate recovery after approvals and restart. [Task 5.1 proof](evidence/phase-3.md#task-51)
 
 <a id="icl-2"></a>
 #### ICL-2: Make batch review and editorial recovery available from Narration
 
-Status: In progress
+Status: Closed
 Project row: PIL-84
 Source: [Batch review design](design.md#save-a-set-of-reviews-independently-of-editorial-approval)
 Needed by: `review-narration-phrase-grouping`
@@ -34,19 +35,21 @@ Verification:
 - Atomic service-level saves and idempotent acknowledgement are verified. [Task 2.2 proof](evidence/phase-1.md#task-22)
 - Commands and typed HTTP/client return committed state independently of follow-up workflow reads. [Task 3.1 proof](evidence/phase-2.md#task-31)
 - Mounted grouping, keyboard confirmation, draft retention and read-only refresh recovery are verified. [Task 3.2 proof](evidence/phase-2.md#task-32)
-- Linked editing and a single pass over pending approvals preserve applicable prior decisions. [Task 3.3 proof](evidence/phase-2.md#task-33) Task 5.1 owns verification of both browser workflows, approval records, revision outcomes and surviving decisions.
+- Linked editing and a single pass over pending approvals preserve applicable prior decisions. [Task 3.3 proof](evidence/phase-2.md#task-33)
+- Mounted verification confirms one grouped batch with current approvals and a separate pending-review flow with two linked edits followed by one approval pass. [Task 5.1 proof](evidence/phase-3.md#task-51)
 
 <a id="icl-3"></a>
 #### ICL-3: Use the confirmed grouping through the approved production pipeline
 
-Status: Open
+Status: Closed
 Project row: PIL-85
 Source: [Production consumer design](design.md#consume-the-same-grouping-across-generation-and-measurement)
 Needed by: `review-narration-phrase-grouping`
 Required closure:
 - Bind grouped speech to the approved plan, actual provider request, verified audio, caption publication and timeline references. Keep currentness, original evidence and independent acoustic/PCM checks in the normal flow.
 Verification:
-- Planned in tasks 4.1–4.3 and 5.2. Verify configured provider and recognition, JSON/SRT/VTT, cached refresh, expected and actual acoustic references, stale or partial evidence and invalid cuts.
+- Default startup reaches approved synthesis, measured caption export and timeline verification from the same complete group. Revocation stales downstream readiness, and independent acoustic and PCM validation remain in force. [Task 4.1 proof](evidence/phase-3.md#task-41) · [Task 4.2 proof](evidence/phase-3.md#task-42) · [Task 4.3 proof](evidence/phase-3.md#task-43)
+- The configured engines published verified grouped narration, refreshed captions after restart and generated a ready timeline. [Task 5.2 proof](evidence/phase-3.md#task-52) [Passed full verification and final audit](evidence/phase-3.md#final-gate).
 
 ## Dependency and configuration audit
 

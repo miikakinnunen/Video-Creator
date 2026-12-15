@@ -90,9 +90,9 @@ local integration closure ledgers to relevant records here.
 | PIL-80 | Closed | Covered mutation outcomes reach shell feedback and read-only recovery | `acknowledge-editorial-and-source-saves` | archive |
 | PIL-81 | Closed | Ordinary workflow reads reach the shell with bounded observation and read-only recovery | `bound-workflow-reads-and-preserve-timeout-context` | archive |
 | PIL-82 | Closed | HTTP and backend inspection outcomes retain their meaning in ordinary workflow feedback | `bound-workflow-reads-and-preserve-timeout-context` | archive |
-| PIL-83 | In progress | Narration phrase reviews must survive compatible editorial approvals | `review-narration-phrase-grouping` | active |
-| PIL-84 | In progress | Batch phrase review must reach the default Narration workflow without interleaved approvals | `review-narration-phrase-grouping` | active |
-| PIL-85 | Open | Confirmed groupings must reach approved synthesis, captions and timeline verification | `review-narration-phrase-grouping` | active |
+| PIL-83 | Closed | Narration phrase reviews must survive compatible editorial approvals | `review-narration-phrase-grouping` | archive |
+| PIL-84 | Closed | Batch phrase review must reach the default Narration workflow without interleaved approvals | `review-narration-phrase-grouping` | archive |
+| PIL-85 | Closed | Confirmed groupings must reach approved synthesis, captions and timeline verification | `review-narration-phrase-grouping` | archive |
 
 <a id="pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline"></a>
 PIL-38 is Closed; its full record and current proof are in the [project archive](integration-ledger-closed.md#pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline).
@@ -246,47 +246,3 @@ PIL-79 is Closed. [Current closure and proof](integration-ledger-closed.md#pil-7
 
 <a id="pil-80"></a>
 PIL-80 is Closed. [Current closure and proof](integration-ledger-closed.md#pil-80).
-
-<a id="pil-83"></a>
-## PIL-83: Narration phrase reviews must survive compatible editorial approvals
-
-Status: In progress
-Introduced by: `review-narration-phrase-grouping` proposal
-Needed by: `review-narration-phrase-grouping`
-Change record: [ICL-1](../openspec/changes/review-narration-phrase-grouping/integration-ledger.md#icl-1)
-Required closure:
-- Revalidate legacy and grouped new-synthesis reviews across approval and compatible source changes using exact occurrence proof. Keep historical records and existing-audio bindings intact and derive effective authority under the current approved script.
-Verification:
-- The default service graph reads exact pending preparation snapshots while the generation gate remains closed. [Task 2.1 proof](../openspec/changes/review-narration-phrase-grouping/evidence/phase-1.md#task-21)
-- Atomic persistence is verified. [Task 2.2 proof](../openspec/changes/review-narration-phrase-grouping/evidence/phase-1.md#task-22)
-- Occurrence continuity and effective approval binding are verified at the service boundary. [Task 2.3 proof](../openspec/changes/review-narration-phrase-grouping/evidence/phase-1.md#task-23)
-- Public preparation reads and mutations are verified through default startup, with exact pending approval and remaining occurrences projected. [Task 3.1 proof](../openspec/changes/review-narration-phrase-grouping/evidence/phase-2.md#task-31)
-- Task 5.1 owns mounted continuity proof. Task 4.1 owns approved grouped-plan consumption.
-
-<a id="pil-84"></a>
-## PIL-84: Batch phrase review must reach the default Narration workflow without interleaved approvals
-
-Status: In progress
-Introduced by: `review-narration-phrase-grouping` proposal
-Needed by: `review-narration-phrase-grouping`
-Change record: [ICL-2](../openspec/changes/review-narration-phrase-grouping/integration-ledger.md#icl-2)
-Required closure:
-- Connect versioned batch review to public commands, real HTTP, the client, the mounted Narration panel and the linked editorial workflow. Preserve current editorial approvals for pronunciation-only changes and allow review while edits await a final approval pass.
-Verification:
-- The shared validator verifies bounded suggestions and exact wording. [Task 1.2 proof](../openspec/changes/review-narration-phrase-grouping/evidence/phase-1.md#task-12)
-- Atomic service-level saves and retry recovery are verified. [Task 2.2 proof](../openspec/changes/review-narration-phrase-grouping/evidence/phase-1.md#task-22)
-- Commands and typed HTTP/client return committed state independently of follow-up workflow reads. [Task 3.1 proof](../openspec/changes/review-narration-phrase-grouping/evidence/phase-2.md#task-31)
-- Mounted grouping, keyboard confirmation, draft retention and read-only refresh recovery are verified. [Task 3.2 proof](../openspec/changes/review-narration-phrase-grouping/evidence/phase-2.md#task-32)
-- Linked editing and a single pass over pending approvals preserve applicable prior decisions. [Task 3.3 proof](../openspec/changes/review-narration-phrase-grouping/evidence/phase-2.md#task-33) Task 5.1 owns runtime proof of saved outcomes and the approval workflow.
-
-<a id="pil-85"></a>
-## PIL-85: Confirmed groupings must reach approved synthesis, captions and timeline verification
-
-Status: Open
-Introduced by: `review-narration-phrase-grouping` proposal
-Needed by: `review-narration-phrase-grouping`
-Change record: [ICL-3](../openspec/changes/review-narration-phrase-grouping/integration-ledger.md#icl-3)
-Required closure:
-- Carry the same grouped decision through the exact current approved synthesis plan, verified audio, complete measured caption mapping and production acoustic reference. Preserve downstream freshness, raw support and independent cut checks.
-Verification:
-- Planned in tasks 4.1–4.3 and 5.2. Verify exact provider text, caption exports and restart, recognized digits, original measurement IDs, and independent semantic and acoustic failures.

@@ -799,7 +799,9 @@ async function generateNarrationInTransaction(
     if (providerResult.providerId !== providerId || providerResult.providerMetadata && providerResult.providerMetadata.id !== providerId)
       return { status: "blocked", issues: [{ code: "numeric-choice-stale", segmentId: segment.segmentId,
         message: "Provider result does not match the selected synthesis provider. Explicitly regenerate with verified provider provenance." }] };
-    if (providerId === "kokoro-local" && providerResult.media?.kind !== "verified-audio")
+    const plan = plans.find(result => result.status === "resolved" && result.plan.segmentId === segment.segmentId);
+    if (plan?.status !== "resolved") throw new Error("Missing preflight speech plan.");
+    if ((providerId === "kokoro-local" || plan.plan.schemaVersion === 3) && providerResult.media?.kind !== "verified-audio")
       return { status: "blocked", issues: [{ code: "numeric-choice-stale", segmentId: segment.segmentId,
         message: "Production synthesis requires independently verified audio before speech-plan activation. Restore the provider and regenerate." }] };
     await containedProjectFile(activation.stagingPath, providerResult.audioArtifactRef, true);
@@ -833,8 +835,6 @@ async function generateNarrationInTransaction(
         if (!existingAudio.equals(bytes)) return { status: "blocked", issues: [{ code: "numeric-storage-failed", segmentId: segment.segmentId,
           message: "Existing content-addressed audio has divergent bytes. Preserve and inspect that file before explicit regeneration." }] };
       } catch (error) { if (!isNodeError(error) || error.code !== "ENOENT") throw error; }
-      const plan = plans.find(result => result.status === "resolved" && result.plan.segmentId === segment.segmentId);
-      if (plan?.status !== "resolved") throw new Error("Missing preflight speech plan.");
       speechPlan = { schemaVersion: plan.plan.schemaVersion, plan: plan.plan, providerRequestText: spokenTextBySegment.get(segment.segmentId)!,
         inputAudioHash, providerMetadata: { ...providerResult.providerMetadata } };
     }
@@ -1096,7 +1096,7 @@ async function exportSubtitles(
     };
   }
   const state = await readActiveState(workspace.projectPath, input.projectId);
-  if (state?.segments.some(segment => segment.speechPlan?.schemaVersion === 2)) {
+  if (state?.segments.some(segment => segment.speechPlan && segment.speechPlan.schemaVersion >= 2)) {
     return activateNarration({ ...workspace, projectId: input.projectId }, async () => {
       // Re-read under the same activation lease as pronunciation saves and
       // synthesis so a checked recording stays current through registration.
@@ -1141,7 +1141,7 @@ async function exportSubtitleState(
     });
     if (bundle.status === "failed") {
       const issues = captionExportIssues(bundle.issues, rich.cues);
-      if (state.segments.some(segment => segment.speechPlan?.schemaVersion === 2)) return { status: "blocked", issues };
+      if (state.segments.some(segment => segment.speechPlan && segment.speechPlan.schemaVersion >= 2)) return { status: "blocked", issues };
       return recordCaptionFailure(dependencies, projectPath, state, issues);
     }
     const snapshot = await preserveCaptionHistory(projectPath, state);

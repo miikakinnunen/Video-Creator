@@ -5,7 +5,7 @@ import { projectMeasuredNumericText, parseMeasuredNumericText } from "../shared/
  * and anchor proof; effective text, persistence and caption allocation belong to
  * its callers. No corrected token can enter the matching input.
  */
-import { hyphenatedNumberSuffixEnd, NUMERIC_SPEECH_POLICY, NUMERIC_SPOKEN_LIMIT, isSpeechDecadeToken, matchesReviewedMeasuredWording, parseNumericSpeech, resolveNumericSpeechCounterpart, type NumericExpression, type NumericInterpretation } from "../shared/numeric-speech.js";
+import { hyphenatedNumberSuffixEnd, NUMERIC_SPEECH_POLICY, NUMERIC_SPOKEN_LIMIT, isSpeechDecadeToken, matchesGroupedMeasuredWording, matchesReviewedMeasuredWording, parseNumericSpeech, resolveNumericSpeechCounterpart, type NumericExpression, type NumericInterpretation } from "../shared/numeric-speech.js";
 import type { NumericSpeechSourceMap } from "./numeric-speech-plan.js";
 import type { CaptionSentenceBreak, CaptionSpanAnchor, SpeechTimingSegment } from "./index.js";
 import { isSpeechNumericToken, matchPacingLexicalUnits, pacingLexicalTokens } from "../shared/speech-lexical-equivalence.js";
@@ -72,14 +72,22 @@ export function matchAnchoredCaptionCorrespondence(input: {
   const rightNumeric = projection ? parseMeasuredNumericText(projection, { sourceId: "raw", interpretations: rawInterpretations }) : [];
   const leftAt = Array.from({ length: n }, (_, i) => leftNumeric.find(e => e.tokenRange.start <= i && e.tokenRange.end > i));
   const rightAt = Array.from({ length: m }, (_, i) => rightNumeric.find(e => e.tokenRange.start <= i && e.tokenRange.end > i));
-  const reviewedExpressions = new Map(leftNumeric.flatMap(expression => {
-    const mapping = input.reviewedMappings?.find(row => row.expressionId === expression.expressionId
-      && row.displayRange.start === expression.range.start && row.displayRange.end === expression.range.end);
-    return mapping ? [[expression, mapping.spokenText] as const] : [];
-  }));
-  const pieceById = new Map(reviewedExpressions.size ? projection?.pieces.map(piece => [piece.wordId, piece]) : []);
+  const reviewedSpans = (input.reviewedMappings ?? []).flatMap<{ mapping: NumericSpeechSourceMap; start: number; end: number }>(mapping => {
+    const expression = leftNumeric.find(row => row.expressionId === mapping.expressionId);
+    if (!expression) return [];
+    if (mapping.selectionReason === "grouped") {
+      const start = approvedMatches.findIndex(token => token.index === mapping.displayRange.start);
+      if (start < 0) return [];
+      const next = approvedMatches.findIndex(token => token.index! >= mapping.displayRange.end);
+      return [{ mapping, start, end: next < 0 ? n : next }];
+    }
+    return mapping.displayRange.start === expression.range.start && mapping.displayRange.end === expression.range.end
+      ? [{ mapping, start: expression.tokenRange.start, end: expression.tokenRange.end }] : [];
+  });
+  const reviewedAt = Array.from({ length: n }, (_, i) => reviewedSpans.find(span => span.start <= i && span.end > i));
+  const pieceById = new Map(reviewedSpans.length ? projection?.pieces.map(piece => [piece.wordId, piece]) : []);
   const reviewedEnds = new Map<string, Map<number, number>>();
-  function measuredEnd(expected: string, start: number): number | undefined {
+  function measuredEnd(mapping: NumericSpeechSourceMap, start: number): number | undefined {
     if (observed[start - 1]?.word === observed[start].word) return;
     const first = pieceById.get(observed[start].word.wordId);
     if (!first) return;
@@ -88,7 +96,9 @@ export function matchAnchoredCaptionCorrespondence(input: {
       const last = pieceById.get(observed[end - 1].word.wordId);
       if (!last || last.end - first.start > NUMERIC_SPOKEN_LIMIT + 1) break;
       if (observed[end - 1].word === observed[end]?.word) continue;
-      if (!matchesReviewedMeasuredWording(expected, rawText.slice(first.start, last.end))) continue;
+      const text = rawText.slice(first.start, last.end);
+      if (!(mapping.selectionReason === "grouped" ? matchesGroupedMeasuredWording(mapping.groupedPhrase, text)
+        : matchesReviewedMeasuredWording(mapping.spokenText, text))) continue;
       if (matched !== undefined) return;
       matched = end;
     }
@@ -119,20 +129,22 @@ export function matchAnchoredCaptionCorrespondence(input: {
   const currentMatch = (a: number, b: number): { a: number; b: number } | undefined => {
     const left = leftAt[a];
     const right = rightAt[b];
-    const expected = left && reviewedExpressions.get(left);
-    if (left && expected !== undefined) {
-      if (left.tokenRange.start !== a || [...edges].some(edge => edge > a && edge < left.tokenRange.end)) return;
-      let ends = reviewedEnds.get(expected);
+    const reviewed = reviewedAt[a];
+    if (reviewed) {
+      if (reviewed.start !== a || [...edges].some(edge => edge > a && edge < reviewed.end)) return;
+      const { mapping } = reviewed;
+      const key = mapping.selectionReason === "grouped" ? mapping.expressionId : mapping.spokenText;
+      let ends = reviewedEnds.get(key);
       if (!ends) {
         ends = new Map();
         for (let start = 0; start < m; start++) {
-          const end = measuredEnd(expected, start);
+          const end = measuredEnd(mapping, start);
           if (end !== undefined) ends.set(start, end);
         }
-        reviewedEnds.set(expected, ends);
+        reviewedEnds.set(key, ends);
       }
       const end = ends.get(b);
-      return end === undefined ? undefined : { a: left.tokenRange.end, b: end };
+      return end === undefined ? undefined : { a: reviewed.end, b: end };
     }
     if (left || right) {
       if (left?.status !== "parsed" || right?.status !== "parsed" || left.tokenRange.start !== a || right.tokenRange.start !== b
@@ -154,7 +166,7 @@ export function matchAnchoredCaptionCorrespondence(input: {
   });
   const originalWords = segment.phrases.flatMap(p => p.words!).filter(word => lexicalTokens(word.text).length > 0);
   const reviewed = matchPacingLexicalUnits({ approvedText, measuredTexts: originalWords.map(w => w.text), protectedEdges: edges, numericPolicy: input.numericPolicy });
-  if (reviewed.status === "matched" && !reviewedExpressions.size && !input.numericInterpretations?.length && !projection?.joinedPhraseIds.length &&
+  if (reviewed.status === "matched" && !reviewedSpans.length && !input.numericInterpretations?.length && !projection?.joinedPhraseIds.length &&
       !approvedSuffix.size && !observedSuffix.size) {
     const groups: AnchoredCorrespondenceGroup[] = [];
     let observedStart = 0;
@@ -208,7 +220,8 @@ export function matchAnchoredCaptionCorrespondence(input: {
     if (pair.a > a || pair.b > b) groups.push({ approvedStart: a, approvedEnd: pair.a, observedStart: b, observedEnd: pair.b,
       kind: "replacement", beforeAnchors: [], afterAnchors: [] });
     if (index < pairs.length) groups.push({ approvedStart: pair.a, approvedEnd: pair.endA, observedStart: pair.b, observedEnd: pair.endB,
-      kind: leftNumeric.some(e => e.tokenRange.start === pair.a) ? "reviewed-equivalence" : "original", beforeAnchors: [], afterAnchors: [] });
+      kind: reviewedAt[pair.a] || leftNumeric.some(e => e.tokenRange.start === pair.a)
+        ? "reviewed-equivalence" : "original", beforeAnchors: [], afterAnchors: [] });
     a = pair.endA; b = pair.endB;
   }
   const isProtected = (text: string) => isSpeechNumericToken(text)
@@ -280,8 +293,7 @@ export function matchAnchoredCaptionCorrespondence(input: {
   for (let i = 0; i < groups.length; i++) {
     let g = groups[i];
     if (g.kind !== "replacement") continue;
-    if ([...reviewedExpressions.keys()].some(expression =>
-      expression.tokenRange.start < g.approvedEnd && g.approvedStart < expression.tokenRange.end)) {
+    if (reviewedSpans.some(span => span.start < g.approvedEnd && g.approvedStart < span.end)) {
       return { status: "blocked", approvedIndex: g.approvedStart, approvedEnd: g.approvedEnd,
         observedIndex: g.observedStart, observedEnd: g.observedEnd, protectedNumericPhrase: true,
         reason: ambiguous ? "Ambiguous original measured support for reviewed wording."

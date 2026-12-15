@@ -59,7 +59,7 @@ export async function readCaptionConflictPreviews(projectPath: string, state: Na
       const range = measuredConflictRange(measured, conflict);
       if (!range) return [];
       const kind = captionWordingReviewKind(conflict);
-      const reviewed = segment.speechPlan?.plan.sourceMap.some(mapping => mapping.selectionReason === "reviewed"
+      const reviewed = segment.speechPlan?.plan.sourceMap.some(mapping => (mapping.selectionReason === "reviewed" || mapping.selectionReason === "grouped")
         && mapping.displayRange.start < conflict.approvedRange.characterEnd && mapping.displayRange.end > conflict.approvedRange.characterStart);
       const sentenceBreak = !reviewed && code === "caption-correspondence-unresolved"
         ? measuredSentenceBreakReview(measured, segment.text, conflict, range) : undefined;

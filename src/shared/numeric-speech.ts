@@ -526,6 +526,45 @@ function positivePhraseNumber(text: string, kind: "cardinal" | "ordinal"): strin
     && result.meaning.integer !== "0") return result.meaning.integer;
 }
 
+function phraseNumberPairs(text: string, leadingKind: "cardinal" | "ordinal") {
+  return [...text.matchAll(/[ \t]+/gu)].flatMap(gap => {
+    const leading = positivePhraseNumber(text.slice(0, gap.index), leadingKind);
+    const trailing = positivePhraseNumber(text.slice(gap.index + gap[0].length), "cardinal");
+    return leading && trailing ? [{ leading, trailing }] : [];
+  });
+}
+
+/** Match complete original recognition using the roles in a validated grouping.
+ * Digits can represent a value, but each counted or modifier unit must survive. */
+export function matchesGroupedMeasuredWording(phrase: ReviewedNumericPhrase, observedText: string): boolean {
+  const { grouping } = phrase;
+  const observed = observedText.trim().replace(/[.,!?;:]$/u, "").replace(/[ \t]+/gu, " ").toLowerCase();
+  if (observed.length > NUMERIC_SPOKEN_LIMIT) return false;
+  const noun = grouping.countedUnit;
+  const nounStart = noun ? observed.lastIndexOf(" ") : observed.length;
+  if (noun && (nounStart < 0 || observed.slice(nounStart + 1) !== noun)) return false;
+  const body = observed.slice(0, nounStart).trimEnd();
+  if (grouping.kind === "cardinal-with-article") {
+    const counted = body.replace(/^a[ \t]+(?=(?:hundred|thousand|million|billion)(?:$|[ \t-]))/u, "one ");
+    return positivePhraseNumber(counted, "cardinal") === grouping.count;
+  }
+  if (grouping.kind === "ordinal-with-count") {
+    const pairs = phraseNumberPairs(body, "ordinal");
+    return pairs.length === 1 && pairs[0].leading === grouping.ordinal && pairs[0].trailing === grouping.count;
+  }
+  const modifier = /^(.+?)(?:[-‑]|[ \t]+)([a-z]+)$/u.exec(body);
+  if (modifier?.[2] !== grouping.modifier.unit) return false;
+  const pairs = phraseNumberPairs(modifier[1], "cardinal");
+  return pairs.length === 1 && pairs[0].leading === grouping.count && pairs[0].trailing === grouping.modifier.count;
+}
+
+/** Expand notation in a validated grouping for the lexical acoustic model.
+ * The stored source wording remains the exact synthesis request. */
+export function groupedPhraseReferenceWording(phrase: ReviewedNumericPhrase): string {
+  return phrase.spokenText.replace(/\b(\d+)(st|nd|rd|th)?\b/giu, (_match, digits: string, ordinal?: string) =>
+    ordinal ? ordinalWords(BigInt(digits)) : cardinalWords(BigInt(digits)));
+}
+
 function countedNoun(tail: string, count: string) {
   const noun = /^[ \t]+([a-z]+)(?=$|[\s.,!?;:"”)\]])/iu.exec(tail);
   if (!noun) return;
@@ -558,12 +597,7 @@ function derivePhraseGrouping(text: string, expression: NumericExpression, conte
   if (modifierUnit && !modifierUnits.has(modifierUnit)) return;
 
   let phrase: ReviewedNumericPhrase | undefined;
-  for (const gap of expression.text.matchAll(/[ \t]+/gu)) {
-    const left = expression.text.slice(0, gap.index);
-    const right = expression.text.slice(gap.index + gap[0].length);
-    const leftValue = positivePhraseNumber(left, modifier ? "cardinal" : "ordinal");
-    const rightValue = positivePhraseNumber(right, "cardinal");
-    if (!leftValue || !rightValue) continue;
+  for (const { leading: leftValue, trailing: rightValue } of phraseNumberPairs(expression.text, modifier ? "cardinal" : "ordinal")) {
     const count = modifier ? leftValue : rightValue;
     const noun = countedNoun(nounTail, count);
     if (!noun) continue;

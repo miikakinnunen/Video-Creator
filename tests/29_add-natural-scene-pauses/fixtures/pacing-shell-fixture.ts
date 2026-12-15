@@ -17,6 +17,7 @@ export async function pacingShellFixture(config: { substituteWord?: boolean | "s
   let sequence = 0;
 
   let audioCalls = 0;
+  const providerRequests: { segmentId: string; text: string }[] = [];
   let audioFactoryCalls = 0;
   const fixture = createPacingFixture({ sampleRate: 24000 });
   const numericText = (text: string, spoken = false) => config.numeric
@@ -47,6 +48,7 @@ export async function pacingShellFixture(config: { substituteWord?: boolean | "s
           providerId,
           async generateSegment(input) {
             audioCalls++;
+            providerRequests.push({ segmentId: input.segmentId, text: input.text });
             const samples = Math.round(duration * 24000);
             const audio = Buffer.alloc(44 + samples * 2);
             audio.write("RIFF", 0);
@@ -288,6 +290,7 @@ export async function pacingShellFixture(config: { substituteWord?: boolean | "s
       projectId,
       root,
       requests,
+      providerRequests,
 
       get dependencies() {
         return dependencies;
