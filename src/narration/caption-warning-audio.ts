@@ -4,6 +4,7 @@ import { isDeepStrictEqual } from "node:util";
 import { containedProjectFile, readContainedProjectFile } from "../filesystem/contained-project-files.js";
 import { hashPcmFile, inspectPcmWave, pcmWaveHeader, readPcmBytes } from "../filesystem/pcm-wave.js";
 import { hashText } from "../schemas/manifest-serialization.js";
+import type { CaptionConflictPassage, ShellNarrationIssueDto } from "../shared/shell-contracts.js";
 import { speechLexicalSpans } from "../shared/speech-lexical-spans.js";
 import type { CaptionCorrespondenceConflict, NarrationStateFile, NarrationWarning, SpeechTimingSegment } from "./index.js";
 import { hashApprovedSpeechText, type ProductionSpeechTimingFailure } from "./production-speech-timing-service.js";
@@ -29,6 +30,7 @@ interface CaptionConflictPreview {
   readonly audioHash: string;
   readonly rawTimingHash: string;
   readonly wordingReviewKind?: ReturnType<typeof captionWordingReviewKind>;
+  readonly conflictPassages?: ShellNarrationIssueDto["conflictPassages"];
   readonly sentenceBreakReview?: { readonly observedPassage: string; readonly approvedPassage: string };
 }
 
@@ -56,16 +58,24 @@ export async function readCaptionConflictPreviews(projectPath: string, state: Na
       const measured = raw.timing.segments.find(row => row.segmentId === segmentId);
       if (segment?.media?.kind !== "verified-audio" || !measured ||
           measured.audioArtifactRef !== segment.media.artifactRef || measured.durationSeconds !== segment.media.durationSeconds) return [];
-      const range = measuredConflictRange(measured, conflict);
-      if (!range) return [];
+      const support = measuredConflictSupport(measured, conflict);
+      if (!support) return [];
       const kind = captionWordingReviewKind(conflict);
       const reviewed = segment.speechPlan?.plan.sourceMap.some(mapping => (mapping.selectionReason === "reviewed" || mapping.selectionReason === "grouped")
         && mapping.displayRange.start < conflict.approvedRange.characterEnd && mapping.displayRange.end > conflict.approvedRange.characterStart);
       const sentenceBreak = !reviewed && code === "caption-correspondence-unresolved"
-        ? measuredSentenceBreakReview(measured, segment.text, conflict, range) : undefined;
+        ? measuredSentenceBreakReview(measured, segment.text, conflict, support.range) : undefined;
       const previewId = hashText(JSON.stringify([projectId, version.version, version.hash, failure.rawTimingHash, segmentId, conflict,
         ...(sentenceBreak ? [state.scriptApproval.approvalId, measured.audioArtifactRef, measured.inputAudioHash] : [])]));
-      return [{ previewId, segmentId, conflict, range: sentenceBreak?.range ?? range, audioHash: measured.inputAudioHash,
+      const { characterStart, characterEnd } = conflict.approvedRange;
+      const conflictPassages = support.passage && Number.isSafeInteger(characterStart) && Number.isSafeInteger(characterEnd)
+        && characterStart >= 0 && characterStart <= characterEnd && characterEnd <= segment.text.length
+        && segment.text.slice(characterStart, characterEnd) === conflict.approvedText ? {
+          recognized: support.passage,
+          approved: boundedPassage(segment.text, characterStart, characterEnd)
+        } : undefined;
+      return [{ previewId, segmentId, conflict, range: sentenceBreak?.range ?? support.range, audioHash: measured.inputAudioHash,
+        ...(conflictPassages ? { conflictPassages } : {}),
         ...(sentenceBreak ? { sentenceBreakReview: sentenceBreak.passages } : {}),
         rawTimingHash: failure.rawTimingHash, wordingReviewKind: !reviewed && (code === "caption-correspondence-unresolved" ||
           (code === "numeric-semantic-conflict" && kind === "equivalent-number")) ? kind : undefined }];
@@ -109,16 +119,51 @@ function measuredSentenceBreakReview(segment: SpeechTimingSegment, approvedText:
   };
 }
 
-function measuredConflictRange(segment: SpeechTimingSegment, conflict: CaptionCorrespondenceConflict): ClipRange | undefined {
+function measuredConflictSupport(segment: SpeechTimingSegment, conflict: CaptionCorrespondenceConflict) {
   const { startSeconds, endSeconds, sourceWordIds } = conflict;
   if (startSeconds === undefined || endSeconds === undefined || startSeconds < 0 ||
       endSeconds <= startSeconds || endSeconds > segment.durationSeconds) return;
   const words = segment.phrases.flatMap(phrase => phrase.words ?? []);
   const measured = words.filter(word => sourceWordIds.includes(word.wordId));
-  const supported = sourceWordIds.length
-    ? measured.length === sourceWordIds.length && measured[0].startSeconds === startSeconds && measured.at(-1)?.endSeconds === endSeconds
-    : words.some((word, index) => word.endSeconds === startSeconds && words[index + 1]?.startSeconds === endSeconds);
-  if (supported) return { startSeconds, endSeconds };
+  let first: number;
+  let end: number;
+  if (sourceWordIds.length) {
+    if (measured.length !== sourceWordIds.length || measured[0].startSeconds !== startSeconds || measured.at(-1)?.endSeconds !== endSeconds) return;
+    first = words.indexOf(measured[0]);
+    end = words.indexOf(measured[measured.length - 1]) + 1;
+    if (end - first !== measured.length) return { range: { startSeconds, endSeconds } };
+  } else {
+    const gap = words.findIndex((word, index) => word.endSeconds === startSeconds && words[index + 1]?.startSeconds === endSeconds);
+    if (gap < 0) return;
+    first = end = gap + 1;
+  }
+  const contextWords = 8;
+  const left = Math.max(0, first - contextWords);
+  const right = Math.min(words.length, end + contextWords);
+  const before = words.slice(left, first).map(word => word.text).join(" ");
+  const difference = measured.map(word => word.text).join(" ");
+  const after = words.slice(end, right).map(word => word.text).join(" ");
+  const prefix = (left > 0 ? "… " : "") + (before ? before + " " : "");
+  const suffix = (after ? (difference ? " " : "") + after : "") + (right < words.length ? " …" : "");
+  return {
+    range: { startSeconds, endSeconds },
+    passage: boundedPassage(prefix + difference + suffix, prefix.length, prefix.length + difference.length)
+  };
+}
+
+function boundedPassage(text: string, start: number, end: number): CaptionConflictPassage {
+  const limit = 100;
+  const before = start > limit
+    ? "… " + text.slice(start - limit, start).replace(/^\S*\s+/u, "")
+    : text.slice(0, start).trimStart();
+  const after = text.length - end > limit
+    ? text.slice(end, end + limit).replace(/\s+\S*$/u, "") + " …"
+    : text.slice(end).trimEnd();
+  return {
+    before,
+    difference: end - start > limit ? text.slice(start, start + limit) + "…" : text.slice(start, end),
+    after
+  };
 }
 
 const sourceLimit = 256 * 1024 * 1024;

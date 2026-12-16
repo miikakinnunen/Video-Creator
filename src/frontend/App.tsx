@@ -2650,7 +2650,7 @@ function narrationDiagnosticKey(value: ShellNarrationIssueDto | ShellNarrationWa
     return JSON.stringify([value.boundaryDiagnostic.diagnosticId, value.code, value.spanId]);
   }
   // The same wire diagnostic can arrive from independent reads with fields in a different order.
-  return JSON.stringify(value, (key, field: unknown) => key === "audioPreviewId" || key === "wordingReview" || key === "wordingReviewKind" || key === "sentenceBreakReview" ? undefined : isRecord(field) && !Array.isArray(field)
+  return JSON.stringify(value, (key, field: unknown) => key === "audioPreviewId" || key === "wordingReview" || key === "wordingReviewKind" || key === "sentenceBreakReview" || key === "conflictPassages" ? undefined : isRecord(field) && !Array.isArray(field)
     ? Object.fromEntries(Object.entries(field).sort(([a], [b]) => a.localeCompare(b))) : field);
 }
 
@@ -2800,6 +2800,9 @@ function NarrationIssueDetails({ issue, apiClient, projectId }: {
           {issue.sentenceBreakReview ? <>
             <p><strong>Observed passage:</strong> {issue.sentenceBreakReview.observedPassage}</p>
             <p><strong>Proposed passage:</strong> {issue.sentenceBreakReview.approvedPassage}</p>
+          </> : issue.conflictPassages ? <>
+            <p><strong>Speech recognition:</strong> {issue.conflictPassages.recognized.before}<mark>{issue.conflictPassages.recognized.difference}</mark>{issue.conflictPassages.recognized.after}</p>
+            <p><strong>Approved script:</strong> {issue.conflictPassages.approved.before}<mark>{issue.conflictPassages.approved.difference}</mark>{issue.conflictPassages.approved.after}</p>
           </> : <>
             <p><strong>Observed:</strong> {issue.conflict.observedText || "(no recognized words)"}</p>
             <p><strong>Approved:</strong> {issue.conflict.approvedText || "(no approved words)"}</p>

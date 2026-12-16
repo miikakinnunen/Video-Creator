@@ -501,6 +501,7 @@ async function readStage(
       const preview = checkedPreviews.find(row => row?.segmentId === issue.segmentId && row && isDeepStrictEqual(row.conflict, issue.conflict));
       const wordingReviewKind = preview?.sentenceBreakReview ? "wording-and-sentence-break" as const : preview?.wordingReviewKind;
       return preview ? { ...issue, audioPreviewId: preview.previewId,
+        ...(preview.conflictPassages ? { conflictPassages: preview.conflictPassages } : {}),
         ...(preview.sentenceBreakReview ? { sentenceBreakReview: preview.sentenceBreakReview } : {}),
         ...(wordingReviewKind && savedWording ? {
           wordingReview: savedWording.some(row => row.acceptanceId === preview.previewId &&

@@ -222,9 +222,9 @@ test("generates a reviewed segment while another is blocked, then offers full ge
     expect(fixture.audioCalls).toBe(8);
     await press(page.getByRole("button", { name: "Generate subtitle timing", exact: true }));
     const blockers = page.getByRole("region", { name: "Narration blockers" });
-    await expect(blockers.getByText("Approved: point", { exact: true })).toBeVisible();
+    await expect(blockers.locator("mark").filter({ hasText: /^point$/ })).toBeVisible();
     await expect(blockers.getByText("Expected spoken wording: point", { exact: true })).toBeVisible();
-    await expect(blockers.getByText("Observed: bright", { exact: true })).toBeVisible();
+    await expect(blockers.locator("mark").filter({ hasText: /^bright$/ })).toBeVisible();
     await press(blockers.getByRole("button", { name: "Listen to original audio" }));
     await expect(blockers.getByLabel("Original narration excerpt")).toBeVisible();
     await expect(blockers.getByRole("button", { name: "Accept approved wording" })).toHaveCount(0);

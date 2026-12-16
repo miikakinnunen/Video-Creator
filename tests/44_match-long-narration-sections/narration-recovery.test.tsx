@@ -75,3 +75,24 @@ it("keeps the existing listening, confirmation and cached refresh actions for a 
     expect(f.counts()).toEqual(calls);
   } finally { view?.unmount(); vi.unstubAllGlobals(); await f.cleanup(); }
 }, 60_000);
+
+it("shows both passages and highlights an extra recognized word in a saved blocker", async () => {
+  const f = await timingFixture("extra-word");
+  let view: ReturnType<typeof render> | undefined;
+  try {
+    await expect(f.client.generateSubtitleTiming(f.projectId)).rejects.toMatchObject({ statusCode: 409 });
+    await f.restart();
+    view = render(<App apiClient={f.client} />);
+    const panel = await openNarration(view);
+
+    const recognized = (await panel.findByText("Speech recognition:")).parentElement!;
+    const approved = panel.getByText("Approved script:").parentElement!;
+    expect(recognized.textContent).toContain("humanity, As Azazel reveals metalworking.");
+    expect(recognized.querySelector("mark")?.textContent).toBe("As");
+    expect(approved.textContent).toContain("humanity. Azazel reveals metalworking.");
+    expect(approved.querySelector("mark")?.textContent).toBe("");
+    expect(panel.getAllByText("Speech recognition:")).toHaveLength(1);
+    expect(panel.getByRole("button", { name: "Listen to original audio" })).toBeTruthy();
+    expect(panel.queryByRole("button", { name: /accept approved wording|confirm wording/i })).toBeNull();
+  } finally { view?.unmount(); await f.cleanup(); }
+}, 60_000);
