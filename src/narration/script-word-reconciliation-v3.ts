@@ -15,6 +15,12 @@ import { isSpeechNumericToken, pacingLexicalTokens } from "../shared/speech-lexi
 import type { NumericSpeechSourceMap } from "./numeric-speech-plan.js";
 import { correspondenceGrid, MAX_CORRESPONDENCE_GRID, type PartitionFailureReason } from "./caption-correspondence-windows.js";
 
+const maximumPartitionExcerptLength = 240;
+
+function boundedPartitionExcerpt(text: string): string {
+  return text.length <= maximumPartitionExcerptLength ? text : `${text.slice(0, maximumPartitionExcerptLength - 1).trimEnd()}…`;
+}
+
 export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, options: {
   readonly bundleMissingArticles?: boolean;
   readonly bundleMeasuredSubstitutions?: boolean;
@@ -35,7 +41,7 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
   };
   const blocked = (segmentId: string | undefined, message: string, conflict?: CaptionCorrespondenceConflict, partitionFailure?: PartitionFailureReason): ReconcileScriptSpeechTimingResult => ({ status: "blocked",
     issues: [{ segmentId, ...(conflict ? { conflict } : {}), ...(partitionFailure ? { partitionFailure } : {}),
-      message: `${message} Review original evidence; refresh source captions from current alignment or regenerate unsafe alignment; listen to the affected narration section.` }] });
+      message: partitionFailure ? message : `${message} Review original evidence; refresh source captions from current alignment or regenerate unsafe alignment; listen to the affected narration section.` }] });
   const validatedRaw = validateReusableRawSpeechTiming(raw);
   if (!validatedRaw.valid) return blocked(validatedRaw.issues[0].segmentId, `Unsafe original timing structure. ${validatedRaw.issues[0].message}`);
   if (new Set(approvedSegments.map(s => s.segmentId)).size !== approvedSegments.length
@@ -102,7 +108,12 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
         ...(match.sentenceBreakCandidate ? { sentenceBreakCandidate: match.sentenceBreakCandidate } : {}),
         ...(source.length ? { startSeconds: source[0].word.startSeconds, endSeconds: source.at(-1)!.word.endSeconds }
           : Number.isFinite(gapStart) && Number.isFinite(gapEnd) ? { startSeconds: gapStart, endSeconds: gapEnd } : {}) };
-      return blocked(segment.segmentId, `${match.reason} Original ${original?.phrase.phraseId ?? "missing phrase"}/${original?.word.wordId ?? "anchor gap"} at ${conflict.startSeconds ?? "unknown"}-${conflict.endSeconds ?? "unknown"}s: observed “${conflict.observedText}”, approved[${match.approvedIndex}] “${conflict.approvedText}”.`, conflict, match.partitionFailure);
+      if (match.partitionFailure) return blocked(segment.segmentId, match.reason, {
+        ...conflict,
+        approvedText: boundedPartitionExcerpt(conflict.approvedText),
+        observedText: boundedPartitionExcerpt(conflict.observedText)
+      }, match.partitionFailure);
+      return blocked(segment.segmentId, `${match.reason} Original ${original?.phrase.phraseId ?? "missing phrase"}/${original?.word.wordId ?? "anchor gap"} at ${conflict.startSeconds ?? "unknown"}-${conflict.endSeconds ?? "unknown"}s: observed “${conflict.observedText}”, approved[${match.approvedIndex}] “${conflict.approvedText}”.`, conflict);
     }
     if (match.usedBundledSubstitution) usedBundledSubstitution = true;
     const supportedBreaks = match.groups.flatMap(group => group.wordingAcceptance?.confirmedSentenceBreak

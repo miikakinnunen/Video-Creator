@@ -49,9 +49,9 @@ export async function readCaptionConflictPreviews(projectPath: string, state: Na
         raw.timing.projectId !== projectId || raw.timing.reconciliation !== undefined ||
         failure.rawTimingHash !== hashSpeechTiming(raw.timing)) return [];
 
-    return failure.issues.flatMap(({ segmentId, conflict, code }) => {
-      if (!segmentId || !conflict || !captionFormattingIssues.some(issue =>
-        issue.segmentId === segmentId && issue.code === code && isDeepStrictEqual(issue.conflict, conflict))) return [];
+    return failure.issues.flatMap(({ segmentId, conflict, code, partitionFailure }) => {
+      if (partitionFailure || !segmentId || !conflict || !captionFormattingIssues.some(issue =>
+        !issue.partitionFailure && issue.segmentId === segmentId && issue.code === code && isDeepStrictEqual(issue.conflict, conflict))) return [];
       const segment = state.segments.find(row => row.segmentId === segmentId);
       const measured = raw.timing.segments.find(row => row.segmentId === segmentId);
       if (segment?.media?.kind !== "verified-audio" || !measured ||

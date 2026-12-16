@@ -1551,3 +1551,25 @@ Required closure:
 Verification:
 - Default startup reaches verified grouped synthesis, measured captions and timeline from current grouped authority. The model request and evidence validation share original support, and stale or unsafe inputs block successors. [Task 4.1 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-3.md#task-41) · [Task 4.2 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-3.md#task-42) · [Task 4.3 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-3.md#task-43)
 - The configured provider and recognition produced exported captions and a ready timeline from reviewed groupings. [Task 5.2 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-3.md#task-52) [Passed full verification and final audit](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-3.md#final-gate).
+
+## PIL-86: Long-section matching reaches caption publication and Narration recovery
+
+Status: Closed
+Introduced by: `match-long-narration-sections` proposal
+Needed by: `match-long-narration-sections`
+Change record: [ICL-1](../openspec/changes/match-long-narration-sections/integration-ledger.md#icl-1)
+Required closure:
+- Carry bounded correspondence and localized failures through current timing generation, cached refresh, default routes and mounted Narration. Keep source checks, approval bindings, caption review and atomic publication in force.
+Verification:
+- [Default timing and cached refresh](../openspec/changes/match-long-narration-sections/evidence/phase-2.md#task-21), [mounted Narration recovery](../openspec/changes/match-long-narration-sections/evidence/phase-2.md#task-22), and [isolated Book of Enoch replay](../openspec/changes/match-long-narration-sections/evidence/phase-2.md#task-32) verify source-bound publication, default routes and localized recovery.
+
+## PIL-87: Long-section caption proof reaches exports and timeline verification
+
+Status: Closed
+Introduced by: `match-long-narration-sections` proposal
+Needed by: `match-long-narration-sections`
+Change record: [ICL-2](../openspec/changes/match-long-narration-sections/integration-ledger.md#icl-2)
+Required closure:
+- Consume and validate long-section evidence from the existing subtitle exports and production timeline after restart, retaining original measurements, grouped speech, historic proof behavior and current downstream freshness.
+Verification:
+- [Mounted export and production timeline](../openspec/changes/match-long-narration-sections/evidence/phase-2.md#task-31) and [compatibility checks](../openspec/changes/match-long-narration-sections/evidence/phase-2.md#task-33) verify exact support, grouped speech, restart, freshness and independent gates.

@@ -10,23 +10,23 @@
 <a id="icl-1"></a>
 #### ICL-1: Long-section matching reaches caption publication and Narration recovery
 
-Status: In progress
+Status: Closed
 Project row: PIL-86
 Source: [Design decisions](design.md#decisions) and [runtime publication tasks](tasks.md#2-runtime-publication-and-narration-recovery)
 Needed by: `match-long-narration-sections`
 Required closure:
 - Carry the bounded result or localized failure through default startup, timing generation, reuse-current, the typed client and mounted Narration. Preserve the existing review workflow, exact source checks and atomic publication.
 Verification:
-- [Bounded matching](evidence/phase-1.md#task-12) is verified at the matcher boundary. Tasks 2.1, 2.2 and 3.2 own runtime and project replay verification.
+- [Default timing and source-bound publication](evidence/phase-2.md#task-21), [mounted recovery](evidence/phase-2.md#task-22), and the [isolated Book of Enoch replay](evidence/phase-2.md#task-32) verify the default runtime, localized failures and unchanged cached inputs.
 
 <a id="icl-2"></a>
 #### ICL-2: Long-section caption proof reaches exports and timeline verification
 
-Status: In progress
+Status: Closed
 Project row: PIL-87
 Source: [Source-bound publication and replay](design.md#keep-publication-and-replay-source-bound)
 Needed by: `match-long-narration-sections`
 Required closure:
 - Enable existing source JSON/SRT/VTT and timeline consumers to validate the current windowed result after restart with exact original word identities, timings and grouped speech evidence. Preserve short-section outputs, historic reads, downstream freshness and independent verification gates.
 Verification:
-- [Versioned source replay](evidence/phase-1.md#task-13) verifies retained measurements, tampered proof rejection and historical replay. Tasks 3.1 and 3.3 own default export and timeline verification.
+- [Mounted export and production timeline](evidence/phase-2.md#task-31) and [compatibility checks](evidence/phase-2.md#task-33) verify exact original support, grouped speech, restart, freshness and the independent gates.

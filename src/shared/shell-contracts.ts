@@ -18,6 +18,7 @@ import type {
   NarrationGenerationStatus,
   NarrationReadinessStatus,
   NarrationTimingQuality,
+  NarrationValidationIssue,
   SubtitleCue,
   SubtitleExportRecord
 } from "../narration/index.js";
@@ -522,6 +523,7 @@ export interface ShellNarrationIssueDto extends NumericSpeechIssueDetails {
   readonly boundarySceneIds?: readonly [outgoing: string, incoming: string];
   readonly boundaryDiagnostic?: BoundaryDiagnostic;
   readonly conflict?: CaptionCorrespondenceConflict;
+  readonly partitionFailure?: NarrationValidationIssue["partitionFailure"];
   readonly replacementSpanId?: string;
   readonly sourceStartSeconds?: number;
   readonly sourceEndSeconds?: number;

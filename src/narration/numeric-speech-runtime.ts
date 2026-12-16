@@ -95,7 +95,8 @@ export function createNumericSpeechRuntime(dependencies: {
         if (!current || current.inputAudioHash !== timing.inputAudioHash || registered.hash !== current.registrationHash || timing.durationSeconds !== segment.media.durationSeconds) continue;
         // This is the original-support engine, without saved choices or numeric
         // reference resolution. Its groups match later correction/reference replay.
-        const support = reconcileScriptSpeechTimingV3({ timing: { ...raw.timing, segments: [timing] }, approvedSegments: [display] }, { numericPolicy: NUMERIC_SPEECH_POLICY });
+        const support = reconcileScriptSpeechTimingV3({ timing: { ...raw.timing, segments: [timing] }, approvedSegments: [display] },
+          { numericPolicy: NUMERIC_SPEECH_POLICY, windowed: true });
         if (support.status !== "resolved" || !support.effectiveSegments) continue;
         const source = { segmentId: display.segmentId, text: display.text, inputAudioHash: timing.inputAudioHash,
           durationSeconds: timing.durationSeconds,

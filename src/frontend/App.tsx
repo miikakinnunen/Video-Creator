@@ -2623,7 +2623,8 @@ function NarrationStageSummary({
       {stage.recommendedNextAction === "review-pacing-failure" ? <p>Scene pacing is blocked.</p> : null}
       {captionBlocked ? <>
         <p>Subtitle generation is blocked.</p>
-        <p>An unchanged timing retry may repeat this failure. Review the constraint and remediation before retrying.</p>
+        {!issues.some(issue => issue.partitionFailure) &&
+          <p>An unchanged timing retry may repeat this failure. Review the constraint and remediation before retrying.</p>}
       </> : null}
       {success === undefined ? null : recoveryBlocked
         ? <p>Earlier successful action: {formatNarrationAction(success.action)}{successSegmentId === undefined ? "" : ` (${successSegmentId})`} at {success.completedAt}.</p>
@@ -2759,6 +2760,18 @@ function NarrationIssueDetails({ issue, apiClient, projectId }: {
   readonly apiClient: ShellApiClient;
   readonly projectId: string;
 }): ReactElement {
+  if (issue.partitionFailure) {
+    const conflict = issue.conflict;
+    return <article className="vc-narration-blocker">
+      <p className="vc-narration-blocker__message">{issue.message}</p>
+      {issue.segmentId !== undefined && <p><strong>Segment:</strong> {issue.segmentId}</p>}
+      {conflict?.startSeconds !== undefined && conflict.endSeconds !== undefined &&
+        <p><strong>Source support:</strong> {Number(conflict.startSeconds.toFixed(3))}–{Number(conflict.endSeconds.toFixed(3))} seconds.</p>}
+      {conflict?.observedText && <p><strong>Observed excerpt:</strong> {conflict.observedText}</p>}
+      {conflict?.approvedText && <p><strong>Approved excerpt:</strong> {conflict.approvedText}</p>}
+      {issue.remediation !== undefined && <p>{issue.remediation}</p>}
+    </article>;
+  }
   const diagnostic = issue.boundaryDiagnostic;
   const range = diagnostic?.sourceRange;
   return (

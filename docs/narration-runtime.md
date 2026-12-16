@@ -637,6 +637,17 @@ For unchanged verified narration, keep the WAVs and use these explicit operation
 
 Prior approved packages, outputs and caption history remain available. Until a
 successor is rendered, an existing video continues to show its original captions.
+
+Long sections use bounded matching windows when the approved text and measured
+words establish safe boundaries. When Narration reports an unsupported boundary,
+conflicting order, or a work limit, inspect the affected section and the excerpts
+or source interval in the blocker. Refreshing the same alignment repeats the
+blocker. Retry subtitle timing if recognition is wrong. If the recording differs
+from the approved script, regenerate the affected narration segment, then generate
+subtitle timing. An eligible wording mismatch still offers listening and review
+in Narration. Use **Refresh captions from existing alignment** to apply that
+saved review.
+
 The disposable acceptance check stops at exports/timeline and diagnostic caption
 analysis; it does not author/approve a package, render video or establish human
 playback acceptance. Package authoring and rendering retain their own prerequisites

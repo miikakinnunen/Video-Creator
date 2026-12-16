@@ -26,13 +26,13 @@ Why the phases differ in size
 
 ## 2. Runtime publication and Narration recovery
 
-- [ ] 2.1 Wire windowed results through normal timing generation, explicit cached refresh and current proof validation under default startup. Preserve source bindings, saved reviews, atomic publication and existing freshness rules. Verify no synthesis or recognition on cached refresh and no partial current captions after a failed window.
-- [ ] 2.2 Show localized, bounded recovery in Narration for over-budget or ambiguous windows and ordinary review for genuine conflicts. Verify the default routes, client and mounted panel use the existing actions and that unchanged retries receive accurate guidance. Update runtime recovery documentation for this case.
+- [x] 2.1 Wire windowed results through normal timing generation, explicit cached refresh and current proof validation under default startup. Preserve source bindings, saved reviews, atomic publication and existing freshness rules. Verify no synthesis or recognition on cached refresh and no partial current captions after a failed window.
+- [x] 2.2 Show localized, bounded recovery in Narration for over-budget or ambiguous windows and ordinary review for genuine conflicts. Verify the default routes, client and mounted panel use the existing actions and that unchanged retries receive accurate guidance. Update runtime recovery documentation for this case.
 
 ## 3. Compatibility and long-project acceptance
 
-- [ ] 3.1 Publish a deterministic long fixture through mounted Narration and the normal generation, cached refresh, export and production timeline paths. Check JSON/SRT/VTT, original evidence and grouped speech, restart/replay, stale successor behavior, unchanged approval and audio/raw timing files, and independent acoustic or caption allocation failures.
-- [ ] 3.2 Replay the existing Book of Enoch approval, audio, raw alignment and saved reviews on a disposable copy. Verify that cached refresh advances beyond the section-size guard and localizes any remaining conflict. Record the observed window sizes, total work, elapsed time and result. Keep project fixtures and evidence free of unnecessary raw user material.
-- [ ] 3.3 Compare existing short-section caption and review outcomes, including historical replay, numeric and sentence-break cases, and run focused shell, caption and timeline suites, the build and strict OpenSpec validation.
+- [x] 3.1 Publish a deterministic long fixture through mounted Narration and the normal generation, cached refresh, export and production timeline paths. Check JSON/SRT/VTT, original evidence and grouped speech, restart/replay, stale successor behavior, unchanged approval and audio/raw timing files, and independent acoustic or caption allocation failures.
+- [x] 3.2 Replay the existing Book of Enoch approval, audio, raw alignment and saved reviews on a disposable copy. Verify that cached refresh advances beyond the section-size guard and localizes any remaining conflict. Record the observed window sizes, total work, elapsed time and result. Keep project fixtures and evidence free of unnecessary raw user material.
+- [x] 3.3 Compare existing short-section caption and review outcomes, including historical replay, numeric and sentence-break cases, and run focused shell, caption and timeline suites, the build and strict OpenSpec validation.
 
 [Integration closure ledger](integration-ledger.md)

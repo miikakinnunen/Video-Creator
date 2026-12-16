@@ -8,6 +8,7 @@ import type { NumericSpeechIssueDetails } from "../shared/numeric-speech-issues.
 import { speechTimingSchemaVersion, type CaptionCorrespondenceConflict, type EffectiveCaptionSegment, type NarrationStateFile, type SpeechTimingEngineProvenance, type SpeechTimingFile, type SpeechTimingSegment, type SpeechTimingValidationIssue } from "./index.js";
 import type { SpeechAlignmentInput, SpeechTimingAdapter } from "./speech-alignment-adapter.js";
 import { reconcileScriptSpeechTiming, resolveReconciledSpeechTiming, type ScriptSpeechTimingInput } from "./script-word-reconciliation.js";
+import type { PartitionFailureReason } from "./caption-correspondence-windows.js";
 import { hashSpeechTiming, validateReusableRawSpeechTiming, validateSpeechTiming } from "./speech-timing.js";
 import { hashText } from "../schemas/manifest-serialization.js";
 import { numericNarrationAuthorityIssues, type NumericSpeechCurrentReader } from "./numeric-speech-current.js";
@@ -88,6 +89,7 @@ export interface ProductionSpeechTimingIssue extends NumericSpeechIssueDetails {
   readonly message: string;
   readonly alignmentRecovery?: "reuse-current";
   readonly conflict?: CaptionCorrespondenceConflict;
+  readonly partitionFailure?: PartitionFailureReason;
 }
 
 /** Result of generating current production timing. */
@@ -163,7 +165,7 @@ export function createProductionSpeechTimingService(dependencies: ProductionSpee
       };
       if (!await current() || !await numericCurrent()) return bindingBlocked();
       if (cacheRaw) await dependencies.timingStore.writeRaw?.(timing);
-      const result = reconcileScriptSpeechTiming({ timing, approvedSegments: approved, numericSpeech: numeric.numericSpeech, wordingAcceptances });
+      const result = reconcileScriptSpeechTiming({ timing, approvedSegments: approved, numericSpeech: numeric.numericSpeech, wordingAcceptances }, { windowed: true });
       if (result.status === "blocked") {
         const failure = reconciliationBlocked(result.issues);
         await dependencies.timingStore.writeFailure?.(input, { schemaVersion: 1, projectId: input.projectId,
@@ -288,7 +290,7 @@ async function readProductionSpeechTiming(dependencies: Parameters<typeof create
       }
       if (latest && matchesNarration(latest, input.projectId, eligible.segments)
         && validateReusableRawSpeechTiming(latest, { currentAudioHashes }).valid) {
-        const resolved = reconcileScriptSpeechTiming({ timing: latest, approvedSegments: eligible.segments, numericSpeech, wordingAcceptances: wordingFor(latest) });
+        const resolved = reconcileScriptSpeechTiming({ timing: latest, approvedSegments: eligible.segments, numericSpeech, wordingAcceptances: wordingFor(latest) }, { windowed: true });
         if (resolved.status === "blocked") return reconciliationBlocked(resolved.issues);
         if (timing && rawTimingHash(timing) !== rawTimingHash(latest)) return { status: "stale", timing,
           issues: [{ code: "missing-timing", message: "New source alignment has no current caption successor; refresh source captions from existing alignment." }] };
@@ -332,7 +334,13 @@ function eligibleSegments(narration: NarrationStateFile | undefined): { readonly
 }
 
 function reconciliationBlocked(issues: Extract<ReturnType<typeof reconcileScriptSpeechTiming>, { status: "blocked" }>["issues"]): Extract<GenerateProductionSpeechTimingResult, { status: "blocked" }> {
-  return { status: "blocked", issues: issues.map(issue => ({ ...issue, code: issue.code ?? (issue.conflict ? "caption-correspondence-unresolved" as const : "malformed-field" as const) })) };
+  return { status: "blocked", issues: issues.map(issue => ({
+    ...issue,
+    code: issue.code ?? (issue.conflict ? "caption-correspondence-unresolved" : "malformed-field"),
+    ...(issue.partitionFailure ? {
+      remediation: "Refreshing the same alignment will repeat this blocker. Retry subtitle timing if recognition is wrong. If the recording differs from the approved script, regenerate the affected narration segment, then generate subtitle timing."
+    } : {})
+  })) };
 }
 
 const sourceIdentity = (segments: readonly VerifiedSegment[]) => JSON.stringify(segments.map(s => ({ segmentId: s.segmentId, text: s.text, media: s.media, speechPlan: s.speechPlan, providerMetadata: s.providerMetadata })));

@@ -6,6 +6,7 @@
 import type { NumericSpeechIssueDetails } from "../shared/numeric-speech-issues.js";
 import type { ApprovalStage } from "../approvals/index.js";
 import type { ProviderId } from "../providers/provider-registry.js";
+import type { PartitionFailureReason } from "./caption-correspondence-windows.js";
 
 /** Current schema version for the project-local narration state bundle. */
 export const narrationSchemaVersion = 2;
@@ -485,6 +486,8 @@ export interface NarrationValidationIssue extends NumericSpeechIssueDetails {
   /** Human-readable diagnostic detail suitable for project inspection. */
   readonly message: string;
   readonly conflict?: CaptionCorrespondenceConflict;
+  /** Indicates that the matcher could not verify a safe partition. */
+  readonly partitionFailure?: PartitionFailureReason;
   readonly replacementSpanId?: string;
   readonly sourceStartSeconds?: number;
   readonly sourceEndSeconds?: number;
