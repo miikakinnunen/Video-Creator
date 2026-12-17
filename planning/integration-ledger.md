@@ -95,6 +95,7 @@ local integration closure ledgers to relevant records here.
 | PIL-85 | Closed | Confirmed groupings must reach approved synthesis, captions and timeline verification | `review-narration-phrase-grouping` | archive |
 | PIL-86 | Closed | Long-section matching reaches caption publication and Narration recovery | `match-long-narration-sections` | archive |
 | PIL-87 | Closed | Long-section caption proof reaches exports and timeline verification | `match-long-narration-sections` | archive |
+| PIL-88 | Open | Verified sentence-edge removal reaches caption publication and replay | `reconcile-extra-words-at-caption-sentence-boundaries` | active |
 
 <a id="pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline"></a>
 PIL-38 is Closed; its full record and current proof are in the [project archive](integration-ledger-closed.md#pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline).
@@ -248,3 +249,14 @@ PIL-79 is Closed. [Current closure and proof](integration-ledger-closed.md#pil-7
 
 <a id="pil-80"></a>
 PIL-80 is Closed. [Current closure and proof](integration-ledger-closed.md#pil-80).
+
+## PIL-88: Verified sentence-edge removal reaches caption publication and replay
+
+Status: Open
+Introduced by: `reconcile-extra-words-at-caption-sentence-boundaries` proposal
+Needed by: `reconcile-extra-words-at-caption-sentence-boundaries`
+Change record: [ICL-1](../openspec/changes/reconcile-extra-words-at-caption-sentence-boundaries/integration-ledger.md#icl-1)
+Required closure:
+- Carry the verified removal and its recorded policy through fresh timing, provider-free cached refresh, restart validation, subtitle export and production timeline consumption. Keep immutable source evidence, historical proof behavior and existing freshness and publication rules.
+Verification:
+- Planned in tasks 1.3 and 2.1–2.3. Exercise the normal timing, readiness, export and production routes on the deterministic fixture and verify the original conflict clears on a disposable Book of Enoch copy.
