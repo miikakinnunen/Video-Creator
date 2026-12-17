@@ -36,8 +36,11 @@ const blocked = (segmentId: string | undefined, detail: string): ReconcileScript
 export function reconcileScriptSpeechTiming(input: ScriptSpeechTimingInput, options: { readonly windowed?: boolean } = {}): ReconcileScriptSpeechTimingResult {
   return input.numericSpeech ? reconcileScriptSpeechTimingV4(input, {
     ...options,
-    bundleMeasuredSubstitutions: true, lookPastNumericEquivalences: true, combineNearbyConflicts: true, inferSentenceBreaks: true
-  }) : reconcileScriptSpeechTimingV3(input, { ...options, bundleMeasuredSubstitutions: true, combineNearbyConflicts: true, inferSentenceBreaks: true });
+    bundleMeasuredSubstitutions: true, lookPastNumericEquivalences: true, combineNearbyConflicts: true, inferSentenceBreaks: true,
+    removeSentenceEdgeExtraWords: true
+  }) : reconcileScriptSpeechTimingV3(input, {
+    ...options, bundleMeasuredSubstitutions: true, combineNearbyConflicts: true, inferSentenceBreaks: true, removeSentenceEdgeExtraWords: true
+  });
 }
 
 /** Validates persisted provenance against raw timing/current approved text before applying it. */
@@ -51,7 +54,8 @@ export function resolveReconciledSpeechTiming(input: ScriptSpeechTimingInput): R
       bundleMeasuredSubstitutions: envelope.policy?.bundledSubstitutionSupport === "whole-measured-word-v1",
       lookPastNumericEquivalences: envelope.policy?.numericAnchorContext === "verified-expression-v1",
       combineNearbyConflicts: envelope.policy?.nearbyConflictSupport === "exact-connector-v1",
-      inferSentenceBreaks: envelope.policy?.sentenceBreakSupport === "original-measured-context-v1"
+      inferSentenceBreaks: envelope.policy?.sentenceBreakSupport === "original-measured-context-v1",
+      removeSentenceEdgeExtraWords: envelope.policy?.sentenceEdgeRemovalSupport === "original-measured-word-v1"
     });
     if (result.status === "blocked") return result;
     return hashSpeechTiming(input.timing) === hashSpeechTiming(result.timing) ? result
@@ -64,7 +68,8 @@ export function resolveReconciledSpeechTiming(input: ScriptSpeechTimingInput): R
       bundleMissingArticles: envelope.policy?.missingArticleSupport === "following-measured-word-v1",
       bundleMeasuredSubstitutions: envelope.policy?.bundledSubstitutionSupport === "whole-measured-word-v1",
       combineNearbyConflicts: envelope.policy?.nearbyConflictSupport === "exact-connector-v1",
-      inferSentenceBreaks: envelope.policy?.sentenceBreakSupport === "original-measured-context-v1"
+      inferSentenceBreaks: envelope.policy?.sentenceBreakSupport === "original-measured-context-v1",
+      removeSentenceEdgeExtraWords: envelope.policy?.sentenceEdgeRemovalSupport === "original-measured-word-v1"
     });
     if (result.status === "blocked") return result;
     return hashSpeechTiming(input.timing) === hashSpeechTiming(result.timing) ? result

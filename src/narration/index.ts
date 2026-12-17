@@ -247,6 +247,8 @@ export interface AnchoredCaptionSpanPolicy {
   readonly nearbyConflictSupport?: "exact-connector-v1";
   /** Absent in earlier proofs, which retain their original punctuation checks. */
   readonly sentenceBreakSupport?: "original-measured-context-v1";
+  /** Replays original sentence ownership and measured support for edge removals. */
+  readonly sentenceEdgeRemovalSupport?: "original-measured-word-v1";
   readonly maxConflictTokens: 4;
   readonly maxSupportSeconds: 3;
   readonly minimumOriginalAnchors: 4;

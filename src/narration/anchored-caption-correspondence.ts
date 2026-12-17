@@ -23,6 +23,8 @@ export interface AnchoredCorrespondenceGroup {
   readonly beforeAnchors: readonly CaptionSpanAnchor[];
   readonly afterAnchors: readonly CaptionSpanAnchor[];
   readonly inferredSentenceBreaks?: readonly CaptionSentenceBreak[];
+  /** Original lexical bounds of the sentence that owns an accepted edge removal. */
+  readonly removalEnvelope?: { readonly start: number; readonly end: number };
   readonly wordingAcceptance?: {
     readonly id: string; readonly position: "interior" | "sentence-start" | "sentence-end";
     readonly equivalentNumber?: true;
@@ -49,6 +51,7 @@ export function matchAnchoredCaptionCorrespondence(input: {
   readonly lookPastNumericEquivalences?: boolean;
   readonly combineNearbyConflicts?: boolean;
   readonly inferSentenceBreaks?: boolean;
+  readonly removeSentenceEdgeExtraWords?: boolean;
   readonly numericPolicy?: typeof NUMERIC_SPEECH_POLICY;
   readonly numericInterpretations?: readonly NumericInterpretation[];
   readonly wordingAcceptances?: readonly CaptionWordingAcceptance[];
@@ -435,12 +438,17 @@ export function matchAnchoredCaptionCorrespondence(input: {
     const supportStart = v > u ? start : observed[u - 1]?.word.endSeconds;
     if (!Number.isFinite(supportStart) || !Number.isFinite(end) || end! <= supportStart! || end! - supportStart! > 3 + 1e-10)
       return reject("Original conflict requires positive measured support of at most three seconds.");
-    const sentenceStart = Math.max(...[...edges].filter(e => e <= x));
-    const sentenceEnd = Math.min(...[...edges].filter(e => e >= y));
+    const edgeRemoval = input.removeSentenceEdgeExtraWords === true && x === y && edges.has(x)
+      && v === u + 1 && lexicalTokens(observed[u].word.text).length === 1;
+    // At a zero-width boundary the following sentence owns the extra word,
+    // except at the original section end, where only the preceding one exists.
+    const sentenceStart = Math.max(...[...edges].filter(e => edgeRemoval && x === n ? e < x : e <= x));
+    const sentenceEnd = Math.min(...[...edges].filter(e => edgeRemoval && x < n ? e > y : e >= y));
     const interior = x !== sentenceStart && y !== sentenceEnd;
     const checkSentenceEnvelope = (requiresReview: boolean): {
       blocked?: Extract<AnchoredCorrespondenceResult, { status: "blocked" }>;
       inferred?: readonly CaptionSentenceBreak[];
+      removalEnvelope?: AnchoredCorrespondenceGroup["removalEnvelope"];
     } => {
       if (interior) return {};
       const first = pairs.find(p => p.a >= sentenceStart), last = pairs.findLast(p => p.a < sentenceEnd);
@@ -448,18 +456,37 @@ export function matchAnchoredCaptionCorrespondence(input: {
       const observedEnd = y === sentenceEnd ? v : last?.endB;
       const firstWord = observedStart === undefined ? undefined : observed[observedStart];
       const lastWord = observedEnd === undefined ? undefined : observed[observedEnd - 1];
+      const rejection = reject("Sentence-edge conflict lacks a uniquely matched original measured sentence envelope.");
+      let removalEnvelope: AnchoredCorrespondenceGroup["removalEnvelope"];
+      if (edgeRemoval) {
+        const blocked = { blocked: { ...rejection, unverifiedSentenceEnvelope: true as const } };
+        if (!firstWord || !lastWord || observedStart === undefined || observedEnd === undefined
+          || (x !== sentenceStart && first?.a !== sentenceStart)
+          || (y !== sentenceEnd && last?.endA !== sentenceEnd)
+          || (sentenceStart === 0) !== (observedStart === 0)
+          || (sentenceEnd === n) !== (observedEnd === m)
+          || observed[observedStart - 1]?.word === firstWord.word
+          || observed[observedEnd]?.word === lastWord.word) return blocked;
+        // A terminal mark on another whole measurement would place the
+        // observed sentence boundary inside the proposed owner.
+        for (let at = observedStart; at < observedEnd - 1; at++) {
+          if (observed[at].word !== observed[at + 1].word && sentenceEndPunctuation.test(observed[at].word.text))
+            return blocked;
+        }
+        removalEnvelope = { start: observedStart, end: observedEnd };
+      }
       const startUnverified = observedStart !== undefined && observedStart > 0
         && !sentenceEndPunctuation.test(observed[observedStart - 1].word.text);
-      const endUnverified = lastWord && !sentenceEndPunctuation.test(lastWord.word.text);
-      if (firstWord && lastWord && !startUnverified && !endUnverified) return {};
-      const rejection = reject("Sentence-edge conflict lacks a uniquely matched original measured sentence envelope.");
+      const endUnverified = (!edgeRemoval || sentenceEnd < n) && lastWord && !sentenceEndPunctuation.test(lastWord.word.text);
+      if (firstWord && lastWord && !startUnverified && !endUnverified) return { removalEnvelope };
       if (!input.inferSentenceBreaks || !firstWord || !lastWord
         || (!(startUnverified && sentenceStart > 0) && !(endUnverified && sentenceEnd < n))) return { blocked: rejection };
       const breaks = [
         ...(startUnverified ? [assessSentenceBreak(sentenceStart, observedStart!, g)] : []),
         ...(endUnverified ? [assessSentenceBreak(sentenceEnd, observedEnd!, g)] : [])
       ];
-      if (!requiresReview && breaks.every(row => row?.automatic)) return { inferred: breaks.map(row => row!.evidence) };
+      if (!requiresReview && breaks.every(row => row?.automatic))
+        return { inferred: breaks.map(row => row!.evidence), removalEnvelope };
       const candidate = breaks.length === 1 && canAcceptLexical && x < y && u < v ? breaks[0]?.evidence : undefined;
       return { blocked: { ...rejection, unverifiedSentenceEnvelope: true, ...(candidate ? { sentenceBreakCandidate: candidate } : {}) } };
     };
@@ -512,7 +539,8 @@ export function matchAnchoredCaptionCorrespondence(input: {
         }
       }
     }
-    if (protectedDecade || numericPossessive) return { ...reject(protectedCaptionMeaning), protectedNumericPhrase: true };
+    if (protectedDecade || numericPossessive || (edgeRemoval && !canAcceptLexical))
+      return { ...reject(protectedCaptionMeaning), protectedNumericPhrase: true };
     if (protectedMeaning) return reject(protectedCaptionMeaning);
 
     const anchors: CaptionSpanAnchor[] = [];
@@ -540,7 +568,7 @@ export function matchAnchoredCaptionCorrespondence(input: {
         const wordLength = lexicalTokens(original.word.text).length;
         if (wordLength !== 1) {
           // Traverse a grouped measurement only when every token matched exactly.
-          if (combined && distance + wordLength - 1 <= 8 && Array.from({ length: wordLength }, (_, offset) =>
+          if ((combined || edgeRemoval) && distance + wordLength - 1 <= 8 && Array.from({ length: wordLength }, (_, offset) =>
             groups[i + direction * (distance + offset)]).every(part => part?.kind === "original"
               && part.approvedStart >= sentenceStart && part.approvedEnd <= sentenceEnd
               && observed[part.observedStart].word === original.word)) {
@@ -594,12 +622,17 @@ export function matchAnchoredCaptionCorrespondence(input: {
       return envelope?.unverifiedSentenceEnvelope ? envelope : reject(insufficientCaptionContext);
     }
     const occurrences = (tokens: readonly string[], side: "approved" | "observed") => {
-      if (!spendContextWork(tokens.length * selected.length)) return 0;
+      const positions = tokens.length + Number(edgeRemoval && side === "approved" && x === n);
+      if (!spendContextWork(positions * selected.length)) return 0;
       const base = side === "approved" ? x : u;
-      return tokens.reduce((count, _, at) => count + (selected.every(h => {
-        const index = side === "approved" ? h.approvedTokenIndex : h.observedTokenIndex;
-        return tokens[at + index - base] === approved[h.approvedTokenIndex];
-      }) ? 1 : 0), 0);
+      let count = 0;
+      for (let at = 0; at < positions; at++) {
+        if (selected.every(h => {
+          const index = side === "approved" ? h.approvedTokenIndex : h.observedTokenIndex;
+          return tokens[at + index - base] === approved[h.approvedTokenIndex];
+        })) count++;
+      }
+      return count;
     };
     for (let count = 5; count <= anchors.length && (occurrences(approved, "approved") !== 1 || occurrences(rawTokens, "observed") !== 1); count++)
       selected = anchors.slice(0, count).sort((l, r) => l.approvedTokenIndex - r.approvedTokenIndex);
@@ -610,6 +643,7 @@ export function matchAnchoredCaptionCorrespondence(input: {
     if (contextWork > MAX_WINDOWED_CONTEXT_WORK) return partitionFailure("work-limit", { approved: x, observed: u }, sectionEnd);
     if (envelope.blocked) return envelope.blocked;
     groups[i] = { ...g, beforeAnchors: selected.filter(h => h.approvedTokenIndex < x), afterAnchors: selected.filter(h => h.approvedTokenIndex >= y),
+      ...(envelope.removalEnvelope ? { removalEnvelope: envelope.removalEnvelope } : {}),
       ...(envelope.inferred ? { inferredSentenceBreaks: envelope.inferred } : {}) };
     if (substitutionBundled) usedBundledSubstitution = true;
   }

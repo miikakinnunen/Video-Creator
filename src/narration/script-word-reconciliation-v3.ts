@@ -27,6 +27,7 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
   readonly lookPastNumericEquivalences?: boolean;
   readonly combineNearbyConflicts?: boolean;
   readonly inferSentenceBreaks?: boolean;
+  readonly removeSentenceEdgeExtraWords?: boolean;
   readonly numericPolicy?: typeof NUMERIC_SPEECH_POLICY;
   readonly numericInterpretations?: Readonly<Record<string, readonly NumericInterpretation[]>>;
   readonly reviewedMappings?: Readonly<Record<string, readonly NumericSpeechSourceMap[]>>;
@@ -52,6 +53,7 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
   const rawTimingHash = hashSpeechTiming(raw);
   let usedBundledSubstitution = false;
   let usedSentenceBreakSupport = false;
+  let usedSentenceEdgeRemoval = false;
   const originalsBySection = raw.segments.map(segment => {
     const approved = approvedSegments.find(source => source.segmentId === segment.segmentId);
     const text = approved?.text ?? "";
@@ -84,6 +86,7 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
       lookPastNumericEquivalences: options.lookPastNumericEquivalences,
       combineNearbyConflicts: options.combineNearbyConflicts,
       inferSentenceBreaks: options.inferSentenceBreaks,
+      removeSentenceEdgeExtraWords: options.removeSentenceEdgeExtraWords,
       numericPolicy: options.numericPolicy, numericInterpretations: options.numericInterpretations?.[segment.segmentId],
       wordingAcceptances, reviewedMappings, windowed: options.windowed
     });
@@ -225,17 +228,20 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
       const common = { unitId: `unit-${segment.segmentId}-${index + 1}`, segmentId: segment.segmentId, text: approvedText,
         approvedRange, sourceWordIds, sourcePhraseIds, startSeconds, endSeconds };
       if (group.kind === "replacement") {
+        if (group.removalEnvelope) usedSentenceEdgeRemoval = true;
         const spanId = `span-${segment.segmentId}-${index + 1}`;
         const beforeAnchors = group.beforeAnchors, afterAnchors = group.afterAnchors;
         const breakProof = group.inferredSentenceBreaks ? { inferredSentenceBreaks: group.inferredSentenceBreaks } : {};
         const position = group.wordingAcceptance?.position ??
           (!beforeAnchors.length ? "sentence-start" : !afterAnchors.length ? "sentence-end" : "interior");
         const sentenceEnvelope = group.wordingAcceptance || position === "interior" ? undefined : (() => {
-          const edges = [0, ...tokens.flatMap((t, i) => /[.!?]/u.test(approved.text.slice(t.index! + t[0].length, tokens[i + 1]?.index ?? approved.text.length)) ? [i + 1] : []), tokens.length];
-          const sentenceStart = Math.max(...edges.filter(e => e <= group.approvedStart));
-          const sentenceEnd = Math.min(...edges.filter(e => e >= group.approvedEnd));
-          const start = groups.find(g => g.approvedStart === sentenceStart)!.observedStart;
-          const end = groups.findLast(g => g.approvedEnd === sentenceEnd)!.observedEnd;
+          const { start, end } = group.removalEnvelope ?? (() => {
+            const edges = [0, ...tokens.flatMap((t, i) => /[.!?]/u.test(approved.text.slice(t.index! + t[0].length, tokens[i + 1]?.index ?? approved.text.length)) ? [i + 1] : []), tokens.length];
+            const sentenceStart = Math.max(...edges.filter(e => e <= group.approvedStart));
+            const sentenceEnd = Math.min(...edges.filter(e => e >= group.approvedEnd));
+            return { start: groups.find(g => g.approvedStart === sentenceStart)!.observedStart,
+              end: groups.findLast(g => g.approvedEnd === sentenceEnd)!.observedEnd };
+          })();
           return { sourcePhraseIds: [...new Set(observed.slice(start, end).map(o => o.phrase.phraseId))],
             startSeconds: observed[start].word.startSeconds, endSeconds: observed[end - 1].word.endSeconds };
         })();
@@ -301,6 +307,7 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
       ...(options.lookPastNumericEquivalences ? { numericAnchorContext: "verified-expression-v1" } : {}),
       ...(options.combineNearbyConflicts ? { nearbyConflictSupport: "exact-connector-v1" } : {}),
       ...(usedSentenceBreakSupport ? { sentenceBreakSupport: "original-measured-context-v1" } : {}),
+      ...(usedSentenceEdgeRemoval ? { sentenceEdgeRemovalSupport: "original-measured-word-v1" } : {}),
       maxConflictTokens: 4, maxSupportSeconds: 3, minimumOriginalAnchors: 4, anchorWindowTokens: 8
     }, corrections, replacements, effectiveSegments,
     ...(windowProofs.length ? { windowedCorrespondence: { schemaVersion: 1, sections: windowProofs } } : {}) };

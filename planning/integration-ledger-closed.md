@@ -1552,6 +1552,7 @@ Verification:
 - Default startup reaches verified grouped synthesis, measured captions and timeline from current grouped authority. The model request and evidence validation share original support, and stale or unsafe inputs block successors. [Task 4.1 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-3.md#task-41) · [Task 4.2 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-3.md#task-42) · [Task 4.3 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-3.md#task-43)
 - The configured provider and recognition produced exported captions and a ready timeline from reviewed groupings. [Task 5.2 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-3.md#task-52) [Passed full verification and final audit](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-3.md#final-gate).
 
+<a id="pil-86"></a>
 ## PIL-86: Long-section matching reaches caption publication and Narration recovery
 
 Status: Closed
@@ -1563,6 +1564,7 @@ Required closure:
 Verification:
 - [Default timing and cached refresh](../openspec/changes/match-long-narration-sections/evidence/phase-2.md#task-21), [mounted Narration recovery](../openspec/changes/match-long-narration-sections/evidence/phase-2.md#task-22), and [isolated Book of Enoch replay](../openspec/changes/match-long-narration-sections/evidence/phase-2.md#task-32) verify source-bound publication, default routes and localized recovery.
 
+<a id="pil-87"></a>
 ## PIL-87: Long-section caption proof reaches exports and timeline verification
 
 Status: Closed
@@ -1573,3 +1575,15 @@ Required closure:
 - Consume and validate long-section evidence from the existing subtitle exports and production timeline after restart, retaining original measurements, grouped speech, historic proof behavior and current downstream freshness.
 Verification:
 - [Mounted export and production timeline](../openspec/changes/match-long-narration-sections/evidence/phase-2.md#task-31) and [compatibility checks](../openspec/changes/match-long-narration-sections/evidence/phase-2.md#task-33) verify exact support, grouped speech, restart, freshness and independent gates.
+
+<a id="pil-88"></a>
+## PIL-88: Verified sentence-edge removal reaches caption publication and replay
+
+Status: Closed
+Introduced by: `reconcile-extra-words-at-caption-sentence-boundaries` proposal
+Needed by: `reconcile-extra-words-at-caption-sentence-boundaries`
+Change record: [ICL-1](../openspec/changes/reconcile-extra-words-at-caption-sentence-boundaries/integration-ledger.md#icl-1)
+Required closure:
+- Carry the verified removal and its recorded policy through fresh timing, provider-free cached refresh, restart validation, subtitle export and production timeline consumption. Keep immutable source evidence, historical proof behavior and existing freshness and publication rules.
+Verification:
+- [Proof replay](../openspec/changes/reconcile-extra-words-at-caption-sentence-boundaries/evidence/phase-1.md#task-13), [timing and refresh](../openspec/changes/reconcile-extra-words-at-caption-sentence-boundaries/evidence/phase-1.md#task-21), and [export and production timeline](../openspec/changes/reconcile-extra-words-at-caption-sentence-boundaries/evidence/phase-1.md#task-22) verify the measured removal and preservation of published evidence. A [disposable Book of Enoch refresh](../openspec/changes/reconcile-extra-words-at-caption-sentence-boundaries/evidence/phase-1.md#task-23) clears the original “As” conflict and persists the next localized blocker.

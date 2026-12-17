@@ -10,11 +10,11 @@
 <a id="icl-1"></a>
 #### ICL-1: Verified sentence-edge removal reaches caption publication and replay
 
-Status: Open
+Status: Closed
 Project row: PIL-88
 Source: [Design decisions](design.md#decisions) and [workflow acceptance tasks](tasks.md#2-timing-workflow-and-project-acceptance)
 Needed by: `reconcile-extra-words-at-caption-sentence-boundaries`
 Required closure:
 - Carry the new policy from fresh timing and provider-free cached refresh into persisted replay, caption export and production timeline consumption. Preserve original WAV, alignment, approved wording and removal evidence, preserve historical proof behavior and enforce existing downstream freshness. An unsupported later conflict must preserve prior publication and identify its actual location.
 Verification:
-- Planned in tasks 1.3 and 2.1–2.3. Use restart and tampering checks, timing route call counters and source byte checks, JSON/SRT/VTT and timeline consumption on the deterministic fixture, and a disposable Book of Enoch refresh.
+- [Proof replay](evidence/phase-1.md#task-13), [default timing, refresh and restart](evidence/phase-1.md#task-21), [exports, timeline and retention](evidence/phase-1.md#task-22), and the [Book of Enoch refresh and closure audit](evidence/phase-1.md#task-23) verify the original removal evidence, runtime reachability and localized recovery.

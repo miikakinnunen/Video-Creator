@@ -52,6 +52,7 @@ export function reconcileScriptSpeechTimingV4(input: ScriptSpeechTimingInput, op
   readonly lookPastNumericEquivalences: boolean;
   readonly combineNearbyConflicts: boolean;
   readonly inferSentenceBreaks?: boolean;
+  readonly removeSentenceEdgeExtraWords?: boolean;
   readonly windowed?: boolean;
 }): ReconcileScriptSpeechTimingResult {
   const numericInterpretations = Object.fromEntries(input.approvedSegments.map(segment => {
