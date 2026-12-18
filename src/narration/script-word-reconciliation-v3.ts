@@ -1,5 +1,5 @@
 import { speechLexicalSpans } from "../shared/speech-lexical-spans.js";
-import { projectMeasuredNumericText, parseMeasuredNumericText } from "../shared/measured-numeric-text.js";
+import { projectMeasuredNumericText, parseMeasuredNumericText, type MeasuredNumericProjection } from "../shared/measured-numeric-text.js";
 /** Algorithm-3 effective-unit producer and reusable original-support engine.
  * Only algorithm 4 supplies numericPolicy; legacy replay retains omitted-policy
  * behavior. Does not publish artifacts or infer internal word measurements.
@@ -31,6 +31,7 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
   readonly numericPolicy?: typeof NUMERIC_SPEECH_POLICY;
   readonly numericInterpretations?: Readonly<Record<string, readonly NumericInterpretation[]>>;
   readonly reviewedMappings?: Readonly<Record<string, readonly NumericSpeechSourceMap[]>>;
+  readonly groupedProjections?: ReadonlyMap<string, MeasuredNumericProjection>;
   readonly windowed?: boolean;
 } = {}): ReconcileScriptSpeechTimingResult {
   const { timing, approvedSegments } = input, { reconciliation: _old, ...raw } = timing;
@@ -88,7 +89,7 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
       inferSentenceBreaks: options.inferSentenceBreaks,
       removeSentenceEdgeExtraWords: options.removeSentenceEdgeExtraWords,
       numericPolicy: options.numericPolicy, numericInterpretations: options.numericInterpretations?.[segment.segmentId],
-      wordingAcceptances, reviewedMappings, windowed: options.windowed
+      wordingAcceptances, reviewedMappings, groupedProjection: options.groupedProjections?.get(segment.segmentId), windowed: options.windowed
     });
     const legacySegment = legacy?.status === "resolved" ? legacy.segments.find(s => s.segmentId === segment.segmentId) : undefined;
     const legacyCorrections = legacy?.status === "resolved" ? legacy.timing.reconciliation?.corrections.filter(c => c.segmentId === segment.segmentId) ?? [] : [];

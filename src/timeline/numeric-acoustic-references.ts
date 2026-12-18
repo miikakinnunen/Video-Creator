@@ -51,6 +51,7 @@ export interface AcousticReferenceInput {
   /** Original phrase proof for numeric joins between measured pieces. Readers
    * rederive it from raw timing; the resolver verifies exact ordered coverage. */
   readonly measuredPhrases?: readonly { readonly phraseId: string; readonly text: string; readonly sourceWordIds: readonly string[] }[];
+  readonly joinGroupedHyphens?: true;
   readonly groups: readonly AcousticReferenceGroupInput[];
   readonly authorities?: readonly NumericAcousticAuthority[];
   readonly candidateEvidence?: readonly NumericCandidateEvidence[];
@@ -101,7 +102,8 @@ export function prepareNumericAcousticGroupBinding(input: AcousticReferenceInput
   const fields = { policy: NUMERIC_REFERENCE_POLICY, segmentId: input.segmentId, approvedText: input.approvedText,
     inputAudioHash: input.inputAudioHash, rawTimingHash: input.rawTimingHash, durationSeconds: input.durationSeconds,
     sourceWords: input.sourceWords, groups: input.groups,
-    ...(input.measuredPhrases ? { measuredPhrases: input.measuredPhrases } : {}) };
+    ...(input.measuredPhrases ? { measuredPhrases: input.measuredPhrases } : {}),
+    ...(input.joinGroupedHyphens ? { joinGroupedHyphens: true } : {}) };
   return reuseInspectionPreparation(bindingPreparation, input.segmentId, fields, snapshot => {
     const entries = Object.entries(snapshot).filter(([, value]) => value !== undefined)
       .sort(([a], [b]) => a.localeCompare(b));
@@ -157,7 +159,8 @@ function prepareReferenceSupport(input: Omit<AcousticReferenceInput, "authoritie
   const uniqueGroupIds = new Set(input.groups.map(g => g.groupId)).size === input.groups.length;
   const sourceBinding = { segmentId: input.segmentId, approvedText: input.approvedText, inputAudioHash: input.inputAudioHash,
     rawTimingHash: input.rawTimingHash, durationSeconds: input.durationSeconds, sourceWords: input.sourceWords, groups: input.groups,
-    ...(input.measuredPhrases ? { measuredPhrases: input.measuredPhrases } : {}) };
+    ...(input.measuredPhrases ? { measuredPhrases: input.measuredPhrases } : {}),
+    ...(input.joinGroupedHyphens ? { joinGroupedHyphens: true } : {}) };
   const approved = parseNumericSpeech(input.approvedText, parseOptions).expressions;
   const saved = input.speechPlan;
   const reviewedPlan = saved && saved.schemaVersion >= 2 && validateNumericAudioSpeechPlan(saved, { scriptApproval: saved.plan?.scriptApproval },
@@ -178,6 +181,8 @@ function prepareReferenceSupport(input: Omit<AcousticReferenceInput, "authoritie
       && !projection!.invalidPhraseIds.includes(p.phraseId));
   const groupBinding = prepareNumericAcousticGroupBinding(input);
   const pieces = new Map(projection?.pieces.map(p => [p.wordId, p]));
+  const groupedProjection = input.joinGroupedHyphens && input.measuredPhrases ? projectMeasuredNumericText(phrases, true) : undefined;
+  const groupedPieces = new Map(groupedProjection?.pieces.map(p => [p.wordId, p]));
   const support = input.groups.map(group => {
     const indices = group.sourceWordIds.map(id => wordIndex.get(id) ?? -1);
     const source = indices.map(i => input.sourceWords[i]).filter(Boolean);
@@ -187,7 +192,10 @@ function prepareReferenceSupport(input: Omit<AcousticReferenceInput, "authoritie
     const firstPiece = source.length ? pieces.get(source[0].wordId) : undefined;
     const lastPiece = source.length ? pieces.get(source.at(-1)!.wordId) : undefined;
     const observedText = firstPiece && lastPiece ? projection!.text.slice(firstPiece.start, lastPiece.end) : source.map(w => w.text).join(" ");
-    return { indices, source, splitToken, validWords, observedText, bindingHash: groupBinding(group.groupId) };
+    const groupedFirst = source.length ? groupedPieces.get(source[0].wordId) : undefined;
+    const groupedLast = source.length ? groupedPieces.get(source.at(-1)!.wordId) : undefined;
+    const groupedText = groupedFirst && groupedLast ? groupedProjection!.text.slice(groupedFirst.start, groupedLast.end) : observedText;
+    return { indices, source, splitToken, validWords, observedText, groupedText, bindingHash: groupBinding(group.groupId) };
   });
   return { bindingFor: groupBinding, resolve(currentAuthorities: readonly NumericAcousticAuthority[] | undefined): AcousticReferenceResult {
     const issues: NumericReferenceIssue[] = [], groups: AcousticReferenceGroup[] = [];
@@ -196,7 +204,7 @@ function prepareReferenceSupport(input: Omit<AcousticReferenceInput, "authoritie
     const consumedCandidate = new Set<NumericCandidateEvidence>();
     let approvedEnd = 0, lastWord = -1;
     for (const [groupIndex, group] of input.groups.entries()) {
-      const { bindingHash, indices, source, splitToken, validWords, observedText } = support[groupIndex];
+      const { bindingHash, indices, source, splitToken, validWords, observedText, groupedText } = support[groupIndex];
       const groupText = input.approvedText.slice(group.approvedRange.start, group.approvedRange.end);
       const issue = (code: NumericReferenceIssue["code"], message: string, expression?: NumericExpression, reviewedRange?: NumericRange) => {
         issues.push({ code, message, segmentId: input.segmentId, groupId: group.groupId,
@@ -242,7 +250,7 @@ function prepareReferenceSupport(input: Omit<AcousticReferenceInput, "authoritie
           || !/^[\s.,!?;:]*$/u.test(input.approvedText.slice(mapping.displayRange.end, group.approvedRange.end))) {
           issue("numeric-choice-stale", "Reviewed wording requires its complete approved range and original measured support.", expression, mapping.displayRange); continue;
         }
-        if (!(mapping.selectionReason === "grouped" ? matchesGroupedMeasuredWording(mapping.groupedPhrase, observedText)
+        if (!(mapping.selectionReason === "grouped" ? matchesGroupedMeasuredWording(mapping.groupedPhrase, groupedText)
           : matchesReviewedMeasuredWording(mapping.spokenText, observedText))) {
           issue("numeric-semantic-conflict", "Original measured words do not support the complete reviewed wording.", expression, mapping.displayRange); continue;
         }

@@ -249,6 +249,8 @@ export interface AnchoredCaptionSpanPolicy {
   readonly sentenceBreakSupport?: "original-measured-context-v1";
   /** Replays original sentence ownership and measured support for edge removals. */
   readonly sentenceEdgeRemovalSupport?: "original-measured-word-v1";
+  /** Allows grouped pronunciation to use a hyphen split proved by the original phrase. */
+  readonly groupedHyphenSupport?: "original-phrase-v1";
   readonly maxConflictTokens: 4;
   readonly maxSupportSeconds: 3;
   readonly minimumOriginalAnchors: 4;

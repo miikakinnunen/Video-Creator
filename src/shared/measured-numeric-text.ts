@@ -1,6 +1,6 @@
-/** Reconstructs only numeric separators proved by original recognition phrase
- * text. It neither repairs recognition nor changes the numeric grammar, source
- * objects or measurements. Token indices always refer to original pieces. */
+/** Reconstructs numeric separators and, for grouped review, hyphen boundaries
+ * proved by original recognition phrase text. Token indices always refer to
+ * the original measured pieces. */
 import { NUMERIC_SPEECH_POLICY, parseNumericSpeech, type NumericInterpretation } from "./numeric-speech.js";
 import { speechLexicalSpans } from "./speech-lexical-spans.js";
 
@@ -12,16 +12,17 @@ export interface MeasuredNumericPhrase {
 export interface MeasuredNumericProjection {
   readonly text: string;
   readonly joinedPhraseIds: readonly string[];
+  readonly joinedHyphenPhraseIds: readonly string[];
   readonly invalidPhraseIds: readonly string[];
   readonly pieces: readonly { readonly wordId: string; readonly phraseId: string;
     readonly start: number; readonly end: number }[];
   readonly tokens: readonly { readonly start: number; readonly end: number }[];
 }
 
-export function projectMeasuredNumericText(phrases: readonly MeasuredNumericPhrase[]): MeasuredNumericProjection {
+export function projectMeasuredNumericText(phrases: readonly MeasuredNumericPhrase[], joinGroupedHyphens = false): MeasuredNumericProjection {
   let text = "";
   const pieces: MeasuredNumericProjection["pieces"][number][] = [], tokens: MeasuredNumericProjection["tokens"][number][] = [];
-  const joinedPhraseIds: string[] = [], invalidPhraseIds: string[] = [];
+  const joinedPhraseIds: string[] = [], joinedHyphenPhraseIds: string[] = [], invalidPhraseIds: string[] = [];
   for (const phrase of phrases) {
     const words = phrase.words ?? [];
     let cursor = 0;
@@ -38,8 +39,14 @@ export function projectMeasuredNumericText(phrases: readonly MeasuredNumericPhra
     const expressions = adjacent ? parseNumericSpeech(phrase.text, { policy: NUMERIC_SPEECH_POLICY, sourceId: phrase.phraseId }).expressions : [];
     for (const [i, word] of words.entries()) {
       const previous = ranges[i - 1], current = ranges[i];
-      const join = !!(valid && previous && current && previous.end === current.start
-        && expressions.some(e => e.status !== "unsupported" && e.range.start < current.start && e.range.end > current.start));
+      const touching = valid && previous && current && previous.end === current.start;
+      const hyphenJoin = touching && joinGroupedHyphens && (
+        /[\p{L}\p{N}][-‑]$/u.test(words[i - 1].text.trim()) && /^\p{L}/u.test(word.text.trim())
+        || /[\p{L}\p{N}]$/u.test(words[i - 1].text.trim()) && /^[-‑]\p{L}/u.test(word.text.trim())
+      );
+      if (hyphenJoin && !joinedHyphenPhraseIds.includes(phrase.phraseId)) joinedHyphenPhraseIds.push(phrase.phraseId);
+      const join = touching && (hyphenJoin
+        || expressions.some(e => e.status !== "unsupported" && e.range.start < current.start && e.range.end > current.start));
       if (text && !join) text += " ";
       if (join && !joinedPhraseIds.includes(phrase.phraseId)) joinedPhraseIds.push(phrase.phraseId);
       const start = text.length;
@@ -51,7 +58,7 @@ export function projectMeasuredNumericText(phrases: readonly MeasuredNumericPhra
       tokens.push(...speechLexicalSpans(value).map(t => ({ start: start + t.start, end: start + t.end })));
     }
   }
-  return { text, pieces, tokens, joinedPhraseIds, invalidPhraseIds };
+  return { text, pieces, tokens, joinedPhraseIds, joinedHyphenPhraseIds, invalidPhraseIds };
 }
 
 /** Complete expressions use original measured lexical-piece indices even when

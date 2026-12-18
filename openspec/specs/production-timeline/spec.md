@@ -414,6 +414,11 @@ Saved pronunciation bindings SHALL retain compatibility for unchanged validated 
 - **THEN** acoustic request and expected reference use the same approved/expected/observed correspondence and original outer support
 - **AND** missing or changed grouping authority, conflicting measured values, or a failed acoustic or PCM check blocks the affected successor
 
+#### Scenario: Revalidate a hyphen join in a reviewed numeric grouping
+- **WHEN** current caption proof uses an original-phrase hyphen join for a reviewed numeric grouping
+- **THEN** acoustic request and expected-reference resolution independently verify the same join against the original phrase and ordered measured pieces, retaining every original word ID and the group's outer measured support
+- **AND** the join creates no internal cut point, and ordinary acoustic and PCM checks still apply
+
 ### Requirement: Numeric pronunciation authority participates in current production freshness
 The system SHALL bind normalization/reference/candidate-policy identities, selected text/provenance, plan/choice revisions and exact original expression/group ownership into evidence/context identity and current pacing/timeline readiness. Legacy artifacts SHALL remain readable without mutation or fictional provenance. Explicit existing-audio choice updates SHALL preserve source WAVs while invalidating relevant downstream authority; new-synthesis choice updates SHALL require explicit audio regeneration. Pause-only tuning SHALL reuse compatible current evidence. Numeric reference success SHALL NOT establish acoustic or render readiness.
 

@@ -37,7 +37,7 @@ export function reconcileScriptSpeechTiming(input: ScriptSpeechTimingInput, opti
   return input.numericSpeech ? reconcileScriptSpeechTimingV4(input, {
     ...options,
     bundleMeasuredSubstitutions: true, lookPastNumericEquivalences: true, combineNearbyConflicts: true, inferSentenceBreaks: true,
-    removeSentenceEdgeExtraWords: true
+    removeSentenceEdgeExtraWords: true, joinGroupedHyphens: true
   }) : reconcileScriptSpeechTimingV3(input, {
     ...options, bundleMeasuredSubstitutions: true, combineNearbyConflicts: true, inferSentenceBreaks: true, removeSentenceEdgeExtraWords: true
   });
@@ -55,7 +55,8 @@ export function resolveReconciledSpeechTiming(input: ScriptSpeechTimingInput): R
       lookPastNumericEquivalences: envelope.policy?.numericAnchorContext === "verified-expression-v1",
       combineNearbyConflicts: envelope.policy?.nearbyConflictSupport === "exact-connector-v1",
       inferSentenceBreaks: envelope.policy?.sentenceBreakSupport === "original-measured-context-v1",
-      removeSentenceEdgeExtraWords: envelope.policy?.sentenceEdgeRemovalSupport === "original-measured-word-v1"
+      removeSentenceEdgeExtraWords: envelope.policy?.sentenceEdgeRemovalSupport === "original-measured-word-v1",
+      joinGroupedHyphens: envelope.policy?.groupedHyphenSupport === "original-phrase-v1"
     });
     if (result.status === "blocked") return result;
     return hashSpeechTiming(input.timing) === hashSpeechTiming(result.timing) ? result

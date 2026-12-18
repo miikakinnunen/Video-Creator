@@ -434,6 +434,8 @@ The system SHALL permit an isolated nonnumeric, non-negation one-to-one substitu
 ### Requirement: Anchored caption spans automatically use approved wording
 The system SHALL automatically replace a bounded unmatched recognition passage with the exact approved script passage between uniquely matched original contextual anchors. Algorithm 3 SHALL support one-to-many, many-to-one, short adjacent substitutions and bounded recognition insertions/omissions. Each mismatched side SHALL contain at most four lexical tokens and measured conflict support SHALL be positive and at most three seconds. Interior conflicts SHALL have original matching anchors on both sides and at least four exact original contextual words in total within eight neighboring lexical positions per side, uniquely placed in both complete section sequences. Sentence-edge conflicts SHALL require four exact original anchors on the available side and an independently established measured sentence envelope. When recognizer punctuation alone leaves a sentence break unverified, the current policy SHALL allow the approved break to map between original measured words using two consecutive exact original words on each side, including the immediately adjacent words, within the existing context window. The placement SHALL be unique and ordered in both sequences and the adjacent words SHALL have distinct, nonoverlapping measurements. Each inferred break SHALL retain original neighboring word identities and measured support, and validation SHALL replay its recorded policy and evidence. Earlier proofs SHALL retain their original validation semantics. Corrected tokens SHALL NOT supply anchor evidence. The system SHALL reject protected numeric-value/negation differences except existing reviewed equivalences, ambiguous placement, section-crossing correspondence, overlapping replacements, unsafe timing or absent positive support. Decisions SHALL preserve raw recognition/audio and bind approved character/token ranges, original anchors/measurements, measured outer support, policy and source identities. Replacement spans SHALL NOT claim measured internal word timestamps.
 
+For current-policy generation, the system SHALL omit a single extra recognized lexical word at an approved sentence boundary when it occupies one whole, independently timed measurement and meets the existing protected-wording, unique-placement, timing and measured-envelope checks. A zero-width approved range at an internal boundary or section start SHALL belong to the following sentence. At section end it SHALL belong to the preceding sentence. Matching and persisted proof SHALL use the same ownership rule, based on the original section. The one-sided search for this removal SHALL be allowed to traverse a complete exactly matched group sharing one original measurement in the same sentence and within the existing lexical search window. The group SHALL contribute zero independent anchors. The system SHALL retain the four independently measured anchors and bind the removal to its original text, word and phrase identities, measured interval, sentence envelope and recorded policy. Earlier proofs SHALL replay their original rules.
+
 #### Scenario: Automatically repair two script words recognized as one
 - **WHEN** recognized “Two people pass him by to Samaritan stops.” uniquely corresponds to approved “Two people pass him by, but a Samaritan stops.” with qualifying original context
 - **THEN** generation succeeds automatically with the script wording and punctuation, replacing “to” with “but a” within its original measured support and retaining the original “by” and “Samaritan” measurements
@@ -493,6 +495,23 @@ The system SHALL automatically replace a bounded unmatched recognition passage w
 - **WHEN** the proposed break maps to multiple placements, falls inside a single measured word, or lacks safe measured support
 - **THEN** the system SHALL report the unresolved conflict with existing recovery guidance and preserve the original measurements
 
+#### Scenario: Omit a measured extra word before an approved sentence
+- **WHEN** an internal sentence boundary is supported by original measurements and recognition has one independently measured extra word before the next approved word, with two exact anchors followed by a fully matched shared measurement and two more exact independent anchors within the search window
+- **THEN** the system uses the following sentence for matching and proof, omits the extra text, preserves its original measured evidence and starts the next sentence's caption at the measured start of its first retained word
+
+#### Scenario: Reconcile an extra measured word at a section edge
+- **WHEN** a single extra word qualifies for automatic removal at the original start or end of a narration section
+- **THEN** matching and proof use the first or last approved sentence respectively, with four qualifying anchors from the available side and no correspondence across sections
+
+#### Scenario: Keep unsafe sentence-edge removals blocked
+- **WHEN** a proposed removal lacks original boundary support, has ambiguous placement, lacks four independent anchors within the search window, only partially matches a shared measurement required to reach those anchors, changes protected wording or relies on overlapping or unsafe timing
+- **THEN** the system retains the localized unresolved conflict and existing recovery without activating partial captions
+
+#### Scenario: Publish and replay a verified removal
+- **WHEN** fresh timing or explicit cached refresh resolves a verified sentence-edge removal
+- **THEN** source captions publish approved wording and measured timing, JSON/SRT/VTT and production timeline generation consume the verified result after restart, and cached refresh preserves audio and raw timing without synthesis or recognition
+- **AND** validation rejects changed removal evidence or policy, and earlier saved proofs replay with their recorded semantics
+
 ### Requirement: Operators can confirm bounded caption mismatches against original audio
 The system SHALL offer listening review for eligible caption blockers with current measured support. A nonnumeric wording decision SHALL require a bounded mismatch with insufficient exact context for automatic correction or a single unverified sentence break with a unique, safe measured candidate. For the latter, the review SHALL require explicit confirmation of the wording and break together after playback of the original excerpt covering the mismatch and original words on both sides of the break. The decision SHALL bind the candidate and original measurements to the current project, segment, approved script, verified recording and raw timing. Ambiguous placement, conflicting break evidence or unavailable excerpt coverage SHALL leave ordinary timing or narration recovery available. Numeric confirmation SHALL require exactly one complete supported number on each side with identical meaning and surrounding lexical wording. Changed numbers, signs, units, decade qualifiers and negation SHALL remain blocked. Review SHALL preserve sentence and section containment, safe measured support and bounded replacement size.
 
@@ -551,8 +570,18 @@ The system SHALL load the applicable grouped new-synthesis decisions against the
 - **WHEN** an applicable grouped review confirms “fifty-two seven-day weeks,” narration is explicitly generated under the current approval, and measured recognition renders it as “52 seven-day weeks” with sufficient uniquely attributable support
 - **THEN** the provider receives the original grouped wording and caption exports display the approved phrase with current verified provenance and original support
 
+#### Scenario: Recover a reviewed hyphenated compound from measured pieces
+- **WHEN** current caption generation or cached refresh matches an audio-bound grouped review and the original recognition phrase proves that adjacent measured pieces form a hyphenated compound
+- **THEN** reconciliation uses the compound to verify the complete reviewed phrase and retains every original word ID, phrase ID and timing interval
+- **AND** cached refresh reuses the saved alignment without synthesis or recognition, and published captions retain the approved wording
+- **AND** replay revalidates the join from the original phrase and measurements when the proof records that policy. Earlier proofs retain their recorded matching rules.
+
+#### Scenario: Reject an unproven hyphen join
+- **WHEN** a proposed join lacks matching original phrase text or unambiguous measured support
+- **THEN** reconciliation leaves the mismatch blocked
+
 #### Scenario: A saved review cannot replace script approval or measured speech
-- **WHEN** a review is saved against an unapproved active script, or approved synthesis later produces recognition with a different value, missing unit, or ambiguous support
+- **WHEN** a review is saved against an unapproved active script, or approved synthesis later produces recognition with a different value, missing or different unit, or ambiguous support
 - **THEN** the applicable generation or caption gate remains blocked and reports the missing approval or measured mismatch
 
 ### Requirement: Long narration sections use bounded caption correspondence windows

@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { createProductionRenderPackageUpstreamReader, matchSceneSpeechBoundaries, planScenePacing } from "../../src/index.js";
 import type { NumericAudioSpeechPlan } from "../../src/narration/numeric-speech-current.js";
 import { composeNumericSpeechPlan } from "../../src/narration/numeric-speech-plan.js";
-import { reconcileScriptSpeechTiming } from "../../src/narration/script-word-reconciliation.js";
+import { reconcileScriptSpeechTiming, resolveReconciledSpeechTiming } from "../../src/narration/script-word-reconciliation.js";
 import { NUMERIC_SPEECH_POLICY, parseNumericSpeech, reviewRejectedNumericPhrase } from "../../src/shared/numeric-speech.js";
 import {
   hashSceneSpeechEdgeEvidence, sceneSpeechEdgeBindingHash, sceneSpeechEdgeModel, sceneSpeechEdgeRuntime,
@@ -18,7 +18,7 @@ const tail = "Particles reveal the pattern.";
 const measured = ["They", "counted", "52", "7-day", "weeks."];
 const referenceText = "FIFTY TWO SEVEN DAY WEEKS";
 
-function referenceFixture(phrase: string) {
+function referenceFixture(phrase: string, wordTexts = measured, phraseText = wordTexts.join(" ")) {
   const f = createPacingFixture();
   const source = f.inputs.narration.segments[0];
   const approved = `They counted ${phrase}.`;
@@ -37,13 +37,44 @@ function referenceFixture(phrase: string) {
     providerRequestText: composed.plan.spokenText, inputAudioHash: source.inputAudioHash,
     providerMetadata: { schemaVersion: 1, id: "kokoro-local", model: "fixture" } };
   const first = f.phrases[0];
-  const words = measured.map((word, i) => ({ ...first.words![0], text: word, wordId: `grouped-${i}`,
+  const words = wordTexts.map((word, i) => ({ ...first.words![0], text: word, wordId: `grouped-${i}`,
     startSeconds: i * .4, endSeconds: (i + 1) * .4 }));
   const timingSegment = { segmentId: source.segmentId, durationSeconds: source.durationSeconds,
     inputAudioHash: source.inputAudioHash, audioArtifactRef: source.audioArtifactRef,
-    phrases: [{ ...first, text: measured.join(" "), words }, f.phrases[1]] };
-  const result = reconcileScriptSpeechTiming({ timing: { ...measuredTiming(text), segments: [timingSegment] },
-    approvedSegments: [{ segmentId: source.segmentId, text }], numericSpeech: { audioPlans: { [source.segmentId]: speechPlan } } });
+    phrases: [{ ...first, endSeconds: words.at(-1)!.endSeconds, text: phraseText, words }, f.phrases[1]] };
+  const reconciliationInput = { timing: { ...measuredTiming(text), segments: [timingSegment] },
+    approvedSegments: [{ segmentId: source.segmentId, text }], numericSpeech: { audioPlans: { [source.segmentId]: speechPlan } } };
+  const result = reconcileScriptSpeechTiming(reconciliationInput);
+  return { f, source, speechPlan, text, approved, words, timingSegment, result, reconciliationInput };
+}
+
+it.each([
+  { words: ["They", "counted", "52", "seven", "-day", "weeks."], phrase: "They counted 52 seven-day weeks.", accepted: true },
+  { words: ["They", "counted", "52", "seven-", "day", "weeks."], phrase: "They counted 52 seven-day weeks.", accepted: true },
+  { words: ["They", "counted", "52", "seven", "-day", "weeks."], phrase: "They counted 52 seven -day weeks.", accepted: false },
+  { words: ["They", "counted", "53", "seven", "-day", "weeks."], phrase: "They counted 53 seven-day weeks.", accepted: false },
+  { words: ["They", "counted", "52", "seven", "-hour", "weeks."], phrase: "They counted 52 seven-hour weeks.", accepted: false },
+])("checks measured grouped phrase $phrase with pieces $words", ({ words: observed, phrase, accepted }) => {
+  const { words, result, reconciliationInput } = referenceFixture("fifty-two seven-day weeks", observed, phrase);
+  if (!accepted) {
+    expect(result).toMatchObject({ status: "blocked", issues: [{ code: "numeric-semantic-conflict" }] });
+    return;
+  }
+  expect(result.status, JSON.stringify(result)).toBe("resolved");
+  if (result.status !== "resolved") throw new Error("Expected grouped measured support");
+  expect(result.timing.segments).toEqual(reconciliationInput.timing.segments);
+  expect(result.timing.reconciliation).toMatchObject({
+    policy: { groupedHyphenSupport: "original-phrase-v1" },
+    numericAuthority: { groups: expect.arrayContaining([expect.objectContaining({
+      referenceText, sourceWordIds: words.slice(2).map(word => word.wordId),
+      startSeconds: words[2].startSeconds, endSeconds: words.at(-1)!.endSeconds,
+    })]) },
+  });
+  expect(resolveReconciledSpeechTiming({ ...reconciliationInput, timing: result.timing })).toEqual(result);
+});
+
+function productionFixture(phrase: string) {
+  const { f, source, speechPlan, text, approved, words, timingSegment, result } = referenceFixture(phrase);
   if (result.status !== "resolved") throw new Error(JSON.stringify(result));
   const inputs: ProductionTimelineCurrentInputs = {
     ...f.inputs,
@@ -59,7 +90,7 @@ function referenceFixture(phrase: string) {
 }
 
 it.each(["fifty-two seven-day weeks", "52 7-day weeks"])("validates the same complete measured boundary reference for %s", async phrase => {
-  const { inputs, timingSegment, words } = referenceFixture(phrase);
+  const { inputs, timingSegment, words } = productionFixture(phrase);
   const matched = matchSceneSpeechBoundaries(inputs);
   expect(matched).toMatchObject({ status: "matched", boundaries: [{ outgoingWordId: words[4].wordId, sourceSpeechEndSeconds: 2 }] });
   if (matched.status !== "matched") throw new Error(JSON.stringify(matched));

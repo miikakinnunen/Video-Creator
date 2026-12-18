@@ -1,6 +1,6 @@
 import { speechLexicalSpans } from "../shared/speech-lexical-spans.js";
 import { isDeepStrictEqual } from "node:util";
-import { projectMeasuredNumericText, parseMeasuredNumericText } from "../shared/measured-numeric-text.js";
+import { projectMeasuredNumericText, parseMeasuredNumericText, type MeasuredNumericProjection } from "../shared/measured-numeric-text.js";
 /** Pure algorithm-3 correspondence against original measurements. Owns matching
  * and anchor proof; effective text, persistence and caption allocation belong to
  * its callers. No corrected token can enter the matching input.
@@ -56,6 +56,7 @@ export function matchAnchoredCaptionCorrespondence(input: {
   readonly numericInterpretations?: readonly NumericInterpretation[];
   readonly wordingAcceptances?: readonly CaptionWordingAcceptance[];
   readonly reviewedMappings?: readonly NumericSpeechSourceMap[];
+  readonly groupedProjection?: MeasuredNumericProjection;
   /** Current matching opts into bounded windows. Frozen replay uses the whole-section path. */
   readonly windowed?: boolean;
 }): AnchoredCorrespondenceResult {
@@ -104,18 +105,21 @@ export function matchAnchoredCaptionCorrespondence(input: {
   });
   const reviewedAt = Array.from({ length: n }, (_, i) => reviewedSpans.find(span => span.start <= i && span.end > i));
   const pieceById = new Map(reviewedSpans.length ? projection?.pieces.map(piece => [piece.wordId, piece]) : []);
+  const groupedPieceById = new Map(input.groupedProjection?.pieces.map(piece => [piece.wordId, piece]));
   const reviewedEnds = new Map<string, Map<number, number>>();
   function measuredEnd(mapping: NumericSpeechSourceMap, start: number): number | undefined {
     if (observed[start - 1]?.word === observed[start].word) return;
-    const first = pieceById.get(observed[start].word.wordId);
+    const grouped = mapping.selectionReason === "grouped" ? input.groupedProjection : undefined;
+    const pieces = grouped ? groupedPieceById : pieceById;
+    const first = pieces.get(observed[start].word.wordId);
     if (!first) return;
     let matched: number | undefined;
     for (let end = start + 1; end <= m; end++) {
       if (!spendContextWork(1)) return;
-      const last = pieceById.get(observed[end - 1].word.wordId);
+      const last = pieces.get(observed[end - 1].word.wordId);
       if (!last || last.end - first.start > NUMERIC_SPOKEN_LIMIT + 1) break;
       if (observed[end - 1].word === observed[end]?.word) continue;
-      const text = rawText.slice(first.start, last.end);
+      const text = (grouped?.text ?? rawText).slice(first.start, last.end);
       if (!(mapping.selectionReason === "grouped" ? matchesGroupedMeasuredWording(mapping.groupedPhrase, text)
         : matchesReviewedMeasuredWording(mapping.spokenText, text))) continue;
       if (matched !== undefined) return;

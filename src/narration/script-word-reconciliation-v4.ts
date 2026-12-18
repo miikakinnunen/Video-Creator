@@ -3,6 +3,7 @@
  * nor writes audio, recognition, caption artifacts or pronunciation history. */
 import { numericSpeechRecovery } from "../shared/numeric-speech-issues.js";
 import { NUMERIC_SPEECH_POLICY, parseNumericSpeech } from "../shared/numeric-speech.js";
+import { projectMeasuredNumericText } from "../shared/measured-numeric-text.js";
 import type { ScriptSpeechTimingInput, ReconcileScriptSpeechTimingResult } from "./script-word-reconciliation.js";
 import { reconcileScriptSpeechTimingV3 } from "./script-word-reconciliation-v3.js";
 import { resolveNumericReferenceAuthority } from "../timeline/numeric-reference-authority.js";
@@ -53,6 +54,7 @@ export function reconcileScriptSpeechTimingV4(input: ScriptSpeechTimingInput, op
   readonly combineNearbyConflicts: boolean;
   readonly inferSentenceBreaks?: boolean;
   readonly removeSentenceEdgeExtraWords?: boolean;
+  readonly joinGroupedHyphens?: boolean;
   readonly windowed?: boolean;
 }): ReconcileScriptSpeechTimingResult {
   const numericInterpretations = Object.fromEntries(input.approvedSegments.map(segment => {
@@ -72,7 +74,12 @@ export function reconcileScriptSpeechTimingV4(input: ScriptSpeechTimingInput, op
       measured.inputAudioHash)) return [];
     return [[source.segmentId, saved.plan.sourceMap.filter(mapping => mapping.selectionReason === "reviewed" || mapping.selectionReason === "grouped")]];
   }));
-  const result = reconcileScriptSpeechTimingV3(input, { ...options, numericPolicy: NUMERIC_SPEECH_POLICY, numericInterpretations, reviewedMappings });
+  const groupedProjections = new Map(input.timing.segments.flatMap(segment => {
+    if (!options.joinGroupedHyphens || !reviewedMappings[segment.segmentId]?.some(mapping => mapping.selectionReason === "grouped")) return [];
+    const projection = projectMeasuredNumericText(segment.phrases, true);
+    return projection.joinedHyphenPhraseIds.length ? [[segment.segmentId, projection] as const] : [];
+  }));
+  const result = reconcileScriptSpeechTimingV3(input, { ...options, numericPolicy: NUMERIC_SPEECH_POLICY, numericInterpretations, reviewedMappings, groupedProjections });
   if (result.status === "blocked") return { ...result, issues: result.issues.map(issue => {
     if (issue.partitionFailure) return issue;
     const source = input.approvedSegments.find(s => s.segmentId === issue.segmentId);
@@ -95,9 +102,12 @@ export function reconcileScriptSpeechTimingV4(input: ScriptSpeechTimingInput, op
       ...(conflict.startSeconds === undefined ? {} : { startSeconds: conflict.startSeconds }),
       ...(conflict.endSeconds === undefined ? {} : { endSeconds: conflict.endSeconds }), remediation: numericSpeechRecovery(code) };
   }) };
-  const proof = result.timing.reconciliation;
-  if (proof?.schemaVersion !== 2 || !result.effectiveSegments) return { status: "blocked", issues: [{
+  const anchoredProof = result.timing.reconciliation;
+  if (anchoredProof?.schemaVersion !== 2 || !result.effectiveSegments) return { status: "blocked", issues: [{
     message: "Numeric correction requires complete original word support; refresh source captions from current measured alignment." }] };
+  const proof = groupedProjections.size
+    ? { ...anchoredProof, policy: { ...anchoredProof.policy, groupedHyphenSupport: "original-phrase-v1" as const } }
+    : anchoredProof;
   const reference = resolveNumericReferenceAuthority({
     narration: { segments: input.timing.segments.map(s => ({ segmentId: s.segmentId,
       text: input.approvedSegments.find(a => a.segmentId === s.segmentId)!.text,
