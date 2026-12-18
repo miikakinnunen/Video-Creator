@@ -96,6 +96,8 @@ local integration closure ledgers to relevant records here.
 | PIL-86 | Closed | Long-section matching reaches caption publication and Narration recovery | `match-long-narration-sections` | archive |
 | PIL-87 | Closed | Long-section caption proof reaches exports and timeline verification | `match-long-narration-sections` | archive |
 | PIL-88 | Closed | Verified sentence-edge removal reaches caption publication and replay | `reconcile-extra-words-at-caption-sentence-boundaries` | archive |
+| PIL-89 | Open | Lightweight entry reaches the default project workspace | `open-project-before-readiness-checks` | active |
+| PIL-90 | Open | Background readiness preserves action authority and navigation | `open-project-before-readiness-checks` | active |
 
 <a id="pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline"></a>
 PIL-38 is Closed; its full record and current proof are in the [project archive](integration-ledger-closed.md#pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline).
@@ -252,3 +254,25 @@ PIL-80 is Closed. [Current closure and proof](integration-ledger-closed.md#pil-8
 
 <a id="pil-88"></a>
 PIL-88 is Closed. [Current closure and proof](integration-ledger-closed.md#pil-88).
+
+## PIL-89: Lightweight entry reaches the default project workspace
+
+Status: Open
+Introduced by: `open-project-before-readiness-checks` proposal
+Needed by: `open-project-before-readiness-checks`
+Change record: [ICL-1](../openspec/changes/open-project-before-readiness-checks/integration-ledger.md#icl-1)
+Required closure:
+- Connect validated project metadata from the default backend through the typed client to the normal Open action. Mount the workspace and enable stage inspection while canonical readiness is pending.
+Verification:
+- Planned route and client coverage for missing and valid project metadata, plus a default browser scenario with deferred readiness. Tasks 1.1–1.2 and 3.1.
+
+## PIL-90: Background readiness preserves action authority and navigation
+
+Status: Open
+Introduced by: `open-project-before-readiness-checks` proposal
+Needed by: `open-project-before-readiness-checks`
+Change record: [ICL-2](../openspec/changes/open-project-before-readiness-checks/integration-ledger.md#icl-2)
+Required closure:
+- Publish canonical readiness after entry with current project ownership, preserve independent stage inspection and prerequisite gates, and give the background observation and its workspace-local read-only retry a dedicated 20-minute browser deadline.
+Verification:
+- Planned mounted and default browser coverage for deferred readiness, timeout, retry, switching, and late responses. Tasks 2.1–2.3 and 3.1–3.2.
