@@ -30,6 +30,10 @@ async function openScript(write: ShellFetch) {
   const fetch: ShellFetch = (url, init) => {
     switch (url) {
       case "/api/projects/discovery": return Promise.resolve(Response.json(asProjectDiscovery({ projects: [dashboard.project], invalidProjects: [] })));
+      case `/api/projects/${projectId}/workspace`: {
+        const { title, updatedAt } = dashboard.project;
+        return Promise.resolve(Response.json({ projectId, title, updatedAt, workflowStatus: "pending" }));
+      }
       case `/api/projects/${projectId}`: return readDashboard();
       case `/api/projects/${projectId}/artifacts/active`: return readArtifacts();
       case `/api/projects/${projectId}/artifacts/edit`: return edit(url, init);

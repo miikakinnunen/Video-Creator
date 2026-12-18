@@ -17,6 +17,7 @@ export type WorkflowDisplayStatus =
   | "needs-attention"
   | "blocked"
   | "stale"
+  | "pending"
   | "upcoming";
 
 export interface WorkflowPresentationAction {
@@ -75,6 +76,18 @@ const stageDefinitions: readonly { readonly stageId: ShellStageId; readonly labe
 ];
 
 const ownerList = new Intl.ListFormat("en");
+
+/** Presents stage navigation while the shell has only manifest metadata. */
+export function presentPendingWorkflow(selectedStage: ShellStageId | undefined): WorkflowPresentation {
+  const steps = stageDefinitions.map(({ stageId, label }, index): WorkflowStepPresentation => ({
+    number: index + 1, stageId, label, status: "pending", selected: stageId === selectedStage,
+    summary: "", blockers: [], completion: ""
+  }));
+  return {
+    steps,
+    guidance: { stageId: selectedStage ?? steps[0].stageId, status: "pending", summary: "", blockers: [], completion: "" }
+  };
+}
 
 /** Derives display-only workflow steps and selected-stage guidance. */
 export function presentWorkflow(input: WorkflowPresentationInput): WorkflowPresentation {
@@ -177,6 +190,7 @@ function defaultSummary(label: string, status: WorkflowDisplayStatus): string {
     "needs-attention": `${label} needs attention before the workflow can continue.`,
     blocked: `${label} is blocked by unmet prerequisites.`,
     stale: `${label} contains stale evidence that must be refreshed.`,
+    pending: "",
     upcoming: `${label} is available for inspection and has not started.`
   };
   return summaries[status];

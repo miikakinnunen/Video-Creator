@@ -39,6 +39,7 @@ async function openSources(sources: readonly ReturnType<typeof source>[], write:
   const fetch: ShellFetch = (url, init) => {
     switch (url) {
       case "/api/projects/discovery": return Promise.resolve(Response.json({ projects: [{ ...project, workflowStatus: "pending" }], invalidProjects: [] }));
+      case `${root}/workspace`: return Promise.resolve(Response.json({ projectId, title: project.title, updatedAt: project.updatedAt, workflowStatus: "pending" }));
       case root: return dashboard();
       case `${root}/sources/issues`: return readSources();
       case `${root}/sources/capture`: return capture(url, init);

@@ -46,6 +46,9 @@ async function mount(overrides: Partial<ShellApiClient>) {
       updatedAt: project.updatedAt, workflowStatus: "pending"
     }], invalidProjects: [] }),
     openProject: async () => dashboard(),
+    readProjectWorkspace: async () => ({
+      projectId: project.projectId, title: project.title, updatedAt: project.updatedAt, workflowStatus: "pending"
+    }),
     readActiveArtifacts: async () => ({ artifacts: [], approvals: [], handoffs: [] }),
     ...overrides
   }} />);

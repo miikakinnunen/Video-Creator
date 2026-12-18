@@ -1587,3 +1587,27 @@ Required closure:
 - Carry the verified removal and its recorded policy through fresh timing, provider-free cached refresh, restart validation, subtitle export and production timeline consumption. Keep immutable source evidence, historical proof behavior and existing freshness and publication rules.
 Verification:
 - [Proof replay](../openspec/changes/reconcile-extra-words-at-caption-sentence-boundaries/evidence/phase-1.md#task-13), [timing and refresh](../openspec/changes/reconcile-extra-words-at-caption-sentence-boundaries/evidence/phase-1.md#task-21), and [export and production timeline](../openspec/changes/reconcile-extra-words-at-caption-sentence-boundaries/evidence/phase-1.md#task-22) verify the measured removal and preservation of published evidence. A [disposable Book of Enoch refresh](../openspec/changes/reconcile-extra-words-at-caption-sentence-boundaries/evidence/phase-1.md#task-23) clears the original “As” conflict and persists the next localized blocker.
+
+<a id="pil-89"></a>
+## PIL-89: Lightweight entry reaches the default project workspace
+
+Status: Closed
+Introduced by: `open-project-before-readiness-checks` proposal
+Needed by: `open-project-before-readiness-checks`
+Change record: [ICL-1](../openspec/changes/open-project-before-readiness-checks/integration-ledger.md#icl-1)
+Required closure:
+- Connect validated project metadata from the default backend through the typed client to the normal Open action. Mount the workspace and enable stage inspection while canonical readiness is pending.
+Verification:
+- [Default route and client](../openspec/changes/open-project-before-readiness-checks/evidence/phase-1.md#task-11) verify current metadata and zero workflow fan-out. [Chrome](../openspec/changes/open-project-before-readiness-checks/evidence/phase-1.md#task-31) verifies entry, keyboard navigation and independent stage inspection during deferred readiness. [Focused regressions and closure](../openspec/changes/open-project-before-readiness-checks/evidence/phase-1.md#task-32) passed.
+
+<a id="pil-90"></a>
+## PIL-90: Background readiness preserves action authority and navigation
+
+Status: Closed
+Introduced by: `open-project-before-readiness-checks` proposal
+Needed by: `open-project-before-readiness-checks`
+Change record: [ICL-2](../openspec/changes/open-project-before-readiness-checks/integration-ledger.md#icl-2)
+Required closure:
+- Publish canonical readiness after entry with current project ownership, preserve independent stage inspection and prerequisite gates, and give the background observation and its workspace-local read-only retry a dedicated 20-minute browser deadline.
+Verification:
+- [Mounted deadline and read-only recovery](../openspec/changes/open-project-before-readiness-checks/evidence/phase-1.md#task-22) and [request ownership](../openspec/changes/open-project-before-readiness-checks/evidence/phase-1.md#task-23) verified. [Chrome](../openspec/changes/open-project-before-readiness-checks/evidence/phase-1.md#task-31) verifies canonical-only retry and sibling navigation. [Focused regressions and closure](../openspec/changes/open-project-before-readiness-checks/evidence/phase-1.md#task-32) passed.

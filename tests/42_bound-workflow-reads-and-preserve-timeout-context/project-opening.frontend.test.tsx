@@ -3,8 +3,8 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, expect, it, vi } from "vitest";
 import { App } from "../../src/frontend/App.js";
 import { createShellApiClient, type ShellApiClient } from "../../src/frontend/api-client.js";
-import { inspectionWorkflowReadBudgetMs, workflowReadDelayMs } from "../../src/frontend/read-with-deadline.js";
-import type { ShellDashboardDto } from "../../src/shared/index.js";
+import { lightWorkflowReadBudgetMs, workflowReadDelayMs } from "../../src/frontend/read-with-deadline.js";
+import type { ShellDashboardDto, ShellProjectWorkspaceDto } from "../../src/shared/index.js";
 
 afterEach(() => {
   cleanup();
@@ -19,6 +19,11 @@ function dashboard(id: string): ShellDashboardDto {
   };
 }
 
+function workspace(projectId: string): ShellProjectWorkspaceDto {
+  const { title, updatedAt } = dashboard(projectId).project;
+  return { projectId, title, updatedAt, workflowStatus: "pending" };
+}
+
 function mount(openProject: ShellApiClient["openProject"], overrides: Partial<ShellApiClient> = {}) {
   vi.useFakeTimers();
   return render(<App apiClient={{
@@ -28,6 +33,7 @@ function mount(openProject: ShellApiClient["openProject"], overrides: Partial<Sh
       updatedAt: dashboard(id).project.updatedAt, workflowStatus: "pending"
     })), invalidProjects: [] }),
     readActiveArtifacts: async () => ({ artifacts: [], approvals: [], handoffs: [] }),
+    readProjectWorkspace: async id => workspace(id),
     openProject, ...overrides
   }} />);
 }
@@ -40,19 +46,19 @@ async function click(button: HTMLElement) {
   await act(async () => { fireEvent.click(button); });
 }
 
-function deferredDashboard() {
-  let resolve!: (value: ShellDashboardDto) => void;
+function deferred<T>() {
+  let resolve!: (value: T) => void;
   let reject!: (error: Error) => void;
-  const promise = new Promise<ShellDashboardDto>((yes, no) => { resolve = yes; reject = no; });
+  const promise = new Promise<T>((yes, no) => { resolve = yes; reject = no; });
   return { promise, resolve, reject };
 }
 
 it("shows delayed status and a read-only retry on the stalled project card", async () => {
-  const stalled = deferredDashboard();
-  const openProject = vi.fn<ShellApiClient["openProject"]>().mockReturnValueOnce(stalled.promise)
-    .mockResolvedValueOnce(dashboard("A"));
+  const stalled = deferred<ShellProjectWorkspaceDto>();
+  const readProjectWorkspace = vi.fn<ShellApiClient["readProjectWorkspace"]>().mockReturnValueOnce(stalled.promise)
+    .mockResolvedValueOnce(workspace("A"));
   const createProject = vi.fn<ShellApiClient["createProject"]>();
-  mount(openProject, { createProject });
+  mount(async id => dashboard(id), { createProject, readProjectWorkspace });
   await act(async () => {});
   await click(card("A").getByRole("button", { name: "Open project" }));
   expect(card("A").queryByRole("status")).toBeNull();
@@ -62,13 +68,13 @@ it("shows delayed status and a read-only retry on the stalled project card", asy
   expect(card("B").queryByRole("status")).toBeNull();
   expect(card("B").getByRole<HTMLButtonElement>("button", { name: "Open project" }).disabled).toBe(false);
 
-  await act(async () => { await vi.advanceTimersByTimeAsync(inspectionWorkflowReadBudgetMs - workflowReadDelayMs); });
-  expect(openProject.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
+  await act(async () => { await vi.advanceTimersByTimeAsync(lightWorkflowReadBudgetMs - workflowReadDelayMs); });
+  expect(readProjectWorkspace.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
   expect(card("A").getByRole("alert").textContent).toMatch(/browser stopped waiting/i);
   await click(card("A").getByRole("button", { name: "Retry opening project" }));
-  await act(async () => { stalled.resolve(dashboard("obsolete")); });
+  await act(async () => { stalled.resolve(workspace("obsolete")); });
   expect(screen.getByRole("heading", { name: "A", level: 1 })).toBeTruthy();
-  expect(openProject.mock.calls.map(([id]) => id)).toEqual(["A", "A"]);
+  expect(readProjectWorkspace.mock.calls.map(([id]) => id)).toEqual(["A", "A"]);
   expect(createProject).not.toHaveBeenCalled();
 });
 
@@ -80,22 +86,22 @@ it("reopens a confirmed creation after its dashboard returns an HTML gateway tim
   await act(async () => {});
   fireEvent.change(screen.getByLabelText("Project topic or recent-news query"), { target: { value: "C" } });
   await click(screen.getByRole("button", { name: "Create project" }));
-  expect(card("C").getByRole("alert").textContent).toMatch(/gateway timeout.*HTTP 504/i);
-  await click(card("C").getByRole("button", { name: "Retry opening project" }));
+  expect(screen.getByRole("alert", { name: /Workflow readiness/ }).textContent).toMatch(/gateway timeout.*HTTP 504/i);
+  await click(screen.getByRole("button", { name: "Retry workflow readiness" }));
   expect(screen.getByRole("heading", { name: "C", level: 1 })).toBeTruthy();
   expect(createProject).toHaveBeenCalledTimes(1);
   expect(fetcher.mock.calls.map(([url]) => url)).toEqual(["/api/projects/C", "/api/projects/C"]);
 });
 
 it.each(["switch project", "return to browser", "unmount"])("aborts pending dashboard reads on %s", async action => {
-  const stalled = deferredDashboard();
+  const stalled = deferred<ShellDashboardDto>();
   const openProject = vi.fn<ShellApiClient["openProject"]>().mockReturnValueOnce(stalled.promise)
     .mockResolvedValueOnce(dashboard("B"));
   const view = mount(openProject);
   await act(async () => {});
   await click(card("A").getByRole("button", { name: "Open project" }));
+  if (action !== "unmount") await click(screen.getByRole("button", { name: "Projects" }));
   if (action === "switch project") await click(card("B").getByRole("button", { name: "Open project" }));
-  if (action === "return to browser") await click(screen.getByRole("button", { name: "Projects" }));
   if (action === "unmount") view.unmount();
   expect(openProject.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
 

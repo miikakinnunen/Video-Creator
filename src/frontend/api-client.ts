@@ -39,6 +39,7 @@ import type {
   ShellNarrationRenderPreflightDto,
   ShellProjectListDto,
   ShellProjectDiscoveryDto,
+  ShellProjectWorkspaceDto,
   ShellProductionWorkflowDto,
   ShellProviderSummaryDto,
   ShellRenderAttemptObservationDto,
@@ -157,6 +158,8 @@ export interface ShellApiClient extends BoundaryReviewClient {
   listProjects(): Promise<ShellProjectListDto>;
   /** Creates a project and returns the backend creation response. */
   createProject(body: CreateShellProjectRequestBody): Promise<{ readonly project: ShellProjectListDto["projects"][number] }>;
+  /** Reads the current manifest metadata used to enter a workspace. */
+  readProjectWorkspace(projectId: string, options?: { readonly signal?: AbortSignal }): Promise<ShellProjectWorkspaceDto>;
   /** Opens a project dashboard by project ID. */
   openProject(projectId: string, options?: { readonly signal?: AbortSignal }): Promise<ShellDashboardDto>;
   /** Selects a project and returns its dashboard state. */
@@ -369,6 +372,8 @@ export function createShellApiClient(options: ShellApiClientOptions = {}): Shell
     discoverProjects: () => request(fetchImpl, baseUrl, "/api/projects/discovery"),
     listProjects: () => request(fetchImpl, baseUrl, "/api/projects"),
     createProject: (body) => request(fetchImpl, baseUrl, "/api/projects", { method: "POST", body }),
+    readProjectWorkspace: (projectId, options) => request(fetchImpl, baseUrl,
+      `/api/projects/${encodeURIComponent(projectId)}/workspace`, { signal: options?.signal }),
     openProject: (projectId, options) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}`, { signal: options?.signal }),
     selectProject: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/select`, { method: "POST" }),
     resumeProject: (projectId, body) =>

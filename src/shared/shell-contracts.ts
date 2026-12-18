@@ -203,6 +203,14 @@ export interface ShellProjectDiscoveryDto {
   readonly invalidProjects: readonly ShellInvalidProjectDto[];
 }
 
+/** Validated manifest metadata for entering a workspace before workflow inspection. */
+export interface ShellProjectWorkspaceDto {
+  readonly projectId: string;
+  readonly title: string;
+  readonly updatedAt: string;
+  readonly workflowStatus: "pending";
+}
+
 /** Minimal per-stage status used by project rows and tab badges. */
 export interface ShellStageBadgeDto {
   /** Dashboard stage represented by the badge. */

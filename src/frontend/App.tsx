@@ -13,7 +13,7 @@ import { isNumericSpeechIssueCode } from "../shared/numeric-speech-issues.js";
 import { BoundaryReviewTransition, type SavedBoundaryReview } from "./boundary-review-panel.js";
 import { representativeSampleProjectId } from "../production-workflow/representative-sample-identity.js";
 import { initialShellAppState, shellAppReducer } from "./app-state.js";
-import type { ShellPackageMutationFeedback } from "./app-state.js";
+import type { ShellAppState, ShellPackageMutationFeedback } from "./app-state.js";
 import { usePackageAction, type PackageActionState, type PackageMutationRunner } from "./use-package-action.js";
 import { useWorkflowAction, type WorkflowActionReconciler } from "./use-workflow-action.js";
 import { WorkflowActionFeedback } from "./workflow-action-feedback.js";
@@ -27,7 +27,7 @@ import { ShellApiError } from "./api-client.js";
 import type { ShellApiClient } from "./api-client.js";
 import { CaptionWarningPlayer } from "./caption-warning-player.js";
 import { loadStageData, observeStageData } from "./workflow-stage-read.js";
-import { inspectionWorkflowReadBudgetMs, readWithDeadline, workflowReadDelayMs } from "./read-with-deadline.js";
+import { backgroundDashboardReadBudgetMs, inspectionWorkflowReadBudgetMs, lightWorkflowReadBudgetMs, readWithDeadline, workflowReadDelayMs } from "./read-with-deadline.js";
 import { workflowReadErrorMessage, workflowReadFailure } from "./workflow-read-error.js";
 import { SceneImageIntentPanel } from "./scene-image-intent-panel.js";
 import { GeneratedStoryboardReviewPanel, useGeneratedStoryboardReview } from "./generated-storyboard-review.js";
@@ -52,6 +52,7 @@ import {
   type PackagePresentationActionId
 } from "./production-workflow-presentation.js";
 import {
+  presentPendingWorkflow,
   presentWorkflow,
   type WorkflowDisplayStatus,
   type WorkflowPresentation
@@ -105,6 +106,10 @@ interface StageReadFeedback {
   readonly advance?: StageReadAdvance;
 }
 
+function mountedProjectId(state: ShellAppState): string | undefined {
+  return state.workspace?.projectId ?? state.dashboard?.project.projectId;
+}
+
 /** Props required to render the local shell app. */
 export interface AppProps {
   /** API client dependency used for all backend route calls. */
@@ -132,11 +137,14 @@ export function App({
   assessmentPublicationBudgetMs = defaultAssessmentTrackingOptions.publicationBudgetMs
 }: AppProps): ReactElement {
   const [state, dispatch] = useReducer(shellAppReducer, initialShellAppState);
+  const selectedProjectId = mountedProjectId(state);
+  const hasSelectedStage = state.dashboard !== undefined || state.stageSelectedByOperator === true;
   const currentState = useRef(state);
   currentState.current = state;
   const stageReadSequence = useRef(0);
   const stageObservation = useRef<AbortController | undefined>(undefined);
   const dashboardObservation = useRef<AbortController | undefined>(undefined);
+  const backgroundDashboardObservation = useRef<AbortController | undefined>(undefined);
   const [stageReadFeedback, setStageReadFeedback] = useState<StageReadFeedback>();
   const visibleRenderRefresh = useRef<{ readonly scope: object; readonly sequence: number } | undefined>(undefined);
   const adoptedStageRead = useRef<{ projectId: string; stageId: ShellStageId; taskId?: string; generation: number } | undefined>(undefined);
@@ -145,7 +153,7 @@ export function App({
   }>();
   useEffect(() => {
     if (navigationTarget === undefined) return;
-    if (navigationTarget.projectId !== state.dashboard?.project.projectId || navigationTarget.stageId !== state.selectedStage) {
+    if (navigationTarget.projectId !== selectedProjectId || navigationTarget.stageId !== state.selectedStage) {
       setNavigationTarget(undefined);
       return;
     }
@@ -158,7 +166,7 @@ export function App({
     element.focus();
     element.scrollIntoView?.({ block: "start" });
     setNavigationTarget(undefined);
-  }, [navigationTarget, state.selectedStage, state.stageData, state.dashboard, state.routeError, stageReadFeedback]);
+  }, [navigationTarget, selectedProjectId, state.selectedStage, state.stageData, state.routeError, stageReadFeedback]);
   const assessmentActionSequence = useRef(0);
   const assessmentHistory = useRef(new Map<string, AssessmentObservation>());
   const assessmentResume = useRef<(() => Promise<void>) | undefined>(undefined);
@@ -211,7 +219,6 @@ export function App({
     };
   }, [apiClient]);
 
-  const selectedProjectId = state.dashboard?.project.projectId;
   const workflowAction = useWorkflowAction({
     projectId: selectedProjectId, stageId: state.selectedStage, navigation: actionNavigation(),
     projectNavigation: navigationRequest.current, recommendedStage: state.dashboard?.project.lastValidStage
@@ -257,7 +264,7 @@ export function App({
   });
 
   useEffect(() => {
-    if (selectedProjectId === undefined) {
+    if (selectedProjectId === undefined || !hasSelectedStage) {
       return;
     }
 
@@ -270,7 +277,7 @@ export function App({
     if (latestTerminalAttempt.current !== undefined && (state.selectedStage === "render" || state.selectedStage === "outputs")) return;
     void readSelectedStage(selectedProjectId, state.selectedStage, selectedPackageTaskId, ["stage"]);
     return () => stageObservation.current?.abort();
-  }, [apiClient, renderObservationVersion, seedRenderObservation, selectedPackageTaskId, selectedProjectId, state.selectedStage]);
+  }, [apiClient, hasSelectedStage, renderObservationVersion, seedRenderObservation, selectedPackageTaskId, selectedProjectId, state.selectedStage]);
 
   async function readSelectedStage(
     projectId: string,
@@ -288,7 +295,7 @@ export function App({
     const observationVersion = renderObservationVersion.current;
     const ownsStage = () => !lifetime.signal.aborted && stageReadSequence.current === sequence &&
       navigationRequest.current === projectNavigation &&
-      currentState.current.dashboard?.project.projectId === projectId && currentState.current.selectedStage === stageId &&
+      mountedProjectId(currentState.current) === projectId && currentState.current.selectedStage === stageId &&
       currentState.current.packageTaskSelection?.taskId === taskId;
     const failures = { ...previousFailures };
     const canAdvance = () => advance?.navigation === actionNavigation();
@@ -345,29 +352,44 @@ export function App({
     }
   }
 
-  async function readRefreshDashboard(projectId: string, navigation: number, onDelayed: () => void): Promise<ShellDashboardDto | undefined> {
+  async function readRefreshDashboard(
+    projectId: string, navigation: number, onDelayed?: () => void, mode: "background" | "refresh" = "refresh"
+  ): Promise<ShellDashboardDto | undefined> {
+    if (navigationRequest.current !== navigation || mountedProjectId(currentState.current) !== projectId) return;
     dashboardObservation.current?.abort();
     const lifetime = new AbortController();
     dashboardObservation.current = lifetime;
+    if (mode === "background") backgroundDashboardObservation.current = lifetime;
     const requestId = ++requestSequence.current;
     workflowRequest.current = requestId;
-    dispatch({ type: "workflow-refresh-start", requestId });
+    dispatch({ type: "workflow-refresh-start", requestId, background: mode === "background" });
     const ownsDashboard = () => !lifetime.signal.aborted &&
-      navigationRequest.current === navigation && workflowRequest.current === requestId;
+      navigationRequest.current === navigation && workflowRequest.current === requestId &&
+      mountedProjectId(currentState.current) === projectId &&
+      requestId >= (currentState.current.projectRevisions?.[projectId] ?? 0);
     try {
       const dashboard = await readWithDeadline(signal => apiClient.openProject(projectId, { signal }),
-        lifetime.signal, inspectionWorkflowReadBudgetMs, { delayMs: workflowReadDelayMs,
-          onDelayed: () => { if (ownsDashboard()) onDelayed(); } });
+        lifetime.signal, mode === "background" ? backgroundDashboardReadBudgetMs : inspectionWorkflowReadBudgetMs, { delayMs: workflowReadDelayMs,
+          onDelayed: () => { if (ownsDashboard()) onDelayed?.(); } });
       if (!ownsDashboard()) return;
       if (dashboard.project.projectId !== projectId) throw new Error("The dashboard response belongs to another project.");
-      dispatch({ type: "workflow-action-dashboard-result", dashboard, requestId });
+      dispatch({ type: mode === "background" ? "background-dashboard-result" : "workflow-action-dashboard-result", dashboard, requestId });
       return dashboard;
     } catch (error) {
-      if (ownsDashboard()) throw error;
+      if (!ownsDashboard()) return;
+      if (mode === "refresh") throw error;
+      dispatch({ type: "background-dashboard-error", projectId, message: workflowReadErrorMessage(error), requestId });
     } finally {
       if (dashboardObservation.current === lifetime) dashboardObservation.current = undefined;
+      if (backgroundDashboardObservation.current === lifetime) backgroundDashboardObservation.current = undefined;
     }
   }
+
+  useEffect(() => {
+    const workspace = state.workspace;
+    if (workspace === undefined || state.navigationRequest === undefined) return;
+    void readRefreshDashboard(workspace.projectId, state.navigationRequest, undefined, "background");
+  }, [apiClient, state.navigationRequest, state.workspace]);
 
   const terminalScope = useMemo(() => terminalAttemptId === undefined || selectedProjectId === undefined ? undefined : {
     apiClient, projectId: selectedProjectId, attemptId: terminalAttemptId
@@ -385,6 +407,7 @@ export function App({
       const dashboard = await apiClient.openProject(projectId, { signal });
       if (!mayPublish()) return;
       if (dashboard.project.projectId !== projectId) throw new Error("The dashboard response belongs to another project.");
+      backgroundDashboardObservation.current?.abort();
       dispatch({ type: "render-refresh-dashboard", dashboard, requestId });
     } };
   });
@@ -513,7 +536,14 @@ export function App({
     dispatch({ type: "create-project-complete", requestId });
     if (navigationRequest.current !== requestId) return;
     setProjectQuery("");
-    await openProjectDashboard(project.projectId, requestId);
+    const { projectId, title, updatedAt } = project;
+    if (apiClient.readProjectWorkspace === undefined) {
+      await readProjectForNavigation(projectId, requestId, "dashboard");
+      return;
+    }
+
+    dispatch({ type: "open-project-start", projectId, requestId });
+    dispatch({ type: "open-workspace-success", workspace: { projectId, title, updatedAt, workflowStatus: "pending" }, requestId });
   }
 
   async function handleOpenProject(projectId: string): Promise<void> {
@@ -522,25 +552,37 @@ export function App({
     navigationRequest.current = requestId;
     dashboardObservation.current?.abort();
     stageObservation.current?.abort();
-    await openProjectDashboard(projectId, requestId, readPackageTaskIdFromUrl());
+    const read = apiClient.readProjectWorkspace === undefined ? "dashboard" : "workspace";
+    await readProjectForNavigation(projectId, requestId, read, readPackageTaskIdFromUrl());
   }
 
-  async function openProjectDashboard(projectId: string, requestId: number, packageTaskId?: string): Promise<void> {
+  async function readProjectForNavigation(
+    projectId: string, requestId: number, read: "workspace" | "dashboard", packageTaskId?: string
+  ): Promise<void> {
     projectOpen.current?.abort();
     const lifetime = new AbortController();
     projectOpen.current = lifetime;
     const ownsOpen = () => !lifetime.signal.aborted && navigationRequest.current === requestId;
     dispatch({ type: "open-project-start", projectId, requestId });
     try {
-      const dashboard = await readWithDeadline(signal => apiClient.openProject(projectId, { signal }),
-        lifetime.signal, inspectionWorkflowReadBudgetMs, {
-          delayMs: workflowReadDelayMs,
-          onDelayed: () => { if (ownsOpen()) dispatch({ type: "open-project-delayed", requestId }); }
-        });
-      if (!ownsOpen()) return;
-      dispatch({ type: "open-project-success", dashboard, requestId });
+      const feedback = {
+        delayMs: workflowReadDelayMs,
+        onDelayed: () => { if (ownsOpen()) dispatch({ type: "open-project-delayed", requestId }); }
+      };
+      if (read === "workspace") {
+        const workspace = await readWithDeadline(signal => apiClient.readProjectWorkspace(projectId, { signal }),
+          lifetime.signal, lightWorkflowReadBudgetMs, feedback);
+        if (!ownsOpen()) return;
+        if (workspace.projectId !== projectId) throw new Error("The project entry response did not match the requested project.");
+        dispatch({ type: "open-workspace-success", workspace, requestId });
+      } else {
+        const dashboard = await readWithDeadline(signal => apiClient.openProject(projectId, { signal }),
+          lifetime.signal, inspectionWorkflowReadBudgetMs, feedback);
+        if (!ownsOpen()) return;
+        dispatch({ type: "open-project-success", dashboard, requestId });
+      }
       if (packageTaskId !== undefined) {
-        dispatch({ type: "select-package-task", projectId, taskId: packageTaskId });
+        dispatch({ type: "select-package-task", projectId, taskId: packageTaskId, requestId });
       }
     } catch (error) {
       if (ownsOpen()) dispatch({ type: "open-project-error", projectId, requestId, message: workflowReadErrorMessage(error) });
@@ -550,7 +592,7 @@ export function App({
   }
 
   function navigateToStage(stageId: ShellStageId, targetId?: string, fallbackToPanel = false): void {
-    const projectId = currentState.current.dashboard?.project.projectId;
+    const projectId = mountedProjectId(currentState.current);
     if (currentState.current.selectedStage !== stageId) stageObservation.current?.abort();
     workflowStageNavigation.current = ++requestSequence.current;
     setNavigationTarget(projectId === undefined || targetId === undefined
@@ -737,20 +779,22 @@ export function App({
     };
   }
 
-  if (state.dashboard !== undefined) {
-    const dashboard = state.dashboard;
+  const dashboard = state.dashboard;
+  const project = dashboard?.project ?? state.workspace;
+  if (project !== undefined) {
+    const projectId = project.projectId;
     const renderNavigation = navigationRequest.current;
     const renderActionNavigation = actionNavigation();
     const stageLabel = formatStageLabel(state.selectedStage);
     const readFeedback = stageReadFeedback?.generation === stageReadSequence.current &&
-      stageReadFeedback.projectId === dashboard.project.projectId && stageReadFeedback.stageId === state.selectedStage &&
+      stageReadFeedback.projectId === projectId && stageReadFeedback.stageId === state.selectedStage &&
       stageReadFeedback.taskId === selectedPackageTaskId ? stageReadFeedback : undefined;
     const stageLoading = state.pendingActions.has("stage-action") || readFeedback?.pending !== undefined;
-    const narrationActionLabel = state.selectedStage === "narration_subtitles" ? narrationPending.get(dashboard.project.projectId) : undefined;
+    const narrationActionLabel = state.selectedStage === "narration_subtitles" ? narrationPending.get(projectId) : undefined;
     const recoveryActive = state.recovery !== undefined;
-    const workflow = presentWorkflow({
-      dashboard: { ...dashboard, selectedStage: state.selectedStage }
-    });
+    const workflow = dashboard === undefined
+      ? presentPendingWorkflow(hasSelectedStage ? state.selectedStage : undefined)
+      : presentWorkflow({ dashboard: { ...dashboard, selectedStage: state.selectedStage } });
     const renderObservation = renderTracking.observation;
     const observedAttempt = renderObservation?.attempt;
     const observedRender = observedAttempt === undefined ? undefined : presentRenderAttempt({
@@ -760,14 +804,14 @@ export function App({
     const trackingLabel = renderObservation === undefined || renderObservation.phase === "terminal"
       ? undefined : renderTrackingLabel(renderObservation.phase);
     const retainedObservation = renderObservation?.phase === "paused" || renderObservation?.phase === "retrying";
-    const recommendedStage = dashboard.project.lastValidStage ?? "sources";
+    const recommendedStage = dashboard === undefined ? undefined : dashboard.project.lastValidStage ?? "sources";
 
     return (
       <WorkspaceShell
         header={(
           <>
-            <h1 id="dashboard-heading">{dashboard.project.title}</h1>
-            <p>{dashboard.project.folderName}</p>
+            <h1 id="dashboard-heading">{project.title}</h1>
+            {dashboard === undefined ? null : <p>{dashboard.project.folderName}</p>}
           </>
         )}
         navigation={(
@@ -783,7 +827,7 @@ export function App({
             >
               <summary>
                 <span>
-                  Choose production step: {workflow.steps.find((step) => step.selected)?.label ?? stageLabel}
+                  {hasSelectedStage ? `Choose production step: ${stageLabel}` : "Choose production step"}
                   {workflowNavigationOpen || workflow.attentionCue === undefined ? null : (
                     <small className="vc-workflow-disclosure__status">{workflow.attentionCue}</small>
                   )}
@@ -793,10 +837,11 @@ export function App({
                 </span>
               </summary>
               <div role="tablist" aria-label="Production steps">
-                {workflow.steps.map((step) => (
+                {workflow.steps.map((step, index) => (
                   <WorkflowStep
                     key={step.stageId}
                     step={step}
+                    focusable={step.selected || (!hasSelectedStage && index === 0)}
                     recommended={step.stageId === recommendedStage}
                     currentLabel={step.stageId === "render" ? (recommendedStage === "render" ? "Recommended step" : "Workflow pending") : undefined}
                     detail={step.stageId === "render" && renderObservation !== undefined && observedRender !== undefined ? (
@@ -821,6 +866,15 @@ export function App({
         )}
         content={(
           <section aria-labelledby="dashboard-heading">
+            {dashboard !== undefined ? null : state.backgroundDashboardError === undefined
+              ? <p role="status">Checking workflow readiness…</p>
+              : <div>
+                <ActionableFeedback summary="Workflow readiness could not be checked." action={state.backgroundDashboardError} />
+                <button type="button" className="vc-secondary-action"
+                  onClick={() => void readRefreshDashboard(projectId, renderNavigation, undefined, "background")}>
+                  Retry workflow readiness
+                </button>
+              </div>}
             {state.recovery === undefined ? null : (
               <RecoveryControls
                 recovery={state.recovery}
@@ -837,7 +891,7 @@ export function App({
                 technicalDetail={state.routeError}
               />
             )}
-            <section
+            {!hasSelectedStage ? null : <section
               id={stagePanelId(state.selectedStage)}
               role="tabpanel"
               tabIndex={-1}
@@ -864,7 +918,7 @@ export function App({
                     technicalDetail={issue.operatorVisible ? undefined : issue.message}
                   />
                   <button type="button" className="vc-secondary-action" disabled={stageLoading}
-                    onClick={() => void readSelectedStage(dashboard.project.projectId, state.selectedStage, selectedPackageTaskId,
+                    onClick={() => void readSelectedStage(projectId, state.selectedStage, selectedPackageTaskId,
                       [leg], readFeedback?.failures, readFeedback?.advance)}>
                     Retry {label}
                   </button>
@@ -876,28 +930,28 @@ export function App({
               <RenderRefreshFeedback label="output discovery" refresh={outputRefresh} />
               <StageContent
                 apiClient={apiClient}
-                projectId={dashboard.project.projectId}
-                editorialHandoffPath={dashboard.editorialHandoff?.projectPath}
+                projectId={projectId}
+                editorialHandoffPath={dashboard?.editorialHandoff?.projectPath}
                 stageId={state.selectedStage}
                 stageData={state.stageData}
                 renderObservation={renderTracking.observation}
                 onResumeRenderTracking={renderTracking.resume}
                 onRenderStarted={(result) => {
-                  if (navigationRequest.current !== renderNavigation || currentState.current.dashboard?.project.projectId !== dashboard.project.projectId) return;
+                  if (navigationRequest.current !== renderNavigation || mountedProjectId(currentState.current) !== projectId) return;
                   if (isRecord(result) && (result.status === "started" || result.status === "active-attempt")) {
-                    seedRenderObservation(dashboard.project.projectId, result.attempt, "start");
+                    seedRenderObservation(projectId, result.attempt, "start");
                   }
                 }}
-                initialImageSceneId={navigationTarget?.projectId === dashboard.project.projectId && navigationTarget.stageId === "storyboard" && navigationTarget.targetId.startsWith("scene-image-")
+                initialImageSceneId={navigationTarget?.projectId === projectId && navigationTarget.stageId === "storyboard" && navigationTarget.targetId.startsWith("scene-image-")
                   ? navigationTarget.targetId.slice("scene-image-".length) : undefined}
                 stageLoadFailed={(state.routeError !== undefined || readFeedback?.failures.stage !== undefined) && state.stageData === undefined}
-                actionDisabled={recoveryActive}
+                actionDisabled={recoveryActive || dashboard === undefined}
                 workflowActionBlocked={workflowAction.blocked}
                 workflowActionPending={workflowAction.action?.status === "pending"}
                 onWorkflowMutation={workflowAction.run}
                 narrationActionLabel={narrationActionLabel}
-                onNarrationActionStart={(label) => startNarrationAction(dashboard.project.projectId, label)}
-                readinessReadPending={stageLoading || state.routeError !== undefined || evidenceRefresh.phase !== undefined ||
+                onNarrationActionStart={(label) => startNarrationAction(projectId, label)}
+                readinessReadPending={dashboard === undefined || stageLoading || state.routeError !== undefined || evidenceRefresh.phase !== undefined ||
                   readFeedback?.failures.stage !== undefined || readFeedback?.failures.dashboard !== undefined}
                 packageAuthorityBlocked={packageAction.authorityBlocked}
                 workflow={workflow}
@@ -917,15 +971,15 @@ export function App({
                   return token;
                 }}
                 onAssessmentRelease={(token) => dispatch({ type: "stage-action-complete", token })}
-                onAssessmentRefresh={(token, signal) => refreshAssessmentEvidence(dashboard.project.projectId, state.selectedStage, token, signal)}
+                onAssessmentRefresh={(token, signal) => refreshAssessmentEvidence(projectId, state.selectedStage, token, signal)}
                 onPackageTaskSelect={(taskId) => {
                   if (taskId !== selectedPackageTaskId) stageObservation.current?.abort();
-                  dispatch({ type: "select-package-task", projectId: dashboard.project.projectId, taskId });
+                  dispatch({ type: "select-package-task", projectId, taskId });
                   writePackageTaskIdToUrl(taskId, "push");
                 }}
                 onPackageMutationFeedback={(feedback) => dispatch({ type: "set-package-mutation-feedback", feedback })}
                 onActionStart={() => dispatch({ type: "stage-action-start" })}
-                onActionComplete={(advance) => refreshWorkflow(dashboard.project.projectId, state.selectedStage, renderActionNavigation, advance)}
+                onActionComplete={(advance) => refreshWorkflow(projectId, state.selectedStage, renderActionNavigation, advance)}
                 onActionError={(message) => dispatch({ type: "route-error", message })}
                 onRecovery={(recovery) => {
                   dispatch({ type: "set-recovery", recovery });
@@ -937,14 +991,15 @@ export function App({
                 className="vc-secondary-action vc-stage-refresh"
                 disabled={stageLoading || recoveryActive || narrationActionLabel !== undefined}
                 onClick={() => void (assessmentResume.current?.() ??
-                  readSelectedStage(dashboard.project.projectId, state.selectedStage, selectedPackageTaskId, ["dashboard", "stage"]))}
+                  readSelectedStage(projectId, state.selectedStage, selectedPackageTaskId,
+                    dashboard === undefined ? ["stage"] : ["dashboard", "stage"]))}
               >
                 Refresh {stageLabel}
               </button>
-            </section>
+            </section>}
           </section>
         )}
-        health={<ProjectHealth dashboard={dashboard} selectedStage={state.selectedStage} />}
+        health={dashboard === undefined ? null : <ProjectHealth dashboard={dashboard} selectedStage={state.selectedStage} />}
       />
     );
   }

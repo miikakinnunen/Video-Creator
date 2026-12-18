@@ -133,6 +133,7 @@ function setup(importedResult = result, delayedRetry?: Promise<Response>, confir
   }, candidateIds: [result.candidates[0].candidateId] };
   const fetch = vi.fn(async (route: string, init?: RequestInit) => {
     if (route === "/api/projects/discovery") return Response.json({ projects: [{ ...project, workflowStatus: "pending" }], invalidProjects: [] });
+    if (route === `${root}/workspace`) return Response.json({ projectId, title: project.title, updatedAt: project.updatedAt, workflowStatus: "pending" });
     if (route === root) return Response.json({ project, selectedStage: "storyboard", providers: { selections: {}, providers: [] }, readiness: [] });
     if (route === `${root}/artifacts/active`) return Response.json({ artifactSetVersion: version,
       artifacts: [{ stageId: "storyboard", readiness: "ready", artifactVersion: 1, artifactHash: hash, editableFields: [], validationIssues: [] }],

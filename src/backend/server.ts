@@ -70,6 +70,8 @@ import type {
   ShellDashboardDto,
   ShellProjectSummaryDto,
   ShellProjectDiscoveryDto,
+  ShellProjectWorkspaceDto,
+  ShellRecoveryDto,
   ShellProviderSummaryDto,
   ShellRenderAttemptObservationDto,
   ShellRenderStageDataDto,
@@ -267,6 +269,21 @@ export function createLocalShellServer(
 
   server.get<{ Params: { projectId: string } }>("/api/projects/:projectId", async (request, reply) =>
     openProjectDashboard(dependencies, request.params.projectId, reply)
+  );
+
+  server.get<{ Params: { projectId: string }; Reply: ShellProjectWorkspaceDto | ShellRecoveryDto }>(
+    "/api/projects/:projectId/workspace", async (request, reply) => {
+      const result = await dependencies.workspace.loadProject?.({ projectId: request.params.projectId });
+      if (result?.status !== "loaded") {
+        return reply.code(404).send({
+          kind: "not-found", message: "The project manifest is missing or invalid. Reload the project to try again.",
+          choices: ["reload-project"]
+        });
+      }
+
+      const { projectId, title, updatedAt } = result.snapshot.manifest;
+      return { projectId, title, updatedAt, workflowStatus: "pending" };
+    }
   );
 
   server.get<{ Params: { projectId: string } }>("/api/projects/:projectId/readiness", async (request, reply) => {
