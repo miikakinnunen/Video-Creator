@@ -12,7 +12,8 @@ export interface InspectionDiagnosticEvent {
   readonly spanId: number;
   readonly parentSpanId?: number;
   readonly operation: string;
-  readonly event: "started" | "settled";
+  readonly event: "started" | "settled" | "unavailable";
+  readonly code?: string;
   readonly outcome?: "fulfilled" | "rejected";
   readonly elapsedMs: number;
   readonly cancelled: boolean;
@@ -37,6 +38,7 @@ type State = {
   invocations: Record<string, number>;
   outstanding: Map<number, string>;
   packageIdentity?: InspectionDiagnosticEvent["packageIdentity"];
+  inspectionOnly: boolean;
   cancelled?: boolean;
 };
 const scope = new AsyncLocalStorage<{ state: State; parentSpanId?: number }>();
@@ -52,11 +54,15 @@ export function createInspectionDiagnosticRelay(): {
   const ids = new Map<number, number>();
   const counts: Record<string, number> = {};
   const outstanding = new Set<number>();
+  let cancelled = false;
   const clear = () => {
     for (const previous of outstanding) context.state.outstanding.delete(previous);
     outstanding.clear();
   };
-  return { clear, cancel() { context.state.cancelled = true; }, onEvent(event) {
+  return { clear, cancel() {
+    cancelled = true;
+    if (context.state.inspectionOnly) context.state.cancelled = true;
+  }, onEvent(event) {
     const { state } = context;
     const id = (remote: number) => {
       let local = ids.get(remote);
@@ -76,7 +82,7 @@ export function createInspectionDiagnosticRelay(): {
     try {
       state.diagnostics.onEvent({ ...event, requestId: state.requestId, projectId: state.projectId,
         spanId: id(event.spanId), parentSpanId: event.parentSpanId === undefined ? context.parentSpanId : id(event.parentSpanId),
-        cancelled: event.cancelled || state.cancelled === true || (state.diagnostics.signal?.aborted ?? false),
+        cancelled: event.cancelled || cancelled || state.cancelled === true || (state.diagnostics.signal?.aborted ?? false),
         invocations: { ...state.invocations },
         outstanding: [...state.outstanding].map(([spanId, operation]) => ({ spanId, operation })) });
     } catch { /* An observer cannot affect inspection. */ }
@@ -84,10 +90,35 @@ export function createInspectionDiagnosticRelay(): {
 }
 
 /** Starts an independent diagnostic scope, including for overlapping requests. */
-export function inspectRead<T>(projectId: string, diagnostics: InspectionDiagnostics | undefined, operation: () => Promise<T>): Promise<T> {
+export function inspectRead<T>(projectId: string, diagnostics: InspectionDiagnostics | undefined, operation: () => Promise<T>,
+  rootOperation?: string): Promise<T> {
   if (!diagnostics) return operation();
-  const state: State = { projectId, requestId: randomUUID(), diagnostics, now: diagnostics.now ?? (() => performance.now()), sequence: 0, invocations: {}, outstanding: new Map() };
-  return scope.run({ state }, () => traceInspection("preflight", operation));
+  const state: State = { projectId, requestId: randomUUID(), diagnostics, now: diagnostics.now ?? (() => performance.now()),
+    sequence: 0, invocations: {}, outstanding: new Map(), inspectionOnly: rootOperation === undefined };
+  return scope.run({ state }, () => rootOperation === undefined ? traceInspection("preflight", operation) : traceDiagnostic(rootOperation, operation));
+}
+
+function emitDiagnostic(state: State, span: Pick<InspectionDiagnosticEvent,
+  "spanId" | "parentSpanId" | "operation" | "event" | "elapsedMs" | "outcome" | "code">): void {
+  // Observers cannot affect validation and receive no returned data or error text.
+  try {
+    state.diagnostics.onEvent({ requestId: state.requestId, projectId: state.projectId, ...span,
+      ...(state.packageIdentity ? { packageIdentity: { ...state.packageIdentity } } : {}),
+      cancelled: state.cancelled === true || (state.diagnostics.signal?.aborted ?? false),
+      invocations: { ...state.invocations },
+      outstanding: [...state.outstanding].map(([spanId, operation]) => ({ spanId, operation })) });
+  } catch { /* Diagnostics must not turn a successful read into a failure. */ }
+}
+
+/** Captures the owner before timeout and cancellation callbacks run. */
+export function captureUnavailableReadReporter(): (operation: string, code: string, elapsedMs: number) => void {
+  const context = scope.getStore();
+  return (operation, code, elapsedMs) => {
+    if (!context) return;
+    const { state, parentSpanId } = context;
+    emitDiagnostic(state, { spanId: ++state.sequence, ...(parentSpanId === undefined ? {} : { parentSpanId }),
+      operation, event: "unavailable", code, elapsedMs });
+  };
 }
 
 /** Instruments a nested read only when an enclosing inspection opted in. */
@@ -104,17 +135,8 @@ export async function traceDiagnostic<T>(operation: string, read: () => Promise<
   state.invocations[operation] = (state.invocations[operation] ?? 0) + 1;
   state.outstanding.set(spanId, operation);
   const emit = (event: "started" | "settled", outcome?: "fulfilled" | "rejected") => {
-    // Telemetry consumers cannot alter validation outcomes. No exception text,
-    // returned domain object or path is ever copied into the public event.
-    try {
-      state.diagnostics.onEvent({ requestId: state.requestId, projectId: state.projectId,
-        ...(state.packageIdentity ? { packageIdentity: { ...state.packageIdentity } } : {}),
-        spanId, ...(parentSpanId === undefined ? {} : { parentSpanId }), operation, event,
-        ...(outcome ? { outcome } : {}), elapsedMs: state.now() - started,
-        cancelled: state.cancelled === true || (state.diagnostics.signal?.aborted ?? false),
-        invocations: { ...state.invocations },
-        outstanding: [...state.outstanding].map(([id, name]) => ({ spanId: id, operation: name })) });
-    } catch { /* Diagnostics must not turn a successful read into a failure. */ }
+    emitDiagnostic(state, { spanId, ...(parentSpanId === undefined ? {} : { parentSpanId }), operation, event,
+      ...(outcome ? { outcome } : {}), elapsedMs: state.now() - started });
   };
   emit("started");
   try {

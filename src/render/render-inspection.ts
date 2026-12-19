@@ -1,7 +1,7 @@
 /** Owns response deadlines separately from actual read/process settlement. */
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { RenderIssue, RenderPreflightResult, RenderProjectInput, RenderToolCheckResult } from "./index.js";
-import { createInspectionDiagnosticRelay, traceDiagnostic, type InspectionDiagnosticEvent } from "../diagnostics/read-inspection.js";
+import { captureUnavailableReadReporter, createInspectionDiagnosticRelay, traceDiagnostic, type InspectionDiagnosticEvent } from "../diagnostics/read-inspection.js";
 import type { RenderPackageReadinessResult } from "../render-package/index.js";
 import type { ReadApprovalResult } from "../approvals/approval-workflow-service.js";
 import { renderInspectionBudgetMs } from "../shared/render-read-budgets.js";
@@ -107,6 +107,7 @@ export function beginRenderInspection(input: RenderProjectInput & { readonly sig
   let finish!: (result: RenderInspectionOutcome) => void;
   let responded = false;
   const diagnostics = createInspectionDiagnosticRelay();
+  const reportUnavailableRead = captureUnavailableReadReporter();
   const result = new Promise<RenderInspectionOutcome>(resolve => { finish = resolve; });
   const respond = (value: RenderInspectionOutcome) => {
     if (responded) return;
@@ -116,9 +117,12 @@ export function beginRenderInspection(input: RenderProjectInput & { readonly sig
     finish(value);
   };
   const fail = (code: "inspection-timeout" | "inspection-cancelled" | "inspection-check-failed", checks: readonly string[]) => {
-    const issues: RenderIssue[] = [...new Set(checks.length ? checks : ["inspection"])].map(check => ({
+    const elapsedMs = Math.max(0, now() - state.started);
+    const failedChecks = [...new Set(checks.length ? checks : ["inspection"])];
+    for (const check of failedChecks) reportUnavailableRead(check, code, elapsedMs);
+    const issues: RenderIssue[] = failedChecks.map(check => ({
       code, check, severity: "blocking", recovery: "retry-readiness-check", budgetMs,
-      elapsedMs: Math.max(0, now() - state.started),
+      elapsedMs,
       message: `${check}: ${code === "inspection-timeout" ? "inspection deadline exceeded" : code === "inspection-cancelled" ? "inspection cancelled" : "inspection failed"}. Retry the readiness check; no package mutation is needed.`
     }));
     diagnostics?.cancel();

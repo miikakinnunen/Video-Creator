@@ -1594,11 +1594,11 @@ Verification:
 Status: Closed
 Introduced by: `open-project-before-readiness-checks` proposal
 Needed by: `open-project-before-readiness-checks`
-Change record: [ICL-1](../openspec/changes/open-project-before-readiness-checks/integration-ledger.md#icl-1)
+Change record: [ICL-1](../openspec/changes/archive/2026-12-19-open-project-before-readiness-checks/integration-ledger.md#icl-1)
 Required closure:
 - Connect validated project metadata from the default backend through the typed client to the normal Open action. Mount the workspace and enable stage inspection while canonical readiness is pending.
 Verification:
-- [Default route and client](../openspec/changes/open-project-before-readiness-checks/evidence/phase-1.md#task-11) verify current metadata and zero workflow fan-out. [Chrome](../openspec/changes/open-project-before-readiness-checks/evidence/phase-1.md#task-31) verifies entry, keyboard navigation and independent stage inspection during deferred readiness. [Focused regressions and closure](../openspec/changes/open-project-before-readiness-checks/evidence/phase-1.md#task-32) passed.
+- [Default route and client](../openspec/changes/archive/2026-12-19-open-project-before-readiness-checks/evidence/phase-1.md#task-11) verify current metadata and zero workflow fan-out. [Chrome](../openspec/changes/archive/2026-12-19-open-project-before-readiness-checks/evidence/phase-1.md#task-31) verifies entry, keyboard navigation and independent stage inspection during deferred readiness. [Focused regressions and closure](../openspec/changes/archive/2026-12-19-open-project-before-readiness-checks/evidence/phase-1.md#task-32) passed.
 
 <a id="pil-90"></a>
 ## PIL-90: Background readiness preserves action authority and navigation
@@ -1606,8 +1606,8 @@ Verification:
 Status: Closed
 Introduced by: `open-project-before-readiness-checks` proposal
 Needed by: `open-project-before-readiness-checks`
-Change record: [ICL-2](../openspec/changes/open-project-before-readiness-checks/integration-ledger.md#icl-2)
+Change record: [ICL-2](../openspec/changes/archive/2026-12-19-open-project-before-readiness-checks/integration-ledger.md#icl-2)
 Required closure:
 - Publish canonical readiness after entry with current project ownership, preserve independent stage inspection and prerequisite gates, and give the background observation and its workspace-local read-only retry a dedicated 20-minute browser deadline.
 Verification:
-- [Mounted deadline and read-only recovery](../openspec/changes/open-project-before-readiness-checks/evidence/phase-1.md#task-22) and [request ownership](../openspec/changes/open-project-before-readiness-checks/evidence/phase-1.md#task-23) verified. [Chrome](../openspec/changes/open-project-before-readiness-checks/evidence/phase-1.md#task-31) verifies canonical-only retry and sibling navigation. [Focused regressions and closure](../openspec/changes/open-project-before-readiness-checks/evidence/phase-1.md#task-32) passed.
+- [Mounted deadline and read-only recovery](../openspec/changes/archive/2026-12-19-open-project-before-readiness-checks/evidence/phase-1.md#task-22) and [request ownership](../openspec/changes/archive/2026-12-19-open-project-before-readiness-checks/evidence/phase-1.md#task-23) verified. [Chrome](../openspec/changes/archive/2026-12-19-open-project-before-readiness-checks/evidence/phase-1.md#task-31) verifies canonical-only retry and sibling navigation. [Focused regressions and closure](../openspec/changes/archive/2026-12-19-open-project-before-readiness-checks/evidence/phase-1.md#task-32) passed.

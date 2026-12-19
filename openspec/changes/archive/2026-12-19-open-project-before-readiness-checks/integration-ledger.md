@@ -1,13 +1,13 @@
 # Integration Closure Ledger
 
-> Maintained by apply runs. [Project ledger](../../../planning/integration-ledger.md).
+> Maintained by apply runs. [Project ledger](../../../../planning/integration-ledger.md).
 
 <a id="icl-1"></a>
 #### ICL-1: Lightweight entry reaches the default project workspace
 
 Status: Closed
 Project row: PIL-89
-Source: Proposal and design. [Existing discovery proof](../archive/2026-11-03-narration-timeline-fix-and-loading-performance/evidence/phase-2.md#task-42).
+Source: Proposal and design. [Existing discovery proof](../2026-11-03-narration-timeline-fix-and-loading-performance/evidence/phase-2.md#task-42).
 Needed by: `open-project-before-readiness-checks`
 Required closure:
 - Wire the manifest-backed entry DTO through the default route, client, and Open action, with project-scoped recovery for missing or invalid metadata.
@@ -20,7 +20,7 @@ Verification:
 
 Status: Closed
 Project row: PIL-90
-Source: Proposal and design. [Existing bounded read and recovery proof](../archive/2026-12-13-bound-workflow-reads-and-preserve-timeout-context/evidence/phase-2.md#task-33).
+Source: Proposal and design. [Existing bounded read and recovery proof](../2026-12-13-bound-workflow-reads-and-preserve-timeout-context/evidence/phase-2.md#task-33).
 Needed by: `open-project-before-readiness-checks`
 Required closure:
 - Publish canonical readiness through an abortable observation owned by the mounted project. Apply the recommended stage before explicit navigation, retain selected stage and package context afterward, and keep actions without current prerequisite evidence unavailable.

@@ -629,6 +629,10 @@ export async function startLocalShellServer(): Promise<string> {
   const host = process.env.VIDEO_CREATOR_BACKEND_HOST ?? defaultHost;
   const server = createLocalShellServer({
     ...createLocalShellServerDependencies()
+  }, {
+    workflowReadLog: process.env.VIDEO_CREATOR_TRACE_WORKFLOW_READS === "1"
+      ? event => process.stdout.write(`workflow-read ${JSON.stringify({ timestamp: new Date().toISOString(), ...event })}\n`)
+      : undefined
   });
 
   const shutdown = () => { void server.close().catch(() => { process.exitCode = 1; }); };

@@ -2,6 +2,7 @@ import { isNumericSpeechIssueCode, numericSpeechRecovery } from "../shared/numer
 import type { ScenePacingPolicy } from "../timeline/scene-pacing-policy.js";
 import type { ProductionTimelineFile, ProductionTimelineIssue } from "../timeline/index.js";
 import { defaultCaptionFormatterOptions } from "./caption-policy.js";
+import { traceDiagnostic } from "../diagnostics/read-inspection.js";
 /**
  * Owns the public narration/subtitle service boundary. It coordinates script
  * approval reads, provider execution, project-local narration persistence,
@@ -421,10 +422,10 @@ async function readStage(
   input: NarrationProjectInput
 ): Promise<ShellNarrationStageDto> {
   const [preview, readiness, timelineReadiness, preparation] = await Promise.all([
-    readPreview(dependencies, input),
-    readReadiness(dependencies, input),
-    dependencies.timelineReadiness?.readiness(input),
-    dependencies.numericSpeechPreparationReader?.readNumericSpeechPreparation(input)
+    traceDiagnostic("narration.stage.preview", () => readPreview(dependencies, input)),
+    traceDiagnostic("narration.stage.subtitle-readiness", () => readReadiness(dependencies, input)),
+    traceDiagnostic("narration.stage.timeline-readiness", async () => dependencies.timelineReadiness?.readiness(input)),
+    traceDiagnostic("narration.stage.numeric-preparation", async () => dependencies.numericSpeechPreparationReader?.readNumericSpeechPreparation(input))
   ]);
   const workspace = await ensureNarrationWorkspace(dependencies, input, false);
   const state = workspace.status === "ready" ? await readActiveState(workspace.projectPath, input.projectId) : undefined;
