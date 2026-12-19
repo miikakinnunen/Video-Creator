@@ -13,9 +13,10 @@ import { canonicalIdentity } from "../visual-materialization/scene-image-authori
 import { hashText } from "../schemas/manifest-serialization.js";
 import { boundaryFailureDisposition, inspectBoundaryEvidenceContract } from "./boundary-contract-validation.js";
 import { inspectBoundaryOutcomeContract } from "./boundary-contract-validation.js";
-import { hashNumericProductionAuthority } from "./numeric-reference-authority.js";
-import { matchSceneSpeechBoundaries } from "./scene-speech-boundaries.js";
-import { hashSceneSpeechEdgeEvidence, sceneSpeechEdgeBindingHash, sceneSpeechEdgeModel, sceneSpeechEdgeRuntime, validateSceneSpeechEdgeEvidence } from "./scene-acoustic-boundaries.js";
+import { hashNumericProductionAuthority, type PreparedNumericReference } from "./numeric-reference-authority.js";
+import { matchSourceSpeechBoundaries } from "./scene-speech-boundaries.js";
+import { hashSceneSpeechEdgeEvidence, preparedSpeechEdgeBindingHash, prepareSceneAcousticValidation,
+  sceneSpeechEdgeBindingHash, sceneSpeechEdgeModel, sceneSpeechEdgeRuntime } from "./scene-acoustic-boundaries.js";
 import type { ProductionTimelineCurrentInputs } from "./timeline-input-reader.js";
 import type { ProductionTimelineIssue } from "./index.js";
 import { reuseInspectionPreparation } from "../diagnostics/read-inspection-operation.js";
@@ -149,14 +150,16 @@ export function recoveryClockPlan(plan: ReviewAwareScenePacingPlan): Omit<Legacy
 
 /** Replay recorded model observations, without inference or invented scores.
  * Current context/reference validation must still accept this envelope. */
-export function replayBoundaryMeasurements(inputs: ProductionTimelineCurrentInputs, b: SceneSpeechBoundary, crops: readonly AuditedAcousticCrop[]): SceneSpeechEdgeEvidence {
+export function replayBoundaryMeasurements(inputs: ProductionTimelineCurrentInputs, b: SceneSpeechBoundary, crops: readonly AuditedAcousticCrop[],
+  prepared?: PreparedNumericReference): SceneSpeechEdgeEvidence {
   const word = (crop: AuditedAcousticCrop, side: "outgoing" | "incoming") => ({
     wordId: (side === "outgoing" ? b.outgoingWordId : b.incomingWordId)!, referenceText: crop[side].referenceText,
     ...crop[side].intersectedSupport, originalSupport: crop[side].originalSupport,
     intersectedSupport: crop[side].intersectedSupport, characterProbabilities: crop[side].characterProbabilities });
   const base = { schemaVersion: 2 as const, algorithmVersion: 3 as const, model: sceneSpeechEdgeModel, runtime: sceneSpeechEdgeRuntime,
-    referenceAuthority: prepareBoundarySourceBinding("unused", inputs, b).binding.referenceAuthority,
-    bindingHash: sceneSpeechEdgeBindingHash(inputs, [b]), boundaries: [{ outgoingSceneId: b.outgoingSceneId,
+    referenceAuthority: prepareBoundarySourceBinding("unused", inputs, b, prepared).binding.referenceAuthority,
+    bindingHash: prepared ? preparedSpeechEdgeBindingHash(prepared, [b]) : sceneSpeechEdgeBindingHash(inputs, [b]),
+    boundaries: [{ outgoingSceneId: b.outgoingSceneId,
       incomingSceneId: b.incomingSceneId, crops: crops.map(c => ({ paddingSeconds: c.paddingSeconds, contextHash: c.contextHash,
         outgoing: word(c, "outgoing"), incoming: word(c, "incoming") })) }] };
   return { ...base, evidenceHash: hashSceneSpeechEdgeEvidence(base) };
@@ -196,17 +199,23 @@ function validateRecoveryShapeSnapshot(value: unknown): readonly ProductionTimel
 
 /** Pure source/semantic checks only. Native PCM and saved document currentness
  * are additional mandatory obligations of the runtime reader. */
-export function validateRecoverySources(plan: ReviewAwareScenePacingPlan, inputs: ProductionTimelineCurrentInputs): readonly ProductionTimelineIssue[] {
-  return structuredClone(reuseInspectionPreparation(recoveryPreparationKey, "sources", { plan, inputs }, snapshot => validateRecoverySourceSnapshot(snapshot.plan, snapshot.inputs)));
+export function validateRecoverySources(plan: ReviewAwareScenePacingPlan, inputs: ProductionTimelineCurrentInputs,
+  prepared?: PreparedNumericReference): readonly ProductionTimelineIssue[] {
+  if (prepared && prepared.inputs !== inputs) return invalidRecovery("Prepared reference belongs to a different source snapshot.");
+  // Coverage can reuse these pure source checks after comparing the full plan
+  // and inputs. The prepared reference stays with its own detached source.
+  return structuredClone(reuseInspectionPreparation(recoveryPreparationKey, "sources", { plan, inputs }, snapshot =>
+    validateRecoverySourceSnapshot(snapshot.plan, prepared?.inputs ?? snapshot.inputs, prepared)));
 }
-function validateRecoverySourceSnapshot(plan: ReviewAwareScenePacingPlan, inputs: ProductionTimelineCurrentInputs): readonly ProductionTimelineIssue[] {
+function validateRecoverySourceSnapshot(plan: ReviewAwareScenePacingPlan, inputs: ProductionTimelineCurrentInputs,
+  prepared?: PreparedNumericReference): readonly ProductionTimelineIssue[] {
   try {
-    if (plan.numericAuthorityHash !== hashNumericProductionAuthority(inputs)) return invalidRecovery("Numeric source authority changed.");
-    const semantic = matchSceneSpeechBoundaries(inputs);
+    if (plan.numericAuthorityHash !== hashNumericProductionAuthority(inputs, prepared)) return invalidRecovery("Numeric source authority changed.");
+    const semantic = matchSourceSpeechBoundaries(inputs, prepared);
     if (semantic.status !== "matched" || semantic.boundaries.length !== plan.boundaries.length) return invalidRecovery("Current scene ownership changed.");
     for (const [i, row] of plan.boundaries.entries()) {
       const b = semantic.boundaries[i], recovery = row.recovery;
-      const binding = prepareBoundarySourceBinding(recovery.binding.projectId, inputs, b).binding;
+      const binding = prepareBoundarySourceBinding(recovery.binding.projectId, inputs, b, prepared).binding;
       if (!same(binding, recovery.binding) || !Object.entries(b).every(([k, v]) => (row as unknown as Record<string, unknown>)[k] === v))
         return invalidRecovery("Current original source binding or semantic boundary changed.");
       if (recovery.outcome === "pause-omitted") continue;
@@ -214,8 +223,11 @@ function validateRecoverySourceSnapshot(plan: ReviewAwareScenePacingPlan, inputs
       if (evidence.decision.method === "aligned-quiet") {
         if (candidate.outgoingEndSeconds !== b.sourceSpeechEndSeconds || candidate.incomingStartSeconds !== b.sourceNextSpeechSeconds)
           return invalidRecovery("Strict proof cannot move original speech endpoints.");
-      } else if (!validateSceneSpeechEdgeEvidence(replayBoundaryMeasurements(inputs, b, evidence.crops), inputs, [b]))
-        return invalidRecovery("Recorded crops do not match current source references and contexts.");
+      } else {
+        const replay = replayBoundaryMeasurements(inputs, b, evidence.crops, prepared);
+        if (!prepareSceneAcousticValidation(inputs, [b], replay, prepared).validateEvidence())
+          return invalidRecovery("Recorded crops do not match current source references and contexts.");
+      }
     }
     return [];
   } catch { return invalidRecovery("Current recovery source proof is invalid; explicitly regenerate."); }

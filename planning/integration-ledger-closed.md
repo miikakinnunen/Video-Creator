@@ -1084,9 +1084,25 @@ Verification:
 - Task 6.5 reconfirms this subject-specific closure with the final 3,392-test/build gate, current default lifecycle/UI/configuration proof and preservation. [Current checklist](../openspec/changes/archive/2026-11-07-render-readiness-timeout/evidence/phase-2.md#task-65-verification-and-subject-specific-closure).
 
 <a id="pil-62"></a>
+## PIL-62: Bounded render readiness must preserve current package authority
 
-
-PIL-62 is Open for the new readiness policy. The [active record](integration-ledger.md#pil-62) retains prior closure and verification.
+Status: Closed
+Introduced by: `render-readiness-timeout` proposal integration audit
+Needed by: `improve-render-readiness-verification`
+Change record: [ICL-1](../openspec/changes/improve-render-readiness-verification/integration-ledger.md#icl-1)
+Required closure:
+- Align direct preflight, its nested worker, and aggregate workflow at the default 30-minute readiness budget. Preserve partial resources, all current member/upstream/review/approval checks, and independent enqueue/pre-command authority.
+Verification:
+- [Subject-specific closure](../openspec/changes/improve-render-readiness-verification/evidence/phase-2.md#subject-specific-closure-audit). Verifies the 30-minute startup and route policy, partial blocked and successful ready HTTP evidence, both fresh passes, and independent enqueue and command authority.
+- Historical owner and prior obligation for this record: `render-readiness-timeout`. [ICL-1](../openspec/changes/archive/2026-11-07-render-readiness-timeout/integration-ledger.md#icl-1)
+- Wire default bounded package/approval/renderer inspections and partial render/workflow routes while retaining actual current bytes, upstream/document/activation/approval barriers and independent launch validation.
+- Prove named failures, per-project admission through actual cleanup and no completed-result cache; verify representative successful readiness under the current user-approved 60-second inspection/five-second discovery policy; original representative measurements remain under their historical 30-second policy, separately from UI and setup behavior.
+- The prior policy was 60-second renderer/worker/workflow readiness with five-second discovery; original task/measurement history below retains its execution policy.
+- Historical verification under prior policy:
+- 2026-11-07 policy follow-up: all 362 readiness regressions and build pass, including pending at 30 seconds, ready at 45, timeout at 60, default worker/HTTP/resource budgets, cleanup/admission and independent launch checks. No fresh representative performance or full-repository gate is claimed. [Executed current policy](../openspec/changes/archive/2026-11-07-render-readiness-timeout/evidence/policy-60s.md).
+- Six fresh representative default HTTP/real-tool reads are ready with both passes/final barriers; medians 15.258 s with observer and 14.820 s without. Exact package/approval, overlap exclusion, disconnect/fresh retry/actual cleanup and full preservation pass. The user accepted ~15 s and explicitly approved 30 s inspections. [Current subject-specific runtime proof](../openspec/changes/archive/2026-11-07-render-readiness-timeout/evidence/phase-2.md#task-64-current-policy-runtime-acceptance).
+- Final gate: 431 files / 3,392 tests pass, eight opt-in skipped; `npm run build` passes. All 30 launch-freshness/32 canonical-placement cases, current byte/timing/numeric races, default startup/route/client/UI/configuration and cleanup checks pass. All 404 live/snapshot/copy files and 224 production sources match runtime proof. Whole-change surface/dependency/configuration audit and six-item checklist pass. [Executed final closure](../openspec/changes/archive/2026-11-07-render-readiness-timeout/evidence/phase-2.md#task-65-verification-and-subject-specific-closure).
+- Original baseline, failed 15-second measurements and preparation optimization retain historical evidence in the linked [local record](../openspec/changes/archive/2026-11-07-render-readiness-timeout/integration-ledger.md#icl-1); no earlier timeout is represented as ready performance. Actual live-backend latency remains unavailable as permitted by task acceptance.
 
 ## PIL-47: Acoustic runtime and preview dependencies need reproducible setup and actionable failures
 
@@ -1603,3 +1619,15 @@ Verification:
 - Publish canonical readiness after entry with current project ownership, preserve independent stage inspection and prerequisite gates, and give the background observation and its workspace-local read-only retry a dedicated 20-minute browser deadline.
 - Historical verification under prior policy:
 - [Mounted deadline and read-only recovery](../openspec/changes/archive/2026-12-19-open-project-before-readiness-checks/evidence/phase-1.md#task-22) and [request ownership](../openspec/changes/archive/2026-12-19-open-project-before-readiness-checks/evidence/phase-1.md#task-23) verified. [Chrome](../openspec/changes/archive/2026-12-19-open-project-before-readiness-checks/evidence/phase-1.md#task-31) verifies canonical-only retry and sibling navigation. [Focused regressions and closure](../openspec/changes/archive/2026-12-19-open-project-before-readiness-checks/evidence/phase-1.md#task-32) passed.
+
+<a id="pil-91"></a>
+## PIL-91: Pass-local pronunciation preparation must reach both readiness workers
+
+Status: Closed
+Introduced by: `improve-render-readiness-verification` proposal audit and Book of Enoch mounted diagnostic
+Needed by: `improve-render-readiness-verification`
+Change record: [ICL-4](../openspec/changes/improve-render-readiness-verification/integration-ledger.md#icl-4)
+Required closure:
+- Connect one complete pronunciation reference preparation per validated pacing pass to both renderer and authoring-request worker paths. Preserve identities, native checks, fresh authority barriers and independent launch verification.
+Verification:
+- [Subject-specific closure](../openspec/changes/improve-render-readiness-verification/evidence/phase-2.md#subject-specific-closure-audit). Verifies one resolution per pass in the renderer and authoring-request workers, exact identity parity, native checks and independent current review/source and launch barriers.

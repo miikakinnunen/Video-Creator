@@ -3,10 +3,10 @@
  * neither review history nor production media. Startup wiring belongs to 4.3. */
 import type { ProductionTimelineCurrentInputs } from "./timeline-input-reader.js";
 import type { SceneSpeechBoundary } from "./scene-speech-boundaries.js";
-import { sceneSpeechEdgeBindingHash, validateSceneSpeechEdgeEvidence, validateDerivedSpeechOrder,
+import { preparedSpeechEdgeBindingHash, prepareSceneAcousticValidation, sceneSpeechEdgeBindingHash, validateDerivedSpeechOrder,
   sceneAcousticLimits, sceneSpeechEdgeModel, sceneSpeechEdgeRuntime, type SceneSpeechEdgeProvider } from "./scene-acoustic-boundaries.js";
-import { matchSceneSpeechBoundaries } from "./scene-speech-boundaries.js";
-import { resolveNumericReferenceAuthority } from "./numeric-reference-authority.js";
+import { matchSourceSpeechBoundaries } from "./scene-speech-boundaries.js";
+import { resolveNumericReferenceAuthority, type PreparedNumericReference } from "./numeric-reference-authority.js";
 import { inspectBoundaryObservationContract } from "./boundary-contract-validation.js";
 import { boundaryDiagnostic } from "./boundary-acoustic-policy.js";
 import { resolveScenePacingPolicy } from "./scene-pacing-policy.js";
@@ -73,8 +73,10 @@ type NativeFile = { segmentId: string; file: FileHandle; path: string; wave: Pcm
 
 /** Pure source identity preparation shared by explicit writers and read-only
  * validators. Actual media/registration reads remain the caller's obligation. */
-export function prepareBoundarySourceBinding(projectId: string, inputs: ProductionTimelineCurrentInputs, b: SceneSpeechBoundary) {
-  const reference = reuseInspectionPreparation(bindingPreparationKey, "reference", inputs, snapshot => resolveNumericReferenceAuthority(snapshot));
+export function prepareBoundarySourceBinding(projectId: string, inputs: ProductionTimelineCurrentInputs, b: SceneSpeechBoundary,
+  prepared?: PreparedNumericReference) {
+  const reference = prepared?.resolve(inputs)
+    ?? reuseInspectionPreparation(bindingPreparationKey, "reference", inputs, resolveNumericReferenceAuthority);
   if (reference.status !== "resolved") fail("unsupported-reference", reference.issues.map(i => i.message).join(" "));
   const proof = inputs.speechTiming.reconciliation, original = inputs.speechTiming.originalEvidence;
   if (!proof || !original || proof.rawTimingHash !== original.rawTimingHash)
@@ -116,6 +118,11 @@ export function prepareBoundarySourceBinding(projectId: string, inputs: Producti
 }
 
 export function createBoundaryPreviewReader(dependencies: BoundaryPreviewReaderDependencies): BoundaryPreviewReader {
+  return createRecoveryBoundaryPreviewReader(dependencies);
+}
+
+export function createRecoveryBoundaryPreviewReader(dependencies: BoundaryPreviewReaderDependencies,
+  prepared?: PreparedNumericReference): BoundaryPreviewReader {
   const execute = async (input: ReadBoundaryReviewInput | ReadBoundaryAudioInput, audio: boolean): Promise<
     BoundaryCandidateState | BoundaryReviewBlocked | ReadBoundaryAudioResult> => {
     const files: NativeFile[] = [];
@@ -133,15 +140,15 @@ export function createBoundaryPreviewReader(dependencies: BoundaryPreviewReaderD
       input.signal?.throwIfAborted();
       const read = await dependencies.readCurrent({ projectId: input.projectId, signal: input.signal });
       if (read.status === "blocked") return read;
-      const source = structuredClone(read.source), { inputs } = source;
+      const source = prepared ? read.source : structuredClone(read.source), { inputs } = source;
       if (source.projectId !== input.projectId) fail("invalid-ownership", "Source belongs to another project.", "conflict");
       const activation = await narrationActivationStamp(source);
       if (activation.status !== "ready") fail("invalid-measurements", "Narration activation requires explicit recovery before review.", "unavailable");
-      const matched = matchSceneSpeechBoundaries(inputs);
+      const matched = matchSourceSpeechBoundaries(inputs, prepared);
       if (matched.status !== "matched") fail("invalid-ownership", matched.issues.map(i => i.message).join(" "));
       const b = matched.boundaries.find(b => boundaryReviewId(b) === input.boundaryId);
       if (!b) fail("invalid-ownership", "Unknown current scene transition.", "not-found");
-      const reference = resolveNumericReferenceAuthority(inputs);
+      const reference = prepared?.resolve(inputs) ?? resolveNumericReferenceAuthority(inputs);
       if (reference.status !== "resolved") fail("unsupported-reference", reference.issues.map(i => i.message).join(" "));
       const proof = inputs.speechTiming.reconciliation, original = inputs.speechTiming.originalEvidence;
       if (!proof || !original || proof.rawTimingHash !== original.rawTimingHash)
@@ -170,19 +177,19 @@ export function createBoundaryPreviewReader(dependencies: BoundaryPreviewReaderD
       }
       if (files.some(f => f.wave.sampleRate !== files[0].wave.sampleRate || f.wave.channels !== files[0].wave.channels))
         fail("preview-unavailable", "Two-source preview requires the same native rate/channels; conversion is not permitted.", "unavailable");
-      const { owners, binding: currentBinding } = prepareBoundarySourceBinding(source.projectId, inputs, b);
+      const { owners, binding: currentBinding } = prepareBoundarySourceBinding(source.projectId, inputs, b, prepared);
       binding = currentBinding;
       if (audio && (input as ReadBoundaryAudioInput).expectedBindingHash !== binding.bindingHash)
         fail("stale-review", "Source binding changed. Request current previews before listening.", "conflict");
       const policy = resolveScenePacingPolicy(dependencies.policy);
       if (policy.status !== "resolved") fail("preview-unavailable", policy.issues.map(i => i.message).join(" "), "invalid-request");
       const measurement = await dependencies.speechEdgeProvider.verify({ inputs, boundaries: [b],
-        bindingHash: sceneSpeechEdgeBindingHash(inputs, [b]), signal: input.signal });
+        bindingHash: prepared ? preparedSpeechEdgeBindingHash(prepared, [b]) : sceneSpeechEdgeBindingHash(inputs, [b]), signal: input.signal });
       input.signal?.throwIfAborted();
       if (measurement.status === "blocked") fail(measurement.issues.some(i => i.code === "pacing-tool-unavailable") ? "runtime-unavailable" : "invalid-measurements",
         measurement.issues.map(i => i.message).join(" "), "unavailable");
       const evidence = structuredClone(measurement.evidence);
-      if (evidence.schemaVersion !== 2 || !validateSceneSpeechEdgeEvidence(evidence, inputs, [b]))
+      if (evidence.schemaVersion !== 2 || !prepareSceneAcousticValidation(inputs, [b], evidence, prepared).validateEvidence())
         fail("invalid-measurements", "Pinned acoustic measurements do not match current references, original supports or contexts.");
       const crops: AuditedAcousticCrop[] = evidence.boundaries[0].crops.map(c => ({ paddingSeconds: c.paddingSeconds as .1 | .18,
         contextHash: c.contextHash, anchors: [], outgoing: { owner: binding!.outgoing, referenceText: c.outgoing.referenceText,

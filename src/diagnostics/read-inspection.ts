@@ -151,6 +151,26 @@ export async function traceDiagnostic<T>(operation: string, read: () => Promise<
   }
 }
 
+/** Trace synchronous work without changing its return or error semantics. */
+export function traceSynchronousDiagnostic<T>(operation: string, read: () => T): T {
+  const context = scope.getStore();
+  if (!context) return read();
+  const { state, parentSpanId } = context;
+  const spanId = ++state.sequence, started = state.now();
+  state.invocations[operation] = (state.invocations[operation] ?? 0) + 1;
+  state.outstanding.set(spanId, operation);
+  emitDiagnostic(state, { spanId, parentSpanId, operation, event: "started", elapsedMs: 0 });
+  let outcome: "fulfilled" | "rejected" = "rejected";
+  try {
+    const value = scope.run({ state, parentSpanId: spanId }, read);
+    outcome = "fulfilled";
+    return value;
+  } finally {
+    state.outstanding.delete(spanId);
+    emitDiagnostic(state, { spanId, parentSpanId, operation, event: "settled", elapsedMs: state.now() - started, outcome });
+  }
+}
+
 /** Attach only a package identity independently obtained by the domain reader. */
 export function inspectedPackage(identity: NonNullable<InspectionDiagnosticEvent["packageIdentity"]>): void {
   const context = scope.getStore();

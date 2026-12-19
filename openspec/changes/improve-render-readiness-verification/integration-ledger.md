@@ -11,14 +11,14 @@ The policy uses the existing local runtime, route and tools. It introduces zero 
 <a id="icl-1"></a>
 #### ICL-1: Aligned renderer and workflow readiness
 
-Status: In progress
+Status: Closed
 Project row: PIL-62
 Source: Book of Enoch issue and mounted diagnostic, and the change's renderer and shell spec deltas
 Needed by: —
 Required closure:
 - Deliver the shared 30-minute policy through direct, worker-backed, aggregate and narrow readiness with partial resources and current authority intact. Exercise typed blockers and ready results, plus both fresh preflight passes and independent launch validation.
 Verification:
-- [Task 1.1](evidence/phase-1.md#task-11) verifies the default deadline and former cutoff through renderer, worker and workflow paths. Tasks 2.3 and 3.1–3.2 retain current-authority, real HTTP workload and timing obligations.
+- [Subject-specific closure](evidence/phase-2.md#subject-specific-closure-audit) verifies the 30-minute startup and route policy, partial blocked and successful ready HTTP evidence, both fresh passes, and independent enqueue and command authority.
 
 <a id="icl-2"></a>
 #### ICL-2: Timeout cancellation, discovery and setup
@@ -47,11 +47,11 @@ Verification:
 <a id="icl-4"></a>
 #### ICL-4: Pass-local pronunciation preparation reaches both workers
 
-Status: Open
+Status: Closed
 Project row: PIL-91
 Source: Mounted diagnostic counts and production-timeline spec delta
 Needed by: —
 Required closure:
 - Reuse one complete reference preparation for validated inputs within each pacing pass in both workers. Maintain individual boundary evidence and native checks, saved identity, review/source rereads, activation and launch barriers, and legacy outcomes.
 Verification:
-- Planned tasks 2.1–2.3 and 3.1–3.2. Per-pass count, exact evidence, changed input and cancellation assertions and default-runtime measurements.
+- [Subject-specific closure](evidence/phase-2.md#subject-specific-closure-audit) verifies one resolution per pass in both workers, exact identity parity, native checks and independent current review/source and launch barriers.

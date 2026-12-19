@@ -1,0 +1,5 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`retains the saved and reconstructed evidence for 3 successive scenes 1`] = `"sha256:4eca96e8f1ad96eacc311c657483357d45536dbfc8ea9b7faec2dbe404f1b228"`;
+
+exports[`retains the saved and reconstructed evidence for 5 successive scenes 1`] = `"sha256:eb7c2a05d6b7842134b98d04ddbc8858356334b6148232f442f06d0cec7d9c6d"`;

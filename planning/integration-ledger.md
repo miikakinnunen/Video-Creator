@@ -69,7 +69,7 @@ local integration closure ledgers to relevant records here.
 | PIL-59 | Closed | Numeric source recovery is reachable in Narration | `resolve-numeric-acoustic-references` | archive |
 | PIL-60 | Closed | Numeric read reuse must preserve exact historical and current authority | `narration-timeline-fix-and-loading-performance` | archive |
 | PIL-61 | Closed | Initial project discovery must reach browser without workflow projection | `narration-timeline-fix-and-loading-performance` | archive |
-| PIL-62 | In progress | Bounded render readiness must preserve current package authority | `improve-render-readiness-verification` | active |
+| PIL-62 | Closed | Bounded render readiness must preserve current package authority | `improve-render-readiness-verification` | archive |
 | PIL-63 | Closed | Saved package actions must reach explicit readiness outcomes in the shell | `render-readiness-timeout` | archive |
 | PIL-64 | Closed | Render inspection deadlines and local tools need actionable setup and cleanup | `improve-render-readiness-verification` | archive |
 | PIL-65 | Closed | Generated results reach production import and guarded previews | `import-generated-storyboard-images` | archive |
@@ -98,7 +98,7 @@ local integration closure ledgers to relevant records here.
 | PIL-88 | Closed | Verified sentence-edge removal reaches caption publication and replay | `reconcile-extra-words-at-caption-sentence-boundaries` | archive |
 | PIL-89 | Closed | Lightweight entry reaches the default project workspace | `open-project-before-readiness-checks` | archive |
 | PIL-90 | Closed | Background readiness preserves action authority and navigation | `improve-render-readiness-verification` | archive |
-| PIL-91 | Open | Pass-local pronunciation preparation must reach both readiness workers | `improve-render-readiness-verification` | active |
+| PIL-91 | Closed | Pass-local pronunciation preparation must reach both readiness workers | `improve-render-readiness-verification` | archive |
 
 <a id="pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline"></a>
 PIL-38 is Closed; its full record and current proof are in the [project archive](integration-ledger-closed.md#pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline).
@@ -254,34 +254,7 @@ PIL-80 is Closed. [Current closure and proof](integration-ledger-closed.md#pil-8
 PIL-88 is Closed. [Current closure and proof](integration-ledger-closed.md#pil-88).
 
 <a id="pil-62"></a>
-## PIL-62: Bounded render readiness must preserve current package authority
-
-Status: In progress
-Introduced by: `render-readiness-timeout` proposal integration audit
-Needed by: `improve-render-readiness-verification`
-Change record: [ICL-1](../openspec/changes/improve-render-readiness-verification/integration-ledger.md#icl-1)
-Required closure:
-- Align direct preflight, its nested worker, and aggregate workflow at the default 30-minute readiness budget. Preserve partial resources, all current member/upstream/review/approval checks, and independent enqueue/pre-command authority.
-Verification:
-- [Task 1.1](../openspec/changes/improve-render-readiness-verification/evidence/phase-1.md#task-11) verifies shared deadline wiring and former-cutoff behavior. Tasks 2.3 and 3.1–3.2 own independent launch authority and default-runtime workload evidence.
-- Historical owner and prior obligation for this record: `render-readiness-timeout`. [ICL-1](../openspec/changes/archive/2026-11-07-render-readiness-timeout/integration-ledger.md#icl-1)
-- Wire default bounded package/approval/renderer inspections and partial render/workflow routes while retaining actual current bytes, upstream/document/activation/approval barriers and independent launch validation.
-- Prove named failures, per-project admission through actual cleanup and no completed-result cache; verify representative successful readiness under the current user-approved 60-second inspection/five-second discovery policy; original representative measurements remain under their historical 30-second policy, separately from UI and setup behavior.
-- Current policy is 60-second renderer/worker/workflow readiness with five-second discovery; original task/measurement history below retains its execution policy.
-- Historical verification under prior policy:
-- 2026-11-07 policy follow-up: all 362 readiness regressions and build pass, including pending at 30 seconds, ready at 45, timeout at 60, default worker/HTTP/resource budgets, cleanup/admission and independent launch checks. No fresh representative performance or full-repository gate is claimed. [Executed current policy](../openspec/changes/archive/2026-11-07-render-readiness-timeout/evidence/policy-60s.md).
-- Six fresh representative default HTTP/real-tool reads are ready with both passes/final barriers; medians 15.258 s with observer and 14.820 s without. Exact package/approval, overlap exclusion, disconnect/fresh retry/actual cleanup and full preservation pass. The user accepted ~15 s and explicitly approved 30 s inspections. [Current subject-specific runtime proof](../openspec/changes/archive/2026-11-07-render-readiness-timeout/evidence/phase-2.md#task-64-current-policy-runtime-acceptance).
-- Final gate: 431 files / 3,392 tests pass, eight opt-in skipped; `npm run build` passes. All 30 launch-freshness/32 canonical-placement cases, current byte/timing/numeric races, default startup/route/client/UI/configuration and cleanup checks pass. All 404 live/snapshot/copy files and 224 production sources match runtime proof. Whole-change surface/dependency/configuration audit and six-item checklist pass. [Executed final closure](../openspec/changes/archive/2026-11-07-render-readiness-timeout/evidence/phase-2.md#task-65-verification-and-subject-specific-closure).
-- Original baseline, failed 15-second measurements and preparation optimization retain historical evidence in the linked [local record](../openspec/changes/archive/2026-11-07-render-readiness-timeout/integration-ledger.md#icl-1); no earlier timeout is represented as ready performance. Actual live-backend latency remains unavailable as permitted by task acceptance.
+PIL-62 is Closed. [Current closure and evidence](integration-ledger-closed.md#pil-62).
 
 <a id="pil-91"></a>
-## PIL-91: Pass-local pronunciation preparation must reach both readiness workers
-
-Status: Open
-Introduced by: `improve-render-readiness-verification` proposal audit and Book of Enoch mounted diagnostic
-Needed by: `improve-render-readiness-verification`
-Change record: [ICL-4](../openspec/changes/improve-render-readiness-verification/integration-ledger.md#icl-4)
-Required closure:
-- Connect one complete pronunciation reference preparation per validated pacing pass to both renderer and authoring-request worker paths. Preserve identities, native checks, fresh authority barriers and independent launch verification.
-Verification:
-- Planned tasks 2.1–2.3 and 3.1–3.2. Verify per-pass counts and evidence parity, changed inputs and ready/blocked runtime measurements.
+PIL-91 is Closed. [Current closure and evidence](integration-ledger-closed.md#pil-91).
