@@ -1,7 +1,7 @@
 import { reviewableArtifactStageIds, type ShellStageId } from "../shared/index.js";
 import type { ShellApiClient } from "./api-client.js";
 import { loadStoryboardImageResources } from "./scene-image-state.js";
-import { inspectionWorkflowReadBudgetMs, lightWorkflowReadBudgetMs, readWithDeadline, workflowReadDelayMs } from "./read-with-deadline.js";
+import { inspectionWorkflowReadBudgetMs, lightWorkflowReadBudgetMs, narrationStageReadBudgetMs, readWithDeadline, workflowReadDelayMs } from "./read-with-deadline.js";
 
 /** Observes one ordinary stage read under the shell's selection lifetime. */
 export async function observeStageData(
@@ -21,9 +21,8 @@ export async function observeStageData(
       clearTimeout(timer);
     }
   }
-  // Narration verifies audio and alignment files, which can be large on long projects.
-  const lightRead = stageId === "sources" || stageId === "research_brief" || stageId === "script";
-  const budgetMs = lightRead ? lightWorkflowReadBudgetMs : inspectionWorkflowReadBudgetMs;
+  const budgetMs = stageId === "render" || stageId === "outputs" ? inspectionWorkflowReadBudgetMs
+    : stageId === "narration_subtitles" ? narrationStageReadBudgetMs : lightWorkflowReadBudgetMs;
   return readWithDeadline(signal => loadStageData(apiClient, projectId, stageId, packageTaskId, signal),
     lifetime, budgetMs, { delayMs: workflowReadDelayMs, onDelayed });
 }

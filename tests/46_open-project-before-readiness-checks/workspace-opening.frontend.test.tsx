@@ -147,7 +147,7 @@ it("observes the dashboard once after mount and applies its recommended stage be
   await click(card("A").getByRole("button", { name: "Open project" }));
   expect(readDashboard).toHaveBeenCalledTimes(1);
   expect(screen.getByText("Checking workflow readiness…")).toBeTruthy();
-  await act(async () => { await vi.advanceTimersByTimeAsync(315_001); });
+  await act(async () => { await vi.advanceTimersByTimeAsync(720_001); });
   expect(fetch.mock.calls.find(([url]) => url === `${root}/A`)?.[1]?.signal?.aborted).toBe(false);
   await act(async () => { pending.resolve(Response.json(dashboard("A"))); });
   expect(screen.getByRole("tab", { name: /Script/, selected: true })).toBeTruthy();
@@ -176,7 +176,7 @@ it("updates guidance without changing explicit stage or package selection", asyn
   expect(workflowReads()).toHaveLength(1);
 });
 
-it("keeps stage evidence visible and gives each dashboard retry a fresh 12-minute deadline", async () => {
+it("keeps stage evidence visible and gives each dashboard retry a fresh 32-minute deadline", async () => {
   vi.useFakeTimers();
   const first = deferred<Response>(), second = deferred<Response>();
   const readDashboard = vi.fn().mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise)
@@ -195,7 +195,7 @@ it("keeps stage evidence visible and gives each dashboard retry a fresh 12-minut
   const advance = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
   const retry = () => click(screen.getByRole("button", { name: "Retry workflow readiness" }));
 
-  await advance(719_999);
+  await advance(1_919_999);
   expect(dashboardRequests()[0][1]?.signal?.aborted).toBe(false);
   expect(screen.getByText("Evidence stays visible")).toBeTruthy();
   await advance(1);
@@ -206,7 +206,7 @@ it("keeps stage evidence visible and gives each dashboard retry a fresh 12-minut
   await act(async () => { first.resolve(Response.json(dashboard("A", "storyboard", "Obsolete title"))); });
   expect(screen.getByRole("heading", { name: "Current A", level: 1 })).toBeTruthy();
   expect(screen.getByText("Checking workflow readiness…")).toBeTruthy();
-  await advance(719_999);
+  await advance(1_919_999);
   expect(dashboardRequests()[1][1]?.signal?.aborted).toBe(false);
   await advance(1);
   expect(dashboardRequests()[1][1]?.signal?.aborted).toBe(true);

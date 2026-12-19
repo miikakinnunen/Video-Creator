@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { readWithDeadline } from "./read-with-deadline.js";
+import { workflowReadErrorMessage } from "./workflow-read-error.js";
 
 interface RenderRefreshRead {
   readonly isCurrent: () => boolean;
@@ -33,7 +34,7 @@ export function useRenderRefresh(scope: object | undefined, budgetMs: number, be
     }, (error: unknown) => {
       if (ownsRead()) setState({
         scope, phase: "failed", isCurrent: ownsRead,
-        message: error instanceof Error ? error.message : "The read failed."
+        message: workflowReadErrorMessage(error)
       });
     });
     return () => lifetime.abort();

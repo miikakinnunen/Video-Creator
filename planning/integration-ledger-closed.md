@@ -1060,9 +1060,28 @@ Verification:
 - Task 6.5 reconfirms this subject-specific closure with the final 3,392-test/build gate, current default lifecycle/UI/configuration proof and preservation. [Current checklist](../openspec/changes/archive/2026-11-07-render-readiness-timeout/evidence/phase-2.md#task-65-verification-and-subject-specific-closure).
 
 <a id="pil-64"></a>
+## PIL-64: Render inspection deadlines and local tools need actionable setup and cleanup
 
+Status: Closed
+Introduced by: `render-readiness-timeout` proposal integration audit
+Needed by: `improve-render-readiness-verification`
+Change record: [ICL-2](../openspec/changes/improve-render-readiness-verification/integration-ledger.md#icl-2)
+Required closure:
+- Carry the effective finite budget through parent/worker startup. Preserve five-second tool discovery, terminate/reap on cancellation or expiry and retain admission through actual cleanup. Document the effective limits and existing tools/setup recovery.
+Verification:
+- [Task 1.3](../openspec/changes/improve-render-readiness-verification/evidence/phase-1.md#task-13) verifies setup recovery, worker and subprocess exit, ownership through cleanup and fresh retry.
+- Historical owner and prior obligation for this record: `render-readiness-timeout`. [ICL-3](../openspec/changes/archive/2026-11-07-render-readiness-timeout/integration-ledger.md#icl-3)
+- Bound tool-discovery processes without shortening render/output execution, terminate/reap on timeout/disconnect and surface named tool/disk/inspection recovery.
+- Document effective inspection budgets and existing pinned HyperFrames, managed/configured Chrome, FFmpeg/FFprobe and project-storage prerequisites in findable setup docs. No new credentials/provider/model/port are introduced. Tasks 2.3–2.5, 3.1 and 5.2–5.4 own closure.
+- Current policy is 60-second renderer/worker/workflow readiness with five-second discovery; original task/measurement history below retains its execution policy.
+- Historical verification under prior policy:
+- 2026-11-07 policy follow-up: all 362 readiness regressions and build pass, including pending at 30 seconds, ready at 45, timeout at 60, default worker/HTTP/resource budgets, cleanup/admission and independent launch checks. No fresh representative performance or full-repository gate is claimed. [Executed current policy](../openspec/changes/archive/2026-11-07-render-readiness-timeout/evidence/policy-60s.md).
+- Default discovery/worker/workflow cancellation and Linux process cleanup are verified, including actual HTTP abort, application SIGTERM/SIGINT, admission through parent settlement and unconfirmed-exit handling. Full Phase 1 gate passes 3,215 tests (eight opt-in skipped) and build. [Cleanup scenario map](../openspec/changes/archive/2026-11-07-render-readiness-timeout/evidence/phase-1.md#phase-gate), [discovery](../openspec/changes/archive/2026-11-07-render-readiness-timeout/evidence/phase-1.md#task-24), [default lifecycle](../openspec/changes/archive/2026-11-07-render-readiness-timeout/evidence/phase-1.md#task-31), [workflow cleanup](../openspec/changes/archive/2026-11-07-render-readiness-timeout/evidence/phase-1.md#task-32).
+- Task 5.2 documents effective 15-second inspection/five-second discovery limits, cleanup/busy/check-specific recovery, read-only retry, safe diagnostics and first-use pinned HyperFrames/Chrome/FFmpeg/FFprobe/storage setup in README and docs/render-package.md. Existing public tool/deadline/discovery/admission/diagnostic checks pass: 5 files / 53 tests (outside sandbox for child-output capture). [Documentation and subject-specific verification](../openspec/changes/archive/2026-11-07-render-readiness-timeout/evidence/phase-2.md#task-52).
+- Task 5.3 verifies current real-child discovery cleanup, default worker/startup/deadline/admission and graceful tool/disk failures in the clean repository suite plus build, retaining eight opt-in render/creative skips. [Current regression and limitations](../openspec/changes/archive/2026-11-07-render-readiness-timeout/evidence/phase-2.md#task-53).
+- Task 5.4 closes the checklist with current default worker/parent-discovery kill/reap/settlement, actionable tool/disk failures, documented first-use/budget/retry/diagnostics and copied-workload actual cleanup. Linux proof retained; no new credential/provider/model/port/env setting or download. [Closure checklist](../openspec/changes/archive/2026-11-07-render-readiness-timeout/evidence/phase-2.md#subject-specific-closure-checklist). Historical configuration proof: [Configuration/public-surface resweep](../openspec/changes/archive/2026-11-07-render-readiness-timeout/evidence/phase-1.md#phase-1-public-surface-sweep).
 
-PIL-64 is Open for the new readiness policy. The [active record](integration-ledger.md#pil-64) retains prior closure and verification.
+- Task 6.5 reconfirms this subject-specific closure with the final 3,392-test/build gate, current default lifecycle/UI/configuration proof and preservation. [Current checklist](../openspec/changes/archive/2026-11-07-render-readiness-timeout/evidence/phase-2.md#task-65-verification-and-subject-specific-closure).
 
 <a id="pil-62"></a>
 
@@ -1570,4 +1589,17 @@ Verification:
 - [Default route and client](../openspec/changes/archive/2026-12-19-open-project-before-readiness-checks/evidence/phase-1.md#task-11) verify current metadata and zero workflow fan-out. [Chrome](../openspec/changes/archive/2026-12-19-open-project-before-readiness-checks/evidence/phase-1.md#task-31) verifies entry, keyboard navigation and independent stage inspection during deferred readiness. [Focused regressions and closure](../openspec/changes/archive/2026-12-19-open-project-before-readiness-checks/evidence/phase-1.md#task-32) passed.
 
 <a id="pil-90"></a>
-PIL-90 is Open for the new readiness policy. The [active record](integration-ledger.md#pil-90) retains prior closure and verification.
+## PIL-90: Background readiness preserves action authority and navigation
+
+Status: Closed
+Introduced by: `open-project-before-readiness-checks` proposal
+Needed by: `improve-render-readiness-verification`
+Change record: [ICL-3](../openspec/changes/improve-render-readiness-verification/integration-ledger.md#icl-3)
+Required closure:
+- Give full dashboard observation and retry 32 minutes, and inspection-bearing shell evidence observations 30m 15s. Preserve independent stage inspection, current navigation and action authority, and scoped retry.
+Verification:
+- [Task 1.3](../openspec/changes/improve-render-readiness-verification/evidence/phase-1.md#task-13) verifies mounted deadlines and typed timeout states, independent evidence, navigation, scoped retry and current launch gating.
+- Historical owner and prior obligation for this record: `open-project-before-readiness-checks`. [ICL-2](../openspec/changes/archive/2026-12-19-open-project-before-readiness-checks/integration-ledger.md#icl-2)
+- Publish canonical readiness after entry with current project ownership, preserve independent stage inspection and prerequisite gates, and give the background observation and its workspace-local read-only retry a dedicated 20-minute browser deadline.
+- Historical verification under prior policy:
+- [Mounted deadline and read-only recovery](../openspec/changes/archive/2026-12-19-open-project-before-readiness-checks/evidence/phase-1.md#task-22) and [request ownership](../openspec/changes/archive/2026-12-19-open-project-before-readiness-checks/evidence/phase-1.md#task-23) verified. [Chrome](../openspec/changes/archive/2026-12-19-open-project-before-readiness-checks/evidence/phase-1.md#task-31) verifies canonical-only retry and sibling navigation. [Focused regressions and closure](../openspec/changes/archive/2026-12-19-open-project-before-readiness-checks/evidence/phase-1.md#task-32) passed.

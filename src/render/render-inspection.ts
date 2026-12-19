@@ -28,7 +28,7 @@ export interface RenderInspectionExecution {
   stop(): Promise<void>;
 }
 export interface RenderInspectionExecutor {
-  start(input: RenderProjectInput & { readonly domainOnly?: boolean }, hooks: {
+  start(input: RenderProjectInput & { readonly budgetMs: number; readonly domainOnly?: boolean }, hooks: {
     readonly progress: (checks: readonly string[]) => void;
     readonly checkTool: (tool: InspectionTool) => Promise<RenderToolCheckResult>;
     readonly partial: (evidence: InspectionPartial) => void;
@@ -142,7 +142,7 @@ export function beginRenderInspection(input: RenderProjectInput & { readonly sig
   const work = scope.run(state, async () => {
     if (!options.executor) return options.read();
     state.workerChecks = ["inspection-worker-startup"];
-    execution = options.executor.start({ projectId: input.projectId, ...(options.domainOnly ? { domainOnly: true } : {}) }, {
+    execution = options.executor.start({ projectId: input.projectId, budgetMs, ...(options.domainOnly ? { domainOnly: true } : {}) }, {
       progress: checks => { if (!responded) state.workerChecks = checks; },
       partial: evidence => { if (!responded) state.workerPartial = evidence; },
       diagnostic: diagnostics?.onEvent,

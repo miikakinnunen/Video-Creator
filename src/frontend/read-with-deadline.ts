@@ -2,9 +2,9 @@ import { renderInspectionBudgetMs } from "../shared/render-read-budgets.js";
 
 export const workflowReadDelayMs = 750;
 export const lightWorkflowReadBudgetMs = 30_000;
-export const backgroundDashboardReadBudgetMs = 12 * 60_000;
-// Dashboard and production workflow reads can await the full server inspection.
+export const narrationStageReadBudgetMs = 315_000;
 export const inspectionWorkflowReadBudgetMs = renderInspectionBudgetMs + 15_000;
+export const fullDashboardReadBudgetMs = renderInspectionBudgetMs + 120_000;
 
 /** The browser stopped waiting for a read whose scope was still current. */
 export class ReadDeadlineError extends Error {

@@ -19,9 +19,9 @@ Why not an even split:
 
 ## 1. Align default inspection and browser deadlines
 
-- [ ] 1.1 Set the shared 30-minute default and wire the effective finite budget through the renderer, aggregate production workflow and inner inspection worker. Preserve parent cancellation, per-project admission through actual worker/process exit, typed partial outcomes and five-second tool discovery. Cover real worker/default startup with injected short budgets and the former cutoff with deterministic clocks.
-- [ ] 1.2 Wire 30m 15s into inspection-bearing stage, package-action and terminal evidence observations, and 32m into full dashboard observation and retry. Keep independent Narration, output-only and light-read policies. Verify mounted checking feedback, typed backend versus browser expiry, read-only retry, retained evidence, scope replacement and current action gating.
-- [ ] 1.3 Update README and render-package setup/diagnostics guidance. Run focused default-runtime, route, worker and mounted read regressions. Confirm clean cancellation, busy admission during cleanup, and a fresh retry without a duplicate mutation.
+- [x] 1.1 Set the shared 30-minute default and wire the effective finite budget through the renderer, aggregate production workflow and inner inspection worker. Preserve parent cancellation, per-project admission through actual worker/process exit, typed partial outcomes and five-second tool discovery. Cover real worker/default startup with injected short budgets and the former cutoff with deterministic clocks.
+- [x] 1.2 Wire 30m 15s into inspection-bearing stage, package-action and terminal evidence observations, and 32m into full dashboard observation and retry. Keep independent Narration, output-only and light-read policies. Verify mounted checking feedback, typed backend versus browser expiry, read-only retry, retained evidence, scope replacement and current action gating.
+- [x] 1.3 Update README and render-package setup/diagnostics guidance. Run focused default-runtime, route, worker and mounted read regressions. Confirm clean cancellation, busy admission during cleanup, and a fresh retry without a duplicate mutation.
 
 ## 2. Reuse pronunciation preparation within pacing verification
 

@@ -90,6 +90,18 @@ it("enables cached caption refresh when Narration audio verification exceeds the
   expect(screen.getByRole<HTMLButtonElement>("button", { name: "Refresh captions from existing alignment" }).disabled).toBe(false);
 });
 
+it("keeps the independent 315-second deadline for an ordinary Narration stage read", async () => {
+  const preview = deferred<Awaited<ReturnType<ShellApiClient["readNarrationPreview"]>>>();
+  const readNarrationPreview = vi.fn<ShellApiClient["readNarrationPreview"]>().mockReturnValue(preview.promise);
+  await mount({ openProject: async () => dashboard("Project One", "narration_subtitles"), readNarrationPreview });
+  const signal = readNarrationPreview.mock.calls[0]?.[1]?.signal;
+  await advance(314_999);
+  expect(signal?.aborted).toBe(false);
+  await advance(1);
+  expect(signal?.aborted).toBe(true);
+  expect(screen.getByText(/browser stopped waiting/i)).toBeTruthy();
+});
+
 it("applies a refreshed dashboard while stage evidence stalls, then retries just the stage", async () => {
   const stage = deferred<unknown>();
   const openProject = vi.fn<ShellApiClient["openProject"]>().mockResolvedValueOnce(dashboard())

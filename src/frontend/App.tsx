@@ -22,12 +22,11 @@ import { PackageEvidencePanel, type PackageEvidenceFreshness } from "./package-e
 import { assessmentRecord, isAssessmentStatus, trackAssessment, defaultAssessmentTrackingOptions, type AssessmentObservation, type AssessmentTrackingOptions } from "./assessment-tracker.js";
 import { isActiveRenderAttempt, readObservedRenderAttempt, useRenderObservation, type TrackedRenderAttempt } from "./use-render-observation.js";
 import { useRenderRefresh } from "./use-render-refresh.js";
-import { renderInspectionBudgetMs } from "../shared/render-read-budgets.js";
 import { ShellApiError } from "./api-client.js";
 import type { ShellApiClient } from "./api-client.js";
 import { CaptionWarningPlayer } from "./caption-warning-player.js";
 import { loadStageData, observeStageData } from "./workflow-stage-read.js";
-import { backgroundDashboardReadBudgetMs, inspectionWorkflowReadBudgetMs, lightWorkflowReadBudgetMs, readWithDeadline, workflowReadDelayMs } from "./read-with-deadline.js";
+import { fullDashboardReadBudgetMs, inspectionWorkflowReadBudgetMs, lightWorkflowReadBudgetMs, readWithDeadline, workflowReadDelayMs } from "./read-with-deadline.js";
 import { workflowReadErrorMessage, workflowReadFailure } from "./workflow-read-error.js";
 import { SceneImageIntentPanel } from "./scene-image-intent-panel.js";
 import { GeneratedStoryboardReviewPanel, useGeneratedStoryboardReview } from "./generated-storyboard-review.js";
@@ -86,7 +85,6 @@ import {
 } from "../shared/index.js";
 
 const outputRefreshBudgetMs = 5_000;
-const renderRefreshBudgetMs = renderInspectionBudgetMs + outputRefreshBudgetMs;
 
 type StageReadLeg = "dashboard" | "stage";
 type StageReadFailures = Partial<Record<StageReadLeg, ReturnType<typeof workflowReadFailure>>>;
@@ -334,6 +332,12 @@ export function App({
             }
             if (target === stageId) {
               dispatch({ type: "stage-observation-success", stageData });
+              if (target === "outputs") {
+                const readiness = readProductionWorkflowStageData(stageData)?.packageReadiness;
+                if (readiness?.state === "unavailable" && readiness.code.startsWith("inspection-")) {
+                  failures[leg] = { message: readiness.message, operatorVisible: true };
+                }
+              }
             } else {
               adoptedStageRead.current = { projectId, stageId: target, taskId, generation: sequence };
               dispatch({ type: "workflow-action-advance", projectId, expectedStage: stageId, stageId: target, stageData });
@@ -369,7 +373,7 @@ export function App({
       requestId >= (currentState.current.projectRevisions?.[projectId] ?? 0);
     try {
       const dashboard = await readWithDeadline(signal => apiClient.openProject(projectId, { signal }),
-        lifetime.signal, mode === "background" ? backgroundDashboardReadBudgetMs : inspectionWorkflowReadBudgetMs, { delayMs: workflowReadDelayMs,
+        lifetime.signal, fullDashboardReadBudgetMs, { delayMs: workflowReadDelayMs,
           onDelayed: () => { if (ownsDashboard()) onDelayed?.(); } });
       if (!ownsDashboard()) return;
       if (dashboard.project.projectId !== projectId) throw new Error("The dashboard response belongs to another project.");
@@ -398,7 +402,7 @@ export function App({
     ? { ...terminalScope, stageId: state.selectedStage, taskId: selectedPackageTaskId }
     : undefined, [selectedPackageTaskId, state.selectedStage, terminalScope]);
 
-  const dashboardRefresh = useRenderRefresh(terminalScope, renderRefreshBudgetMs, () => {
+  const dashboardRefresh = useRenderRefresh(terminalScope, fullDashboardReadBudgetMs, () => {
     const requestId = ++requestSequence.current;
     const workflowAtStart = workflowRequest.current;
     const isCurrent = bindTerminalRefresh(() => workflowAtStart === workflowRequest.current);
@@ -412,7 +416,7 @@ export function App({
     } };
   });
 
-  const evidenceRefresh = useRenderRefresh(visibleScope, renderRefreshBudgetMs, () => {
+  const evidenceRefresh = useRenderRefresh(visibleScope, inspectionWorkflowReadBudgetMs, () => {
     const scope = visibleScope!;
     const isCurrent = claimVisibleRenderRefresh(scope);
     const observationVersion = renderObservationVersion.current;
@@ -430,9 +434,13 @@ export function App({
       }
       const stagePatch = scope.stageId === "render" && render !== undefined ? { ...render } : undefined;
       const inspectionIssue = stagePatch?.preflight?.state === "blocked"
-        ? stagePatch.preflight.data.blockingIssues.find((issue) => issue.code.startsWith("inspection-")) : undefined;
+        ? stagePatch.preflight.data.blockingIssues.find(({ code }) => code.startsWith("inspection-")) : undefined;
       if (stagePatch !== undefined && inspectionIssue !== undefined) {
-        stagePatch.preflight = { state: "unavailable", code: "inspection-check-failed", message: inspectionIssue.message };
+        const { code, check, message, budgetMs, elapsedMs, recovery } = inspectionIssue;
+        if (code === "inspection-timeout" || code === "inspection-busy" || code === "inspection-cancelled" || code === "inspection-check-failed") {
+          stagePatch.preflight = { state: "unavailable", code, check, message, budgetMs, elapsedMs,
+            ...(recovery === "retry-readiness-check" ? { recovery } : {}) };
+        }
       }
       if (stagePatch !== undefined && !attemptIsCurrent) {
         stagePatch.attempt = { state: "unavailable", code: "render-subread-failed", message: "Current attempt evidence is not available yet." };
@@ -577,7 +585,7 @@ export function App({
         dispatch({ type: "open-workspace-success", workspace, requestId });
       } else {
         const dashboard = await readWithDeadline(signal => apiClient.openProject(projectId, { signal }),
-          lifetime.signal, inspectionWorkflowReadBudgetMs, feedback);
+          lifetime.signal, fullDashboardReadBudgetMs, feedback);
         if (!ownsOpen()) return;
         dispatch({ type: "open-project-success", dashboard, requestId });
       }
@@ -722,7 +730,7 @@ export function App({
           requestId >= (currentState.current.projectRevisions?.[projectId] ?? 0);
         return observe("dashboard", dashboardObservation, () => ownsAction() && fresh(), async (lifetime, onDelayed) => {
           const dashboard = await readWithDeadline(signal => apiClient.openProject(projectId, { signal }),
-            lifetime, inspectionWorkflowReadBudgetMs, { delayMs: workflowReadDelayMs, onDelayed });
+            lifetime, fullDashboardReadBudgetMs, { delayMs: workflowReadDelayMs, onDelayed });
           if (dashboard.project.projectId !== projectId) throw new Error("The dashboard response belongs to another project.");
           return dashboard;
         }, dashboard => dispatch({ type: "workflow-action-dashboard-result", dashboard, requestId }), fresh);

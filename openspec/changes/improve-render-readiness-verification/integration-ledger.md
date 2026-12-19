@@ -11,38 +11,38 @@ The policy uses the existing local runtime, route and tools. It introduces zero 
 <a id="icl-1"></a>
 #### ICL-1: Aligned renderer and workflow readiness
 
-Status: Open
+Status: In progress
 Project row: PIL-62
 Source: Book of Enoch issue and mounted diagnostic, and the change's renderer and shell spec deltas
 Needed by: —
 Required closure:
 - Deliver the shared 30-minute policy through direct, worker-backed, aggregate and narrow readiness with partial resources and current authority intact. Exercise typed blockers and ready results, plus both fresh preflight passes and independent launch validation.
 Verification:
-- Planned tasks 1.1, 2.3 and 3.1–3.2. Default-runtime and real HTTP blocked and approved-ready outcomes, former-cutoff regression, current-authority cases and measured latency.
+- [Task 1.1](evidence/phase-1.md#task-11) verifies the default deadline and former cutoff through renderer, worker and workflow paths. Tasks 2.3 and 3.1–3.2 retain current-authority, real HTTP workload and timing obligations.
 
 <a id="icl-2"></a>
 #### ICL-2: Timeout cancellation, discovery and setup
 
-Status: Open
+Status: Closed
 Project row: PIL-64
 Source: Worker and tool deadline audit in design.md
 Needed by: —
 Required closure:
 - Carry the trusted inspection budget into the worker. Preserve parent deadline/cancellation, five-second discovery, worker/process exit, busy admission through cleanup, and retry. Document effective scopes and existing tool/setup recovery.
 Verification:
-- Planned tasks 1.1 and 1.3. Short-budget real-worker and tool-process timeout, disconnect, cleanup and retry tests plus README/render-package documentation review.
+- [Task 1.3](evidence/phase-1.md#task-13) verifies discoverable setup, default worker budgets, actual worker/process cleanup, admission and fresh retry.
 
 <a id="icl-3"></a>
 #### ICL-3: Shell observation waits for backend inspection outcomes
 
-Status: Open
+Status: Closed
 Project row: PIL-90
 Source: Shell spec delta and the active stage, dashboard and post-action runtime paths
 Needed by: —
 Required closure:
 - Apply inspection and full-dashboard browser budgets to their normal entry and retry paths. Keep lightweight entry and independent stage content available, distinguish backend deadlines from browser deadlines, and preserve navigation, read-only retry and action authority.
 Verification:
-- Planned tasks 1.2–1.3. Mounted delayed/ready/blocked, independent navigation, superseded response, timeout and retry coverage.
+- [Task 1.3](evidence/phase-1.md#task-13) verifies reachable shell budgets, typed timeout distinctions, retained evidence, scope replacement and read-only retry with current action authority.
 
 <a id="icl-4"></a>
 #### ICL-4: Pass-local pronunciation preparation reaches both workers

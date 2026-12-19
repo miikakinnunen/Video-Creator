@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import { App } from "../../src/frontend/App.js";
-import { inspectionWorkflowReadBudgetMs, workflowReadDelayMs } from "../../src/frontend/read-with-deadline.js";
+import { fullDashboardReadBudgetMs, narrationStageReadBudgetMs, workflowReadDelayMs } from "../../src/frontend/read-with-deadline.js";
 import type { ShellApiClient } from "../../src/frontend/api-client.js";
 import { initialShellAppState, shellAppReducer, type ShellAppAction } from "../../src/frontend/app-state.js";
 import { shellStageIds, type ShellDashboardDto, type ShellStageId } from "../../src/shared/index.js";
@@ -286,7 +286,9 @@ it("keeps a saved Script edit and retries only a dashboard that stopped respondi
   expect(screen.getByText("Script edit saved.")).toBeTruthy();
   await act(async () => { await vi.advanceTimersByTimeAsync(workflowReadDelayMs); });
   expect(screen.getByText(/still checking the dashboard/i)).toBeTruthy();
-  await act(async () => { await vi.advanceTimersByTimeAsync(inspectionWorkflowReadBudgetMs - workflowReadDelayMs); });
+  await act(async () => { await vi.advanceTimersByTimeAsync(fullDashboardReadBudgetMs - workflowReadDelayMs - 1); });
+  expect(screen.getByText(/still checking the dashboard/i)).toBeTruthy();
+  await act(async () => { await vi.advanceTimersByTimeAsync(1); });
   expect(screen.getByText(/Dashboard: The browser stopped waiting/i)).toBeTruthy();
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Refresh status" })); });
   expect(screen.getByText("Script edit saved.")).toBeTruthy();
@@ -303,7 +305,7 @@ it("retries only the stalled approval destination while keeping the confirmed ap
   vi.useFakeTimers();
   mocks.readNarrationPreview.mockImplementationOnce(() => new Promise(() => {}));
   await act(async () => { fireEvent.click(approve); });
-  await act(async () => { await vi.advanceTimersByTimeAsync(inspectionWorkflowReadBudgetMs); });
+  await act(async () => { await vi.advanceTimersByTimeAsync(narrationStageReadBudgetMs); });
   expect(screen.getByText("Storyboard approval saved.")).toBeTruthy();
   expect(screen.getByText(/Next stage: The browser stopped waiting/i)).toBeTruthy();
   expect(getWorkflowTab("Storyboard").getAttribute("aria-selected")).toBe("true");
@@ -323,7 +325,9 @@ it("keeps source evidence usable when an ordinary removal's dashboard refresh st
   vi.useFakeTimers();
   mocks.openProject.mockImplementationOnce(() => new Promise(() => {}));
   await act(async () => { fireEvent.click(remove); });
-  await act(async () => { await vi.advanceTimersByTimeAsync(inspectionWorkflowReadBudgetMs); });
+  await act(async () => { await vi.advanceTimersByTimeAsync(fullDashboardReadBudgetMs - 1); });
+  expect(screen.queryByText(/browser stopped waiting/i)).toBeNull();
+  await act(async () => { await vi.advanceTimersByTimeAsync(1); });
   expect(screen.getByText(/browser stopped waiting/i)).toBeTruthy();
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Retry dashboard" })); });
   expect(mocks.removeSource).toHaveBeenCalledTimes(1);

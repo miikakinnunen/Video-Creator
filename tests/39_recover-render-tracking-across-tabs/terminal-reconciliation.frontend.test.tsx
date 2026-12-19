@@ -97,10 +97,10 @@ it("keeps a stalled terminal readiness read pending through the server allowance
   await mountRender({ readProductionWorkflow, readRenderAttemptObservation: async () => observation(terminalFailure) });
   await tick(1_000);
   const signal = readProductionWorkflow.mock.calls[1]?.[2]?.signal;
-  await tick(300_000);
+  await tick(1_814_999);
   expect(signal?.aborted).toBe(false);
   expect(screen.getByText("Refreshing Render evidence…")).toBeTruthy();
-  await tick(5_000);
+  await tick(1);
   expect(signal?.aborted).toBe(true);
   expect(screen.getByText("Status: Render failed")).toBeTruthy();
   pending.resolve(workflowWithOutputs(terminalFailure));
@@ -108,6 +108,27 @@ it("keeps a stalled terminal readiness read pending through the server allowance
   expect(screen.getByRole("button", { name: "Start render" })).toHaveProperty("disabled", true);
   await clickButton("Retry Render evidence refresh");
   expect(screen.getByRole("button", { name: "Start render" })).toHaveProperty("disabled", false);
+});
+
+it("ends output-only discovery at five seconds while terminal inspection continues", async () => {
+  const readiness = deferred<ShellProductionWorkflowDto>();
+  const readProductionWorkflow = vi.fn<ShellApiClient["readProductionWorkflow"]>()
+    .mockResolvedValueOnce(workflowWithOutputs()).mockResolvedValueOnce(workflowWithOutputs()).mockReturnValue(readiness.promise);
+  const discovery = deferred<ShellRenderOutputDiscoveryDto>();
+  const discoverRenderOutputs = vi.fn<ShellApiClient["discoverRenderOutputs"]>().mockReturnValue(discovery.promise);
+  await mountRender({
+    readProductionWorkflow, discoverRenderOutputs, readRenderAttemptObservation: async () => observation(terminal)
+  });
+  await clickTab(/Review & Publish/);
+  await tick(1_000);
+  const inspectionSignal = readProductionWorkflow.mock.calls[2]?.[2]?.signal;
+  const outputSignal = discoverRenderOutputs.mock.calls[0]?.[1]?.signal;
+  await tick(4_999);
+  expect(outputSignal?.aborted).toBe(false);
+  await tick(1);
+  expect(outputSignal?.aborted).toBe(true);
+  expect(inspectionSignal?.aborted).toBe(false);
+  expect(screen.getByText("Selected path: outputs/previous.mp4")).toBeTruthy();
 });
 
 it("drops delayed stage and dashboard results after newer navigation and a newer manual read", async () => {

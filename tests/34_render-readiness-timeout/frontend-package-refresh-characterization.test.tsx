@@ -25,6 +25,7 @@ const acknowledgment = /Package imported\.|Approval saved\./i;
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   window.history.replaceState(null, "", "/");
 });
 
@@ -135,6 +136,33 @@ describe.each(actions)("%s acknowledgment and independently owned refresh", acti
     expect(fixture.api.createProductionPackageRequest).not.toHaveBeenCalled();
     expect(fixture.api.startRender).not.toHaveBeenCalled();
     expect(new URL(window.location.href).searchParams.get("packageTaskId")).toBe(taskId);
+  });
+
+  it("allows 30 minutes 15 seconds for the saved package read and retries without another mutation", async () => {
+    const fixture = setup(action, "workflow");
+    render(<App apiClient={fixture.api as unknown as ShellApiClient} />);
+    fireEvent.click(await findProjectResumeButton("Refresh Project"));
+    const button = await screen.findByRole("button", {
+      name: action === "import" ? "Import render package" : "Approve current render package"
+    });
+    await waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(false));
+    vi.useFakeTimers();
+    await act(async () => { fireEvent.click(button); });
+    const signal = fixture.api.readProductionPackageReadiness.mock.calls[0]?.[2]?.signal;
+    expect(signal?.aborted).toBe(false);
+    await act(async () => { await vi.advanceTimersByTimeAsync(1_814_999); });
+    expect(signal?.aborted).toBe(false);
+    expect(screen.getByText("Last read package preview — readiness checking.")).toBeTruthy();
+    await act(async () => { await vi.advanceTimersByTimeAsync(1); });
+    expect(signal?.aborted).toBe(true);
+    expect(screen.getAllByText(/browser stopped waiting/i).length).toBeGreaterThan(0);
+    expect(screen.getByText("Last read package preview — current check unavailable.")).toBeTruthy();
+    expect(startButton().disabled).toBe(true);
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Retry readiness check" })); });
+    await act(async () => { fixture.release.resolve(); });
+    expect(fixture.api.readProductionPackageReadiness).toHaveBeenCalledTimes(2);
+    expect(fixture.api.openProject).toHaveBeenCalledTimes(2);
+    assertSelectionAndNoDuplicates(fixture, action);
   });
 
   it("retains the saved outcome when refreshed package identity is unavailable", async () => {

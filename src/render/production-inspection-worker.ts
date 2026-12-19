@@ -6,7 +6,7 @@ import { beginRenderInspection, type InspectionTool, type RenderInspectionExecut
 import { readPackagePreflight } from "./storyboard-renderer-service.js";
 import type { ProductionInspectionConfiguration } from "./production-inspection-executor.js";
 
-export async function runInspection(input: { readonly projectId: string; readonly configuration: ProductionInspectionConfiguration; readonly domainOnly?: boolean },
+export async function runInspection(input: Parameters<RenderInspectionExecutor["start"]>[0] & { readonly configuration: ProductionInspectionConfiguration },
   hooks: Parameters<RenderInspectionExecutor["start"]>[1]) {
   const checker = (tool: InspectionTool) => ({ check: () => hooks.checkTool(tool) });
   const tools = { hyperframes: checker("hyperframes"), browser: checker("browser"),
@@ -23,6 +23,7 @@ export async function runInspection(input: { readonly projectId: string; readonl
     hooks.diagnostic?.(event);
   } }, () =>
     beginRenderInspection({ projectId: input.projectId }, {
+      policy: { budgetMs: input.budgetMs },
       read: async () => {
         const loaded = await traceInspection("inspection-workspace", () => runtime.workspace.loadProject(input));
         if (loaded.status === "loaded") {

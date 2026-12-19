@@ -59,7 +59,11 @@ it("reads current manifest metadata through the typed client before the dashboar
       "narration", "production", "render-status", "dashboard.manifest-refresh"
     ]));
     const dashboardRequestId = events[0].requestId;
-    expect(events.at(-1)).toMatchObject({ operation: "dashboard", event: "settled", outstanding: [] });
+    const settledDashboard = events.find(event => event.requestId === dashboardRequestId &&
+      event.operation === "dashboard" && event.spanId === 1 && event.event === "settled");
+    expect(settledDashboard).toMatchObject({ outcome: "fulfilled" });
+    // The response can settle while the worker is still exiting.
+    expect(settledDashboard?.outstanding.filter(({ operation }) => operation !== "inspection-cleanup")).toEqual([]);
 
     await client.readNarrationPreview(project.projectId);
     await client.readProductionWorkflow(project.projectId, undefined, { includeRender: true });
