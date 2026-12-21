@@ -91,7 +91,7 @@ describe("source-bound reviewed pronunciation decisions", () => {
     f.source.scriptApproval.approvalId = "approval-successor";
     expect(await f.start().setNumericPronunciation(refreshedFirst)).toMatchObject({ status: "blocked", reason: "conflict" });
     const reloaded = await f.read();
-    expect(reloaded.decisions).toMatchObject([{ status: "stale", decision: { expression: { expressionId: second.expressionId } } }]);
+    expect(reloaded.decisions).toMatchObject([{ status: "saved", decision: { expression: { expressionId: second.expressionId } } }]);
     expect(await f.start().revokeNumericPronunciation({ ...second, expectedRevision: reloaded.revision,
       binding: reloaded.decisions[0].revokeBinding!, reason: "Approval changed" })).toMatchObject({ status: "revoked" });
     expect(await f.read()).toMatchObject({ revision: 2, decisions: [{ status: "revoked" }], history: [

@@ -531,19 +531,21 @@ package-readiness endpoint. Approval and render-launch validation are unchanged.
 
 | Check | Effective default |
 |---|---|
-| Direct/aggregate renderer inspection | 60,000 ms operation budget |
-| Workflow resource reads, including package/readiness refresh | Shared 60,000 ms read budget; unfinished resources fail independently |
+| Renderer, render inspection worker and aggregate production workflow | 30 minutes (1,800,000 ms). Unfinished resources fail independently. |
 | Each discovery subprocess | At most 5,000 ms, capped by remaining inspection time |
+| Render and Review & Publish evidence, package-action readiness and terminal evidence observations | 30 minutes 15 seconds (1,815,000 ms) in the browser |
+| Full dashboard observation and each retry | 32 minutes (1,920,000 ms) in the browser |
+| Lightweight project and stage reads, ordinary Narration and terminal output-only discovery | 30 seconds, 315 seconds and 5 seconds in the browser, respectively |
 | Another preflight for the same project | Retryable busy while inspection or cleanup is active |
 
-Budgets come from internal policy constants, not operator env vars. They do
-not shorten HyperFrames render execution or output inspection. Worker startup
-and domain validation count toward inspection time; HTTP overhead can put the
-observed round trip slightly beyond 60 seconds. Deadline/disconnect cancels
-inspection and terminates owned workers/discovery children. Admission stays
-occupied until actual cleanup and uncancellable reads settle, even after the
-response returns. Different projects remain independent. There is no completed
-readiness-result cache; retry validates current evidence again.
+The application sets these budgets internally. Acoustic generation, preview,
+HyperFrames execution and output inspection have their own limits. Worker
+startup and domain validation count toward the backend deadline, and HTTP
+overhead can extend the observed round trip. A deadline or disconnect cancels
+inspection and terminates owned workers and discovery children. The project
+keeps its inspection slot until actual cleanup and uncancellable reads settle.
+Other projects can inspect independently. A retry validates current evidence
+again.
 
 | Outcome | Operator action |
 |---|---|
@@ -551,6 +553,7 @@ readiness-result cache; retry validates current evidence again.
 | `inspection-timeout` | Inspect the named unfinished `check`, elapsed/budget metadata and setup checks above; retry after cleanup. Repeated timeouts need diagnosis. |
 | `inspection-check-failed` | Follow the named check's message. Restore its dependency or storage access, then retry. |
 | `inspection-cancelled` | The caller disconnected, navigated away or the runtime shut down. Reopen the intended context and retry when available. |
+| The browser stopped waiting | Retry the affected read when available. A browser deadline ends that observation, and server cleanup may still be active. |
 | Member/upstream/approval domain issue | Follow the specific restore, successor-package or approval guidance in [Recovery](#recovery). A read-only retry cannot repair stale content. |
 
 **Retry readiness check** performs a read only: it does not repeat import,
@@ -565,15 +568,8 @@ preflight fails. Do not regenerate an approved package solely because a check
 is pending, busy or timed out. A full dashboard may reconcile separately;
 its completion is not required to display the saved-action acknowledgment.
 
-The operator approved **60-second readiness inspections going forward** on
-2026-11-07 after encountering a timeout at 30 seconds. Five-second discovery,
-both full validation passes, cleanup/admission and independent launch validation
-remain unchanged. This is a readiness budget, not an acoustic-generation, render
-or output-inspection execution limit.
-
-Historical measurements below were taken under the earlier **30-second** policy;
-raising the deadline does not constitute a new performance measurement. The
-operator accepted the measured ~15-second readiness time. On the byte-verified **404-file,
+The following measurements are historical and used the earlier **30-second**
+policy. The operator accepted the measured ~15-second readiness time. On the byte-verified **404-file,
 119-member, 18-track** workload, three sequential default-runtime HTTP reads
 returned **ready** in **15.090 / 15.258 / 15.293 seconds** (min/median/max) with
 span diagnostics. Three reads without the optional observer returned ready in
@@ -602,17 +598,19 @@ accepted timing policy. See [historical measurement and limitations](../openspec
    running local backend and the actual project ID:
 
    ```bash
-   curl --max-time 40 --get \
+   curl --max-time 1935 --get \
      'http://127.0.0.1:5174/api/projects/PROJECT-ID/render/preflight'
    ```
 
    This GET cannot start rendering. Inspect `status`, `blockingIssues` (including
-   `check`, `elapsedMs`, `budgetMs`, `recovery`) and `tools`. A shorter caller
-   timeout or disconnected browser does not prove server cleanup. Wait for
-   settlement before a controlled retry; busy explicitly reports continued
-   ownership. The shell's narrow package refresh is
-   `GET /api/projects/:projectId/production-workflow/package-readiness?packageTaskId=...`;
-   avoid firing it alongside direct preflight when diagnosing one graph.
+   `check`, `elapsedMs`, `budgetMs`, `recovery`) and `tools`. The client timeout
+   gives the backend its full 30-minute deadline plus time for the response.
+   A shorter caller timeout or disconnect can leave server cleanup active.
+   Wait for settlement before a controlled retry. The shell's narrow package
+   refresh is
+   `GET /api/projects/:projectId/production-workflow/package-readiness?packageTaskId=...`.
+   Measure one inspection at a time to distinguish readiness latency from busy
+   admission.
 4. For deeper diagnosis, instrument a disposable workspace copy using the
    existing startup injection, rather than editing project evidence:
 

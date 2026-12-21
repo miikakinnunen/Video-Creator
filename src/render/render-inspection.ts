@@ -1,9 +1,12 @@
 /** Owns response deadlines separately from actual read/process settlement. */
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { RenderIssue, RenderPreflightResult, RenderProjectInput, RenderToolCheckResult } from "./index.js";
-import { createInspectionDiagnosticRelay, traceDiagnostic, type InspectionDiagnosticEvent } from "../diagnostics/read-inspection.js";
+import { captureUnavailableReadReporter, createInspectionDiagnosticRelay, traceDiagnostic, type InspectionDiagnosticEvent } from "../diagnostics/read-inspection.js";
 import type { RenderPackageReadinessResult } from "../render-package/index.js";
 import type { ReadApprovalResult } from "../approvals/approval-workflow-service.js";
+import { renderInspectionBudgetMs } from "../shared/render-read-budgets.js";
+
+export { renderInspectionBudgetMs } from "../shared/render-read-budgets.js";
 
 export interface RenderPackageInspectionResult {
   readonly preflight: RenderPreflightResult;
@@ -15,8 +18,6 @@ export type RenderInspectionOutcome = RenderPreflightResult & {
   readonly packageInspection?: Omit<RenderPackageInspectionResult, "preflight">;
 };
 
-/** User-approved readiness budget; shared by parent, worker and workflow reads. */
-export const renderInspectionBudgetMs = 300_000;
 export interface RenderInspectionPolicy {
   readonly budgetMs?: number;
   readonly now?: () => number;
@@ -27,7 +28,7 @@ export interface RenderInspectionExecution {
   stop(): Promise<void>;
 }
 export interface RenderInspectionExecutor {
-  start(input: RenderProjectInput & { readonly domainOnly?: boolean }, hooks: {
+  start(input: RenderProjectInput & { readonly budgetMs: number; readonly domainOnly?: boolean }, hooks: {
     readonly progress: (checks: readonly string[]) => void;
     readonly checkTool: (tool: InspectionTool) => Promise<RenderToolCheckResult>;
     readonly partial: (evidence: InspectionPartial) => void;
@@ -106,6 +107,7 @@ export function beginRenderInspection(input: RenderProjectInput & { readonly sig
   let finish!: (result: RenderInspectionOutcome) => void;
   let responded = false;
   const diagnostics = createInspectionDiagnosticRelay();
+  const reportUnavailableRead = captureUnavailableReadReporter();
   const result = new Promise<RenderInspectionOutcome>(resolve => { finish = resolve; });
   const respond = (value: RenderInspectionOutcome) => {
     if (responded) return;
@@ -115,9 +117,12 @@ export function beginRenderInspection(input: RenderProjectInput & { readonly sig
     finish(value);
   };
   const fail = (code: "inspection-timeout" | "inspection-cancelled" | "inspection-check-failed", checks: readonly string[]) => {
-    const issues: RenderIssue[] = [...new Set(checks.length ? checks : ["inspection"])].map(check => ({
+    const elapsedMs = Math.max(0, now() - state.started);
+    const failedChecks = [...new Set(checks.length ? checks : ["inspection"])];
+    for (const check of failedChecks) reportUnavailableRead(check, code, elapsedMs);
+    const issues: RenderIssue[] = failedChecks.map(check => ({
       code, check, severity: "blocking", recovery: "retry-readiness-check", budgetMs,
-      elapsedMs: Math.max(0, now() - state.started),
+      elapsedMs,
       message: `${check}: ${code === "inspection-timeout" ? "inspection deadline exceeded" : code === "inspection-cancelled" ? "inspection cancelled" : "inspection failed"}. Retry the readiness check; no package mutation is needed.`
     }));
     diagnostics?.cancel();
@@ -137,7 +142,7 @@ export function beginRenderInspection(input: RenderProjectInput & { readonly sig
   const work = scope.run(state, async () => {
     if (!options.executor) return options.read();
     state.workerChecks = ["inspection-worker-startup"];
-    execution = options.executor.start({ projectId: input.projectId, ...(options.domainOnly ? { domainOnly: true } : {}) }, {
+    execution = options.executor.start({ projectId: input.projectId, budgetMs, ...(options.domainOnly ? { domainOnly: true } : {}) }, {
       progress: checks => { if (!responded) state.workerChecks = checks; },
       partial: evidence => { if (!responded) state.workerPartial = evidence; },
       diagnostic: diagnostics?.onEvent,

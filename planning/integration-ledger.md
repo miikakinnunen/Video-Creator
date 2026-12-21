@@ -69,9 +69,9 @@ local integration closure ledgers to relevant records here.
 | PIL-59 | Closed | Numeric source recovery is reachable in Narration | `resolve-numeric-acoustic-references` | archive |
 | PIL-60 | Closed | Numeric read reuse must preserve exact historical and current authority | `narration-timeline-fix-and-loading-performance` | archive |
 | PIL-61 | Closed | Initial project discovery must reach browser without workflow projection | `narration-timeline-fix-and-loading-performance` | archive |
-| PIL-62 | Closed | Bounded render readiness must preserve current package authority | `render-readiness-timeout` | archive |
+| PIL-62 | Closed | Bounded render readiness must preserve current package authority | `improve-render-readiness-verification` | archive |
 | PIL-63 | Closed | Saved package actions must reach explicit readiness outcomes in the shell | `render-readiness-timeout` | archive |
-| PIL-64 | Closed | Render inspection deadlines and local tools need actionable setup and cleanup | `render-readiness-timeout` | archive |
+| PIL-64 | Closed | Render inspection deadlines and local tools need actionable setup and cleanup | `improve-render-readiness-verification` | archive |
 | PIL-65 | Closed | Generated results reach production import and guarded previews | `import-generated-storyboard-images` | archive |
 | PIL-66 | Closed | Confirmed generated images use current approval and scene-image intake | `import-generated-storyboard-images` | archive |
 | PIL-67 | Closed | The external video-script-with-images skill produces the documented generated-result contract | `import-generated-storyboard-images` | archive |
@@ -82,7 +82,23 @@ local integration closure ledgers to relevant records here.
 | PIL-72 | Closed | Sentence-break inference reaches current caption generation and refresh | `recover-caption-sentence-boundaries` | archive |
 | PIL-73 | Closed | Sentence-break review reaches source-bound confirmation and refresh | `recover-caption-sentence-boundaries` | archive |
 | PIL-74 | Closed | Caption sentence-break decisions participate in downstream freshness | `recover-caption-sentence-boundaries` | archive |
-
+| PIL-75 | Closed | Current-attempt observation reaches the default shell | `recover-render-tracking-across-tabs` | archive |
+| PIL-76 | Closed | Terminal attempts reach the dashboard and visible output evidence | `recover-render-tracking-across-tabs` | archive |
+| PIL-77 | Closed | Structured blocker destinations reach the canonical workflow reads | `show-workflow-blocker-owners` | archive |
+| PIL-78 | Closed | Workflow blocker owners and recovery sections are reachable in the default shell | `show-workflow-blocker-owners` | archive |
+| PIL-79 | Closed | Pending source capture returns the persisted batch independently of follow-up reads | `acknowledge-editorial-and-source-saves` | archive |
+| PIL-80 | Closed | Covered mutation outcomes reach shell feedback and read-only recovery | `acknowledge-editorial-and-source-saves` | archive |
+| PIL-81 | Closed | Ordinary workflow reads reach the shell with bounded observation and read-only recovery | `bound-workflow-reads-and-preserve-timeout-context` | archive |
+| PIL-82 | Closed | HTTP and backend inspection outcomes retain their meaning in ordinary workflow feedback | `bound-workflow-reads-and-preserve-timeout-context` | archive |
+| PIL-83 | Closed | Narration phrase reviews must survive compatible editorial approvals | `review-narration-phrase-grouping` | archive |
+| PIL-84 | Closed | Batch phrase review must reach the default Narration workflow without interleaved approvals | `review-narration-phrase-grouping` | archive |
+| PIL-85 | Closed | Confirmed groupings must reach approved synthesis, captions and timeline verification | `review-narration-phrase-grouping` | archive |
+| PIL-86 | Closed | Long-section matching reaches caption publication and Narration recovery | `match-long-narration-sections` | archive |
+| PIL-87 | Closed | Long-section caption proof reaches exports and timeline verification | `match-long-narration-sections` | archive |
+| PIL-88 | Closed | Verified sentence-edge removal reaches caption publication and replay | `reconcile-extra-words-at-caption-sentence-boundaries` | archive |
+| PIL-89 | Closed | Lightweight entry reaches the default project workspace | `open-project-before-readiness-checks` | archive |
+| PIL-90 | Closed | Background readiness preserves action authority and navigation | `improve-render-readiness-verification` | archive |
+| PIL-91 | Closed | Pass-local pronunciation preparation must reach both readiness workers | `improve-render-readiness-verification` | archive |
 
 <a id="pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline"></a>
 PIL-38 is Closed; its full record and current proof are in the [project archive](integration-ledger-closed.md#pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline).
@@ -200,9 +216,6 @@ PIL-60 is Closed; [current closure and proof](integration-ledger-closed.md#pil-6
 <a id="pil-61"></a>
 PIL-61 is Closed; [current closure and proof](integration-ledger-closed.md#pil-61).
 
-<a id="pil-62"></a>
-
-PIL-62 is Closed; its full current record and proof are in the [project archive](integration-ledger-closed.md#pil-62).
 
 <a id="pil-69"></a>
 
@@ -224,3 +237,24 @@ PIL-73 is Closed. [Current closure and proof](integration-ledger-closed.md#pil-7
 
 <a id="pil-74"></a>
 PIL-74 is Closed. [Current closure and proof](integration-ledger-closed.md#pil-74).
+
+<a id="pil-77"></a>
+PIL-77 is Closed. [Current closure and proof](integration-ledger-closed.md#pil-77).
+
+<a id="pil-78"></a>
+PIL-78 is Closed. [Current closure and proof](integration-ledger-closed.md#pil-78).
+
+<a id="pil-79"></a>
+PIL-79 is Closed. [Current closure and proof](integration-ledger-closed.md#pil-79).
+
+<a id="pil-80"></a>
+PIL-80 is Closed. [Current closure and proof](integration-ledger-closed.md#pil-80).
+
+<a id="pil-88"></a>
+PIL-88 is Closed. [Current closure and proof](integration-ledger-closed.md#pil-88).
+
+<a id="pil-62"></a>
+PIL-62 is Closed. [Current closure and evidence](integration-ledger-closed.md#pil-62).
+
+<a id="pil-91"></a>
+PIL-91 is Closed. [Current closure and evidence](integration-ledger-closed.md#pil-91).

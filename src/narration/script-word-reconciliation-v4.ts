@@ -3,6 +3,7 @@
  * nor writes audio, recognition, caption artifacts or pronunciation history. */
 import { numericSpeechRecovery } from "../shared/numeric-speech-issues.js";
 import { NUMERIC_SPEECH_POLICY, parseNumericSpeech } from "../shared/numeric-speech.js";
+import { projectMeasuredNumericText } from "../shared/measured-numeric-text.js";
 import type { ScriptSpeechTimingInput, ReconcileScriptSpeechTimingResult } from "./script-word-reconciliation.js";
 import { reconcileScriptSpeechTimingV3 } from "./script-word-reconciliation-v3.js";
 import { resolveNumericReferenceAuthority } from "../timeline/numeric-reference-authority.js";
@@ -15,7 +16,8 @@ function reviewedExpectation(input: ScriptSpeechTimingInput, segmentId: string, 
   const source = input.approvedSegments.find(segment => segment.segmentId === segmentId);
   if (!spoken || !source || !measured || spoken.inputAudioHash !== measured.inputAudioHash
     || spoken.plan.segmentId !== segmentId || spoken.plan.displayText !== source.text) return;
-  const mapping = spoken.plan.sourceMap.find(row => row.expressionId === expressionId && row.selectionReason === "reviewed");
+  const mapping = spoken.plan.sourceMap.find(row => row.expressionId === expressionId
+    && (row.selectionReason === "reviewed" || row.selectionReason === "grouped"));
   if (mapping) return { mapping, measured, source };
 }
 
@@ -37,9 +39,9 @@ function describeReviewedMismatch(input: ScriptSpeechTimingInput, issue: Numeric
     || words[0].word.startSeconds !== issue.startSeconds || words.at(-1)?.word.endSeconds !== issue.endSeconds
     || issue.endSeconds <= issue.startSeconds) return diagnostic;
   return { ...diagnostic, conflict: {
-    approvedRange: { characterStart: expression.range.start, characterEnd: expression.range.end,
+    approvedRange: { characterStart: issue.range.start, characterEnd: issue.range.end,
       tokenStart: expression.tokenRange.start, tokenEnd: expression.tokenRange.end },
-    approvedText: expression.text, observedText: words.map(row => row.word.text).join(" "),
+    approvedText: issue.expression, observedText: words.map(row => row.word.text).join(" "),
     startSeconds: issue.startSeconds, endSeconds: issue.endSeconds,
     sourceWordIds: issue.sourceWordIds, sourcePhraseIds: issue.sourcePhraseIds,
     beforeAnchors: [], afterAnchors: [], reason: issue.message,
@@ -51,6 +53,9 @@ export function reconcileScriptSpeechTimingV4(input: ScriptSpeechTimingInput, op
   readonly lookPastNumericEquivalences: boolean;
   readonly combineNearbyConflicts: boolean;
   readonly inferSentenceBreaks?: boolean;
+  readonly removeSentenceEdgeExtraWords?: boolean;
+  readonly joinGroupedHyphens?: boolean;
+  readonly windowed?: boolean;
 }): ReconcileScriptSpeechTimingResult {
   const numericInterpretations = Object.fromEntries(input.approvedSegments.map(segment => {
     const expressions = parseNumericSpeech(segment.text, { policy: NUMERIC_SPEECH_POLICY, sourceId: segment.segmentId }).expressions;
@@ -62,15 +67,21 @@ export function reconcileScriptSpeechTimingV4(input: ScriptSpeechTimingInput, op
   }));
   const reviewedMappings = Object.fromEntries(input.approvedSegments.flatMap(source => {
     const saved = input.numericSpeech?.audioPlans?.[source.segmentId];
-    if (saved?.schemaVersion !== 2) return [];
+    if (!saved || saved.schemaVersion < 2) return [];
     const measured = input.timing.segments.find(segment => segment.segmentId === source.segmentId);
     if (!measured || !validateNumericAudioSpeechPlan(saved, { scriptApproval: saved.plan.scriptApproval },
       { segmentId: source.segmentId, text: source.text, providerId: saved.providerMetadata?.id, providerMetadata: saved.providerMetadata },
       measured.inputAudioHash)) return [];
-    return [[source.segmentId, saved.plan.sourceMap.filter(mapping => mapping.selectionReason === "reviewed")]];
+    return [[source.segmentId, saved.plan.sourceMap.filter(mapping => mapping.selectionReason === "reviewed" || mapping.selectionReason === "grouped")]];
   }));
-  const result = reconcileScriptSpeechTimingV3(input, { ...options, numericPolicy: NUMERIC_SPEECH_POLICY, numericInterpretations, reviewedMappings });
+  const groupedProjections = new Map(input.timing.segments.flatMap(segment => {
+    if (!options.joinGroupedHyphens || !reviewedMappings[segment.segmentId]?.some(mapping => mapping.selectionReason === "grouped")) return [];
+    const projection = projectMeasuredNumericText(segment.phrases, true);
+    return projection.joinedHyphenPhraseIds.length ? [[segment.segmentId, projection] as const] : [];
+  }));
+  const result = reconcileScriptSpeechTimingV3(input, { ...options, numericPolicy: NUMERIC_SPEECH_POLICY, numericInterpretations, reviewedMappings, groupedProjections });
   if (result.status === "blocked") return { ...result, issues: result.issues.map(issue => {
+    if (issue.partitionFailure) return issue;
     const source = input.approvedSegments.find(s => s.segmentId === issue.segmentId);
     const conflict = issue.conflict;
     if (!source || !conflict) return issue;
@@ -84,15 +95,19 @@ export function reconcileScriptSpeechTimingV4(input: ScriptSpeechTimingInput, op
     const reviewed = reviewedExpectation(input, source.segmentId, expression.expressionId);
     const code = reviewed ? "numeric-semantic-conflict" as const : expression.status === "unsupported" ? "numeric-expression-unsupported" as const
       : expression.status === "choice-required" ? "numeric-pronunciation-required" as const : "numeric-semantic-conflict" as const;
-    return { ...issue, code, expression: expression.text, expressionId: expression.expressionId, range: expression.range,
+    const range = reviewed?.mapping.displayRange ?? expression.range;
+    return { ...issue, code, expression: source.text.slice(range.start, range.end), expressionId: expression.expressionId, range,
       ...(reviewed ? { expectedSpokenText: reviewed.mapping.spokenText } : {}),
       sourceWordIds: conflict.sourceWordIds, sourcePhraseIds: conflict.sourcePhraseIds,
       ...(conflict.startSeconds === undefined ? {} : { startSeconds: conflict.startSeconds }),
       ...(conflict.endSeconds === undefined ? {} : { endSeconds: conflict.endSeconds }), remediation: numericSpeechRecovery(code) };
   }) };
-  const proof = result.timing.reconciliation;
-  if (proof?.schemaVersion !== 2 || !result.effectiveSegments) return { status: "blocked", issues: [{
+  const anchoredProof = result.timing.reconciliation;
+  if (anchoredProof?.schemaVersion !== 2 || !result.effectiveSegments) return { status: "blocked", issues: [{
     message: "Numeric correction requires complete original word support; refresh source captions from current measured alignment." }] };
+  const proof = groupedProjections.size
+    ? { ...anchoredProof, policy: { ...anchoredProof.policy, groupedHyphenSupport: "original-phrase-v1" as const } }
+    : anchoredProof;
   const reference = resolveNumericReferenceAuthority({
     narration: { segments: input.timing.segments.map(s => ({ segmentId: s.segmentId,
       text: input.approvedSegments.find(a => a.segmentId === s.segmentId)!.text,

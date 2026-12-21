@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { afterEach, expect, it, vi } from "vitest";
 import { App } from "../../src/frontend/App.js";
 import { createShellApiClient, type ShellApiClient } from "../../src/frontend/api-client.js";
-import { shellStageIds, type ShellDashboardDto, type ShellProjectDiscoveryDto } from "../../src/shared/index.js";
+import { shellStageIds, type ShellDashboardDto, type ShellProjectDiscoveryDto, type ShellProjectWorkspaceDto } from "../../src/shared/index.js";
 
 afterEach(cleanup);
 function dashboard(id: string, stage: typeof shellStageIds[number] = "script"): ShellDashboardDto {
@@ -14,9 +14,14 @@ function dashboard(id: string, stage: typeof shellStageIds[number] = "script"): 
 function discovery(...ids: string[]): ShellProjectDiscoveryDto {
   return { projects: ids.map(id => { const { stages, lastValidStage, ...metadata } = dashboard(id).project; return { ...metadata, workflowStatus: "pending" }; }), invalidProjects: [] };
 }
+function workspace(projectId: string): ShellProjectWorkspaceDto {
+  const { title, updatedAt } = dashboard(projectId).project;
+  return { projectId, title, updatedAt, workflowStatus: "pending" };
+}
 function client(overrides: Partial<ShellApiClient> = {}) {
   return { ...createShellApiClient(), discoverProjects: vi.fn(async () => discovery("A", "B")),
     listProjects: vi.fn(async () => { throw new Error("Expensive list must not run"); }),
+    readProjectWorkspace: vi.fn(async (id: string) => workspace(id)),
     openProject: vi.fn(async (id: string) => dashboard(id)),
     readActiveArtifacts: vi.fn(async () => ({ artifacts: [], approvals: [], handoffs: [] })), ...overrides };
 }
@@ -28,8 +33,10 @@ function deferred<T>() {
 }
 async function settle(run: () => void) { await act(async () => { run(); }); }
 async function create() {
-  fireEvent.change(screen.getByLabelText("Project topic or recent-news query"), { target: { value: "C" } });
-  fireEvent.click(screen.getByRole("button", { name: "Create project" }));
+  await act(async () => {
+    fireEvent.change(screen.getByLabelText("Project topic or recent-news query"), { target: { value: "C" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create project" }));
+  });
 }
 
 it("loads pending metadata without readiness fan-out and opens at the authoritative stage", async () => {
@@ -39,32 +46,37 @@ it("loads pending metadata without readiness fan-out and opens at the authoritat
   expect(a.queryByText(/Current step|steps complete/)).toBeNull();
   expect(a.queryByRole("progressbar")).toBeNull();
   expect(api.openProject).not.toHaveBeenCalled(); expect(api.listProjects).not.toHaveBeenCalled();
+  expect(api.readProjectWorkspace).not.toHaveBeenCalled();
   await open("A");
   await screen.findByRole("tab", { name: /Script/, selected: true });
-  expect(api.openProject).toHaveBeenCalledWith("A");
+  expect(api.readProjectWorkspace).toHaveBeenCalledWith("A", { signal: expect.any(AbortSignal) });
+  expect(api.openProject).toHaveBeenCalledWith("A", { signal: expect.any(AbortSignal) });
 });
 
 it.each(["success", "failure"])("a late A %s cannot replace B or clear its pending slot", async outcome => {
-  const a = deferred<ShellDashboardDto>(), b = deferred<ShellDashboardDto>();
-  const api = client({ openProject: vi.fn(id => id === "A" ? a.promise : b.promise) });
+  const a = deferred<ShellProjectWorkspaceDto>(), b = deferred<ShellProjectWorkspaceDto>();
+  const api = client({
+    readProjectWorkspace: id => id === "A" ? a.promise : b.promise,
+    openProject: async id => dashboard(id, "storyboard")
+  });
   render(<App apiClient={api} />); await open("A"); await open("B");
   if (outcome === "failure") {
     await settle(() => a.reject(new Error("Obsolete A failure")));
     expect(within(screen.getByRole("article", { name: "B" })).getByRole("button", { name: /Opening/ }).hasAttribute("disabled")).toBe(true);
   }
-  await settle(() => b.resolve(dashboard("B", "storyboard")));
+  await settle(() => b.resolve(workspace("B")));
   await screen.findByRole("heading", { name: "B" });
-  if (outcome === "success") await settle(() => a.resolve(dashboard("A")));
+  if (outcome === "success") await settle(() => a.resolve(workspace("A")));
   expect(screen.getByRole("heading", { name: "B" })).toBeTruthy();
   expect(screen.getByRole("tab", { name: /Storyboard/, selected: true })).toBeTruthy();
   expect(screen.queryByText("Obsolete A failure")).toBeNull();
 });
 
 it.each(["success", "failure"])("returning to browser cancels pending open %s", async outcome => {
-  const a = deferred<ShellDashboardDto>();
-  render(<App apiClient={client({ openProject: () => a.promise })} />);
+  const a = deferred<ShellProjectWorkspaceDto>();
+  render(<App apiClient={client({ readProjectWorkspace: () => a.promise })} />);
   await open("A"); fireEvent.click(screen.getByRole("button", { name: "Projects" }));
-  await settle(() => outcome === "success" ? a.resolve(dashboard("A")) : a.reject(new Error("Obsolete failure")));
+  await settle(() => outcome === "success" ? a.resolve(workspace("A")) : a.reject(new Error("Obsolete failure")));
   expect(screen.getByRole("heading", { name: "Projects" })).toBeTruthy();
   expect(screen.queryByRole("tab")).toBeNull();
   expect(screen.queryByText("Obsolete failure")).toBeNull();
@@ -76,7 +88,10 @@ it.each(["create", "open"])("late creation during %s phase updates its card with
     openProject: id => id === "C" ? opened.promise : Promise.resolve(dashboard(id)) });
   render(<App apiClient={api} />); await screen.findByRole("article", { name: "A" });
   await create();
-  if (delay === "open") await settle(() => created.resolve({ project: dashboard("C").project }));
+  if (delay === "open") {
+    await settle(() => created.resolve({ project: dashboard("C").project }));
+    fireEvent.click(screen.getByRole("button", { name: "Projects" }));
+  }
   await open("B"); await screen.findByRole("heading", { name: "B" });
   await settle(() => { created.resolve({ project: dashboard("C").project }); opened.resolve(dashboard("C")); });
   expect(screen.getByRole("heading", { name: "B" })).toBeTruthy();
@@ -88,13 +103,15 @@ it("refreshes metadata without regressing authoritative progress and retains cre
   const api = client({ createProject: async () => ({ project: dashboard("C").project }),
     openProject: async id => { if (id === "C") throw new Error("Created but open failed"); return dashboard(id); } });
   render(<App apiClient={api} />); await open("A");
-  await screen.findByRole("heading", { name: "A" });
+  await screen.findByRole("tab", { name: /Script/, selected: true });
   fireEvent.click(screen.getByRole("button", { name: "Projects" }));
   fireEvent.click(screen.getByRole("button", { name: "Refresh projects" }));
   await waitFor(() => expect(api.discoverProjects).toHaveBeenCalledTimes(2));
   const card = within(screen.getByRole("article", { name: "A" }));
   expect(card.getByRole("button", { name: "Resume Script" })).toBeTruthy();
   await create();
+  expect((await screen.findByRole("alert", { name: /Workflow readiness/ })).textContent).toContain("Created but open failed");
+  fireEvent.click(screen.getByRole("button", { name: "Projects" }));
   await screen.findByRole("article", { name: "C" });
   expect(screen.getByRole("heading", { name: "Projects" })).toBeTruthy();
 });
@@ -116,7 +133,7 @@ it("late metadata cannot overwrite a newer dashboard, but a fresh refresh update
   render(<App apiClient={client({ discoverProjects: read })} />);
   await screen.findByRole("article", { name: "A" });
   fireEvent.click(screen.getByRole("button", { name: "Refresh projects" }));
-  await open("A"); await screen.findByRole("heading", { name: "A" });
+  await open("A"); await screen.findByRole("tab", { name: /Script/, selected: true });
   fireEvent.click(screen.getByRole("button", { name: "Projects" }));
   await settle(() => listed.resolve({ ...discovery("A", "B"), projects: discovery("A", "B").projects.map(p => ({ ...p, title: "obsolete " + p.projectId })) }));
   expect(screen.getByRole("article", { name: "A" })).toBeTruthy();
@@ -126,21 +143,29 @@ it("late metadata cannot overwrite a newer dashboard, but a fresh refresh update
 });
 
 it.each(["create", "created-open"])("an obsolete %s failure cannot clear a newer open", async delay => {
-  const created = deferred<{ project: ShellDashboardDto["project"] }>(), c = deferred<ShellDashboardDto>(), b = deferred<ShellDashboardDto>();
-  render(<App apiClient={client({ createProject: () => created.promise, openProject: id => id === "C" ? c.promise : b.promise })} />);
+  const created = deferred<{ project: ShellDashboardDto["project"] }>(), c = deferred<ShellDashboardDto>(), b = deferred<ShellProjectWorkspaceDto>();
+  render(<App apiClient={client({
+    createProject: () => created.promise,
+    readProjectWorkspace: () => b.promise,
+    openProject: id => id === "C" ? c.promise : Promise.resolve(dashboard(id))
+  })} />);
   await screen.findByRole("article", { name: "A" }); await create();
-  if (delay === "created-open") await settle(() => created.resolve({ project: dashboard("C").project }));
+  if (delay === "created-open") {
+    await settle(() => created.resolve({ project: dashboard("C").project }));
+    fireEvent.click(screen.getByRole("button", { name: "Projects" }));
+  }
   await open("B");
   await settle(() => delay === "create" ? created.reject(new Error("Obsolete creation failure")) : c.reject(new Error("Obsolete created open failure")));
   expect(within(screen.getByRole("article", { name: "B" })).getByRole("button", { name: /Opening/ }).hasAttribute("disabled")).toBe(true);
   expect(screen.queryByRole("alert")).toBeNull();
-  await settle(() => b.resolve(dashboard("B"))); await screen.findByRole("heading", { name: "B" });
+  await settle(() => b.resolve(workspace("B"))); await screen.findByRole("heading", { name: "B" });
 });
 
 it("reopening the same project ignores its previous open response", async () => {
   const first = deferred<ShellDashboardDto>();
   const read = vi.fn().mockImplementationOnce(() => first.promise).mockResolvedValueOnce(dashboard("A", "storyboard"));
   render(<App apiClient={client({ openProject: read })} />); await open("A");
+  await screen.findByRole("heading", { name: "A", level: 1 });
   fireEvent.click(screen.getByRole("button", { name: "Projects" })); await open("A");
   await screen.findByRole("tab", { name: /Storyboard/, selected: true });
   await settle(() => first.resolve(dashboard("A", "script")));
@@ -149,7 +174,9 @@ it("reopening the same project ignores its previous open response", async () => 
 
 it("keeps a failed card local and retryable while another project stays usable", async () => {
   let failed = true;
-  const api = client({ openProject: vi.fn(async id => { if (id === "A" && failed) throw new Error("A unavailable"); return dashboard(id); }) });
+  const api = client({
+    readProjectWorkspace: async id => { if (id === "A" && failed) throw new Error("A unavailable"); return workspace(id); }
+  });
   render(<App apiClient={api} />); await open("A");
   const a = within(await screen.findByRole("article", { name: "A" }));
   await waitFor(() => expect(a.getByRole("alert").textContent).toContain("A unavailable"));

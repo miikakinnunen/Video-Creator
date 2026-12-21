@@ -36,52 +36,87 @@ The system SHALL load the Vite/React app into a professionally structured projec
 - **WHEN** the project browser has current authoritative workflow state for a loadable project
 - **THEN** its structured row or card identifies the project title, current or last valid workflow step, stage progress, last update, and one clearly labeled resume action without duplicating the project in separate control lists
 
-#### Scenario: Project selection opens last valid stage
+#### Scenario: Project selection opens before readiness completes
 
-- **WHEN** an operator selects a project with existing workflow state
-- **THEN** the app opens the project dashboard at the last valid stage reported by the backend
+- **WHEN** an operator selects a project with a valid manifest and its authoritative readiness read remains pending
+- **THEN** the app opens that project's workspace with title, stage navigation, and an accessible checking status while the read remains pending
+- **AND** the app presents no recommended or completed stage based only on manifest metadata
 
 #### Scenario: Project switching preserves explicit selection
 
 - **WHEN** an operator switches from one project to another
-- **THEN** the app reloads dashboard state for the newly selected project and no longer shows stale state from the previous project
+- **THEN** the app loads metadata and readiness for the newly selected project and clears visible state owned by the previous project
 
-Initial loading SHALL use lightweight manifest discovery without awaiting full domain workflow projection. Discovery-only cards SHALL explicitly show pending workflow status, title/update metadata and one Open project action, without fabricated stage labels or completed-stage counts. Card failures SHALL remain recoverable without hiding other projects. Opening SHALL obtain current authoritative dashboard/resume state. Automatic discovery SHALL NOT launch a full-workspace fan-out of expensive status reads. Project/request-generation guards SHALL prevent older results from overwriting newer authoritative state.
+Initial loading SHALL use lightweight manifest discovery without awaiting full domain workflow projection. Discovery-only cards SHALL explicitly show pending workflow status, title/update metadata and one Open project action, without fabricated stage labels or completed-stage counts. Card failures SHALL remain recoverable without hiding other projects. Automatic discovery SHALL NOT launch a full-workspace fan-out of expensive status reads. Project/request-generation guards SHALL prevent older results from overwriting newer authoritative state.
+
+The default shell SHALL use a typed project-entry read backed by validated workspace metadata. That read SHALL support opening the workspace without invoking or awaiting domain workflow projection. The shell SHALL request the canonical dashboard separately to obtain current authoritative readiness and its recommended stage. Until the required evidence is available, readiness-dependent actions SHALL remain unavailable. Independently readable stage content SHALL remain inspectable.
 
 #### Scenario: A delayed workflow does not hide discovered projects
+
 - **WHEN** one discovered project's workflow reader is deferred and another project has a valid manifest
 - **THEN** both cards become visible through initial discovery without invoking or awaiting either full workflow reader, with explicit pending status and usable Open project actions
 
-#### Scenario: Pending project opens at its authoritative stage
-- **WHEN** an operator opens a discovery-only card
-- **THEN** the existing open route recalculates current readiness and selects the backend-reported stage rather than a manifest-derived or browser-invented stage
+#### Scenario: Pending project resumes at its authoritative stage
 
-#### Scenario: A project status failure remains local
-- **WHEN** opening or refreshing one card fails
-- **THEN** that project exposes recoverable failure/retry state while other discovered projects remain visible and operable
+- **WHEN** an operator opens a discovery-only card, makes no explicit stage selection, and the current dashboard read succeeds
+- **THEN** the shell presents current readiness and selects the backend-reported stage
+
+#### Scenario: A stage remains inspectable while readiness is pending
+
+- **WHEN** the operator selects a stage before the canonical dashboard response arrives
+- **THEN** the shell shows independently available stage content and keeps actions without current prerequisite evidence unavailable
+- **AND** the canonical response updates workflow guidance while preserving the operator's selected stage and package-task context
+
+#### Scenario: A project entry failure remains local
+
+- **WHEN** the lightweight project-entry read fails or the manifest is missing or invalid
+- **THEN** that project exposes scoped recovery on the browser while other discovered projects remain visible and operable
 
 #### Scenario: Older responses cannot regress current progress
-- **WHEN** an older discovery or project-detail response arrives after a newer dashboard/mutation result or project switch
-- **THEN** project identity and request-generation checks preserve the newer authoritative progress and selected project, while a metadata refresh does not replace it with pending state
 
+- **WHEN** an older discovery, entry, or dashboard response arrives after a newer dashboard or mutation result or project switch
+- **THEN** project identity and request-generation checks preserve newer authoritative progress and explicit selection, and a metadata refresh does not replace authoritative progress with pending state
 
-Open/create success and failure responses SHALL respect navigation request ownership. Returning to the browser or starting newer navigation SHALL invalidate older navigation responses; stale responses SHALL NOT replace the selected dashboard, clear newer pending work or attach errors to another project. A late completed creation SHALL be reconciled into its project card without reclaiming navigation.
+Open/create success and failure responses SHALL respect navigation request ownership. Returning to the browser or starting newer navigation SHALL invalidate older navigation responses. Stale responses SHALL NOT replace the selected workspace, clear newer pending work or attach errors to another project. A late completed creation SHALL be reconciled into its project card without reclaiming navigation.
 
 #### Scenario: Later project opening owns navigation
-- **WHEN** opening A is followed by opening B, B succeeds, and A succeeds later
-- **THEN** B remains selected and A cannot replace its dashboard or package-task selection
+
+- **WHEN** opening A is followed by opening B, B succeeds, and an entry or readiness response for A arrives later
+- **THEN** B remains selected and A cannot replace its workspace, stage, or package-task selection
 
 #### Scenario: An obsolete failure cannot clear newer work
+
 - **WHEN** an older open/create request fails while newer navigation is pending or after returning to the browser
 - **THEN** it cannot clear the newer request's pending state or overwrite current error/navigation state
 
 #### Scenario: Late creation reconciles without navigating
+
 - **WHEN** a project creation finishes after the operator has started newer navigation
 - **THEN** the created project is retained in browser data without replacing the newer selected project
+
+The project-entry and background dashboard reads SHALL have abortable observation deadlines and checking feedback in their respective surfaces. The browser SHALL grant the initial background dashboard read and each retry of it 32 minutes from the start of that observation. After a background dashboard failure or expiry, the mounted workspace SHALL retain the current context and offer a fresh read of that project's dashboard.
+
+#### Scenario: Background readiness can finish after the former opening deadline
+
+- **WHEN** the current background dashboard read is still pending after 12 minutes and succeeds before its 32-minute deadline
+- **THEN** the browser keeps waiting while the workspace is usable and applies the authoritative result when it arrives
+
+#### Scenario: Background readiness stalls and can be retried
+
+- **WHEN** the background dashboard read reaches its browser deadline
+- **THEN** the shell aborts the observation, reports that the browser stopped waiting, and offers a read-only retry in the workspace
+- **AND** retry retains the open project and explicit stage selection, starts a new canonical dashboard read, and suppresses any late result from the expired read
+
+#### Scenario: Dashboard retry after creation reopens the existing project
+
+- **WHEN** project creation is confirmed and the subsequent dashboard read fails or expires
+- **THEN** the created project remains available and recovery reads the existing project dashboard by ID without resubmitting creation
 
 ### Requirement: Dashboard exposes workflow stage tabs
 
 The system SHALL provide an accessible ordered workflow navigator for Sources, Research Brief, Script, Storyboard, Narration/Subtitles, Render, and Outputs; it SHALL present these stages as numbered production steps, SHALL keep every stage inspectable, and SHALL present Outputs to operators as the Review & Publish deliverable-consumption step while preserving the existing `outputs` stage identifier. Render SHALL guide package handoff through publish review, while Outputs SHALL remain a distinct deliverable-consumption surface for technical, review, and publish candidates.
+
+The navigator SHALL distinguish tabs that own supported recovery work from tabs waiting on recovery elsewhere. It SHALL make that distinction available in visible text and to assistive technology. The collapsed selector SHALL show a workflow attention cue alongside the selected stage whenever supported recovery work exists.
 
 #### Scenario: Stage navigation uses backend state
 
@@ -118,13 +153,63 @@ The system SHALL provide an accessible ordered workflow navigator for Sources, R
 - **WHEN** the operator opens the Review & Publish step with a successful discovered render
 - **THEN** the app displays labeled technical-render, review-candidate, publish-candidate, stale-assessment, and decision history metadata, embeds the selected video and captions when available, and offers download and copy-project-relative-path actions without duplicating Render's mutation workflow
 
+#### Scenario: Script owns a blocker while Storyboard is selected
+
+- **WHEN** a blocking Script review flag is reported while the operator is inspecting Storyboard and that flag prevents the Storyboard approval
+- **THEN** Script shows “Review required,” Storyboard shows “Waiting for Script,” and Storyboard remains selected
+- **AND** the same waiting label appears on other editorial tabs whose approval is blocked by that flag
+
+#### Scenario: Several tabs own blockers
+
+- **WHEN** the current projection contains supported blockers owned by more than one stage
+- **THEN** the navigator identifies each distinct owner and each waiting stage identifies its relevant owners
+- **AND** a stage with both local work and external prerequisites communicates both
+
+#### Scenario: The selector is collapsed during active rendering
+
+- **WHEN** the workflow selector is collapsed and the current project has a supported blocker and an observed render attempt
+- **THEN** the selector shows the selected stage, a text attention cue for blocker ownership, and the independent render status
+- **AND** the disclosure and the tabs inside it remain operable from the keyboard when the selector is opened
+
+Ordinary stage entry and explicit stage refresh SHALL use bounded, abortable reads and report a delayed check, a failed read, or fresh evidence for the current stage selection. Retained evidence SHALL indicate when it may be stale while preserving existing prerequisites for actions that require current authority.
+
+#### Scenario: Slow stage evidence arrives within the observation budget
+
+- **WHEN** a stage read passes the delayed-feedback threshold and succeeds before its deadline
+- **THEN** the panel reports that it is still checking and then shows current evidence and restores the refresh control
+
+#### Scenario: Stage refresh stalls after the dashboard succeeds
+
+- **WHEN** an explicit refresh obtains a current dashboard but the stage read exceeds its browser deadline
+- **THEN** the shell applies the successful dashboard observation in its current context, keeps previously readable stage evidence visible with a freshness indication, and offers a read-only retry for the affected stage evidence
+
+#### Scenario: A stage selection supersedes a pending read
+
+- **WHEN** the operator changes the project, tab, or selected package task while a stage read is pending
+- **THEN** the shell aborts the obsolete stage scope and any late success, failure, or delayed message cannot alter the newer view or clear its pending state
+
+#### Scenario: A Storyboard resource stalls
+
+- **WHEN** one Storyboard evidence resource exceeds its observation budget while an independent sibling succeeds
+- **THEN** the successful evidence stays readable, the stalled resource has a recoverable read outcome, and loading settles
+
+Inspection-bearing Render and Review & Publish evidence reads, package-action readiness refreshes and terminal evidence refreshes SHALL grant a 30-minute 15-second browser observation. A full dashboard observation and its retry SHALL grant 32 minutes. The shell SHALL distinguish a domain result, a typed backend deadline and a browser deadline, retain readable evidence, and offer the existing read-only retry. Light project and stage reads, ordinary Narration stage reads, and output-only reads SHALL retain their independent limits.
+
+#### Scenario: Slow Render results reach the active view
+- **WHEN** a current inspection-bearing read remains pending past the former 315-second browser deadline and returns ready or typed blockers within the new budget
+- **THEN** the browser displays checking feedback while pending, applies the returned result, and keeps render launch gated by current readiness
+
+#### Scenario: Backend expiry is visible before browser expiry
+- **WHEN** an inspection-bearing request returns typed timeout evidence after reaching the backend budget
+- **THEN** the shell shows the backend inspection failure and read-only retry, and preserves independently available resources
+
 ### Requirement: Local backend exposes renderer routes
 
-The system SHALL provide local backend routes for aggregate render-stage state, render preflight, asynchronous render start, durable render status, render logs, and output discovery using typed request and response contracts.
+The system SHALL provide local backend routes for aggregate render-stage state, render preflight, asynchronous render start, durable render status, current-attempt observation, render logs, and output discovery using typed request and response contracts.
 
 #### Scenario: Render routes delegate to renderer service
 
-- **WHEN** the frontend requests aggregate render state or preflight, starts a render, reads render status, reads logs, or discovers outputs
+- **WHEN** the frontend requests aggregate render state or preflight, starts a render, reads render status or current-attempt observation, reads logs, or discovers outputs
 - **THEN** the backend delegates to the renderer service and returns typed success, warning, blocking issue, unavailable-subresource, or recovery responses without inspecting render file layout in the route handler
 
 #### Scenario: Missing renderer dependency returns unavailable response
@@ -173,7 +258,7 @@ The system SHALL expose a typed render-stage read model whose preflight, attempt
 #### Scenario: Start response supports polling
 
 - **WHEN** an operator starts a render whose preflight is ready
-- **THEN** the backend returns the durable queued attempt promptly and the frontend refreshes the render-stage model until the attempt reaches a terminal state
+- **THEN** the backend returns the durable queued attempt promptly and the frontend can observe that attempt with bounded, recoverable reads until it reaches a terminal state
 
 The aggregate render-stage read SHALL surface bounded preflight failure or busy state without discarding independently readable attempt/log/output evidence. Production-workflow resources required for package/readiness refresh SHALL also settle or return independently bounded typed failure so they cannot leave the frontend waiting indefinitely behind another aggregate.
 
@@ -673,10 +758,11 @@ The frontend SHALL track execution and successful report publication as distinct
 - **THEN** the UI identifies those specific missing prerequisites and submits no decision regardless of candidate classification
 
 ### Requirement: Render attempt presentation distinguishes progress from outcome
-The system SHALL derive labeled operator-facing render status from attempt lifecycle state and SHALL treat internal stages as live progress only while an attempt is non-terminal.
+
+The system SHALL derive labeled operator-facing render status from attempt lifecycle state and SHALL treat internal stages as live progress only while a verified non-terminal attempt is being tracked and current observation is available. During retry or paused tracking the shell SHALL label state and stage as last observed.
 
 #### Scenario: Active attempt shows current stage
-- **WHEN** an attempt is queued, preparing, rendering, inspecting, or promoting
+- **WHEN** current observation shows that an attempt is queued, preparing, rendering, inspecting, or promoting
 - **THEN** the Render tab labels the attempt as in progress and shows its current stage and attempt identity
 
 #### Scenario: Successful attempt shows completion
@@ -824,6 +910,8 @@ The system SHALL include frontend presentation and workflow tests for the projec
 ### Requirement: Shell workflow progression is projected from current domain evidence
 The local backend SHALL project the canonical ordered shell stages from current source approval, active editorial artifacts, editorial approvals, narration readiness, render workflow, output evidence, and relevant persisted failure or stale state. Authoritative project list, open, select, resume, and readiness responses SHALL use the same projection and SHALL NOT depend on raw manifest stage keys matching shell stage identifiers.
 
+Authoritative workflow readiness SHALL include a structured recovery destination for each supported blocker with an established owner. Each destination SHALL identify the owner stage and include a section when one is known. The shell SHALL preserve the distinction between domain readiness and recovery destinations.
+
 #### Scenario: Approved sources resume at editorial import
 - **WHEN** a project has a current source approval and no active editorial artifact bundle
 - **THEN** the shell reports Sources complete and resumes at Research Brief with guidance to generate and import the artifact bundle
@@ -854,6 +942,28 @@ The separate manifest-discovery response SHALL identify workflow status as pendi
 - **WHEN** a caller uses manifest discovery instead of the existing canonical project-list route
 - **THEN** discovery returns pending workflow state without full readiness reads, while canonical list/open/select/resume/readiness continue to agree on authoritative progression
 
+#### Scenario: Editorial flags identify their affected artifacts
+
+- **WHEN** an unresolved blocking editorial flag identifies its affected artifact
+- **THEN** readiness identifies that artifact’s review stage and review flags as the recovery destination
+- **AND** editorial readiness blocked by the same bundle approval gate carries the relevant flag destinations
+
+#### Scenario: Stale source approval has a Sources destination
+
+- **WHEN** current source readiness reports stale approval
+- **THEN** the Sources card and editorial cards blocked by stale source approval identify Sources approval as the destination
+- **AND** a later projection reporting current source approval clears that destination while retaining any remaining editorial work
+
+#### Scenario: Narration waits for an editorial approval
+
+- **WHEN** Narration & Subtitles reports a missing, stale, invalid, or superseded Script approval as a generation prerequisite, or a missing or stale Storyboard approval as a pacing prerequisite
+- **THEN** Narration readiness identifies the corresponding Script or Storyboard approval section
+
+#### Scenario: The owner is unknown
+
+- **WHEN** a readiness issue has no supported owner evidence or an older dashboard payload omits recovery destinations
+- **THEN** the shell presents its existing readiness and diagnostic guidance without inferring an owner
+
 ### Requirement: Workflow-changing mutations reconcile dashboard state
 The frontend SHALL reconcile the complete dashboard projection after a successful mutation that can change workflow progression, while preserving explicit inspection navigation except when the completed action advances the currently recommended stage.
 
@@ -882,6 +992,55 @@ Successful package mutations SHALL acknowledge their own authoritative result wi
 #### Scenario: Refresh failure differs from navigation supersession
 - **WHEN** a dependent refresh fails or becomes obsolete after navigation
 - **THEN** current-context failure shows retryable read guidance while superseded work produces no error against another context; neither is misreported as mutation failure
+
+For inline Script field saves, editorial approvals, and pending source capture, the shell SHALL identify the mutation while it runs and show its confirmed result independently of dashboard and stage reconciliation. It SHALL preserve the submitted draft on rejection. If the operation outcome is unknown, the shell SHALL offer read-only reconciliation before permitting a deliberate repeat of the action. The shell SHALL preserve readable evidence across failed reads and use current request and navigation ownership when applying feedback and refreshed evidence.
+
+#### Scenario: Repeated submission while an action is pending
+- **WHEN** an operator begins a covered action and attempts to submit it again before the mutation settles
+- **THEN** the shell shows the action name while it runs and issues only one mutation
+
+#### Scenario: Confirmed Script save precedes status reads
+- **WHEN** a Script field edit returns a recognized persisted result, including an accepted no-op, and dashboard or stage refresh is still pending
+- **THEN** the shell shows that the edit was saved alongside the refresh state
+
+#### Scenario: Editorial approval is acknowledged for the reviewed artifact
+- **WHEN** an editorial approval response confirms approval of the submitted artifact version and hash
+- **THEN** the shell acknowledges the approved stage before reconciliation completes and keeps the acknowledgment through automatic advancement for that approval
+- **AND** if the Storyboard response also contains a generated-image confirmation or attachment issue, the shell reports the issue alongside the saved approval and preserves its recovery guidance
+
+#### Scenario: Capture feedback reflects individual source outcomes
+- **WHEN** the pending source capture response returns the completed batch
+- **THEN** the shell acknowledges the batch outcome before dashboard or stage refresh, distinguishes empty, successful and issue-bearing results using the returned source outcomes, and keeps per-source recovery guidance for partial or failed entries
+
+#### Scenario: Capture result survives unavailable follow-up state
+- **WHEN** pending source capture completes but a subsequent source workflow read is unavailable
+- **THEN** the persisted capture result remains available to the shell independently of that read, and the shell shows that status could not be refreshed without describing capture as rejected
+
+#### Scenario: Confirmed result survives dashboard or stage refresh failure
+- **WHEN** either read fails after a covered action is confirmed
+- **THEN** the shell retains the action acknowledgment and any readable evidence, applies any independently successful read in its current context, and offers **Refresh status** with an indication that the affected evidence may be stale
+- **AND** selecting **Refresh status** issues only the necessary reads and updates the evidence if they succeed
+
+#### Scenario: An explicit rejection preserves the submitted Script draft
+- **WHEN** a structured domain response confirms that a Script edit was rejected
+- **THEN** the shell identifies the failed save, displays the relevant validation or recovery detail, and leaves the submitted draft available for correction
+
+#### Scenario: A lost write response requires reconciliation before resubmission
+- **WHEN** the shell cannot confirm whether a covered mutation completed
+- **THEN** it shows that the result is unknown, offers **Refresh status**, and prevents repeat submission until current evidence of the intended target can be reviewed
+- **AND** refresh checks the intended Script field and value, editorial approval identity, or pending source IDs as applicable, reports the observed state without attributing it to the original action, and preserves uncertainty when necessary evidence remains unavailable
+
+#### Scenario: Late results respect project and tab ownership
+- **WHEN** a covered action or its refresh settles after a project switch, explicit tab selection, or a superseding request
+- **THEN** stale feedback and evidence cannot replace the current context or move the operator away from their explicit selection, and unresolved recovery remains scoped to its original target
+
+Ordinary dashboard and stage reconciliation after a workflow mutation SHALL bound each observation and retain the established acknowledgment and retry semantics of the action.
+
+#### Scenario: Saved action has a stalled follow-up read
+
+- **WHEN** a covered save or capture completes and its ordinary dashboard or stage refresh reaches the observation deadline
+- **THEN** the shell keeps the confirmed outcome and any readable evidence, describes the affected read deadline, and offers the existing read-only status recovery
+- **AND** retry checks current evidence without replaying the mutation or moving the operator away from a newer explicit selection
 
 ### Requirement: Blocking artifact review flags are actionable in the shell
 The local shell SHALL expose stage-relevant artifact review flags and SHALL provide an explicit resolution operation that requires operator notes, delegates to the artifact service, and refreshes artifact version, readiness, approval state, and workflow progression.
@@ -1058,7 +1217,7 @@ The system SHALL lazily resolve the independent speech-edge provider through
 normal backend startup and existing timeline operations when strict aligned-gap
 verification requires refinement. Missing or invalid local model/runtime assets,
 unsafe evidence and storage failures SHALL have actionable existing-stage recovery
-and SHALL NOT silently fall back to unverified cuts or source regeneration. The default runtime SHALL expose read/confirm/revoke boundary review through the timeline service, typed command, HTTP routes/client and mounted Narration UI with source-bound bounded audio preview and no arbitrary filesystem access. Numeric pronunciation preparation SHALL use the shared speech service and return typed actual-expression/segment recovery distinct from runtime setup, semantic mismatch and evaluated unsafe cuts. The existing Narration workflow SHALL expose pronunciation review without requiring script rewrites for supported digit-only numbers. Typed recovery and choice freshness SHALL survive normal startup, command/HTTP/client, persistence, stage/next-action, package/render readiness and reload. Saved review authority SHALL integrate with existing worker-safe read-only inspection without inference, implicit recovery or review writes; renderer/worker/workflow readiness SHALL retain the 60-second inspection budget, five-second discovery cap, cancellation/admission cleanup, two fresh validation passes/final barriers and independent launch checks. These read limits SHALL NOT implicitly shorten explicit acoustic-generation, preview, render or output-inspection execution policies.
+and SHALL NOT silently fall back to unverified cuts or source regeneration. The default runtime SHALL expose read/confirm/revoke boundary review through the timeline service, typed command, HTTP routes/client and mounted Narration UI with source-bound bounded audio preview and no arbitrary filesystem access. Numeric pronunciation preparation SHALL use the shared speech service and return typed actual-expression/segment recovery distinct from runtime setup, semantic mismatch and evaluated unsafe cuts. The existing Narration workflow SHALL expose pronunciation review without requiring script rewrites for supported digit-only numbers. Typed recovery and choice freshness SHALL survive normal startup, command/HTTP/client, persistence, stage/next-action, package/render readiness and reload. Saved review authority SHALL integrate with existing worker-safe read-only inspection without inference, implicit recovery or review writes; renderer/worker/workflow readiness SHALL use the shared default 30-minute inspection budget and retain the five-second discovery cap, cancellation/admission cleanup, two fresh validation passes/final barriers and independent launch checks. These read limits SHALL NOT implicitly shorten explicit acoustic-generation, preview, render or output-inspection execution policies.
 
 #### Scenario: Refinement needs an unavailable local model
 - **WHEN** current inputs require acoustic refinement but the pinned model/runtime is unavailable or fails identity validation
@@ -1119,7 +1278,7 @@ and SHALL NOT silently fall back to unverified cuts or source regeneration. The 
 - **THEN** the UI acknowledges the exact saved review, requests explicit regeneration and a current successor package as appropriate, and preserves the old output/package bytes without enabling rendering from save success alone
 
 ### Requirement: Numeric speech operations are reachable through the normal application
-The system SHALL construct/inject the shared speech service at default startup and expose read/set/revoke pronunciation operations plus bounded existing-audio preview through public commands and typed HTTP/client contracts. Mutations SHALL require expected revision, exact expression/source binding and validated new-synthesis or existing-audio mode. Normal startup, existing public commands and typed HTTP/client operations SHALL support both rejected-phrase decision variants and return updated availability and recovery. Missing dependencies and stale requests SHALL return actionable typed results without pretending to save. Preview SHALL accept server-owned expression identity/binding rather than arbitrary paths/times.
+The system SHALL construct/inject the shared speech service at default startup and expose read/set/revoke pronunciation operations plus bounded existing-audio preview through public commands and typed HTTP/client contracts. Mutations SHALL require expected revision, exact expression/source binding and validated new-synthesis or existing-audio mode. Normal startup, existing public commands and typed HTTP/client operations SHALL support both rejected-phrase decision variants and return updated availability and recovery. Default startup, public commands and typed HTTP/client operations SHALL also expose grouped new-synthesis review and a revision-checked atomic save for multiple reviewed occurrences. Successful saves SHALL return authoritative updated review state independently of the follow-up workflow read. Missing dependencies and stale requests SHALL return actionable typed results without pretending to save. Preview SHALL accept server-owned expression identity/binding rather than arbitrary paths/times.
 
 #### Scenario: End-to-end pronunciation operation
 - **WHEN** an operator reads, saves or revokes a reading through the Narration UI or a scriptable caller
@@ -1169,6 +1328,20 @@ The system SHALL display numeric source text alongside selected spoken wording a
 - **THEN** the workflow identifies the affected phrase, shows approved, expected and available observed text, and offers the current bounded original audio when supported
 - **AND** it reports the specific recognition or timing failure and directs timing, audio or editorial recovery as appropriate
 
+#### Scenario: Review and save the rejected phrases in one visit
+- **WHEN** Narration presents two or more eligible rejected phrases
+- **THEN** the operator can open each phrase in context, accept a validated grouping suggestion or adjust its boundaries, preview the wording and save the confirmed set in Narration
+- **AND** no editorial approval is required between items, saved status survives reload, and existing current Research Brief, Script and Storyboard approvals stay current
+
+#### Scenario: Finish reviews before one necessary approval pass
+- **WHEN** a project contains both recoverable pronunciation items and phrases requiring actual editorial wording edits
+- **THEN** Narration exposes all recoverable items, links the others to existing editorial editing, and keeps review and save available while the updated active script waits for approval
+- **AND** the operator can finish the required edits and reviews without intermediate approvals, approve each actually affected editorial stage once for the resulting version, and return to Narration with unaffected prior and newly saved decisions still resolved
+
+#### Scenario: Report a saved batch when workflow refresh is unavailable
+- **WHEN** the batch commits but the follow-up workflow read fails or times out
+- **THEN** the panel acknowledges the save, preserves unsubmitted drafts, and provides read-only recovery of current readiness without replaying the mutation
+
 ### Requirement: Typed manifest discovery is reachable from initial browser loading
 The default backend SHALL expose `GET /api/projects/discovery` backed by workspace manifest discovery, returning a distinct typed discovery DTO with project identity, title/update metadata, pending workflow state and guided discovery issues. The typed API client and initial frontend load SHALL use it. Existing `GET /api/projects` SHALL retain its authoritative summary contract. Discovery SHALL NOT invoke narration, timeline, render or other domain readiness/projection services.
 
@@ -1208,3 +1381,112 @@ The default local shell SHALL expose a typed project-local generated-result impo
 #### Scenario: Continue an existing manual workflow
 - **WHEN** the operator imports pasted editorial JSON or uses manual image attachment, replacement or framing
 - **THEN** those existing controls work under their existing authority, and late responses from another project or result do not change the current context
+
+### Requirement: The project shell tracks a known render attempt across workflow tabs
+
+The shell SHALL own one active observation for a known render attempt in the selected project and bind observations to project and attempt identity. It SHALL use a typed current-attempt read with an abortable deadline, finite automatic retries with backoff and an explicit paused state. The Render row SHALL distinguish attempt status from a workflow recommendation and provide accessible tracking feedback across workflow tabs.
+
+#### Scenario: An active attempt survives tab navigation
+
+- **WHEN** an authoritative Start result or Render read identifies a queued or executing attempt and the operator switches to another tab in the same project
+- **THEN** the shell continues the same bounded observation and the navigator identifies the active attempt independently of the recommended step
+- **AND** a recommended Render step without observed active work does not claim that an encoder is running
+
+#### Scenario: Rejected and stalled reads preserve the last successful observation
+
+- **WHEN** the current-attempt read rejects, expires, or returns unavailable or invalid evidence
+- **THEN** the shell shows the last observed status and check time with tracking recovery feedback, retries under a finite policy and pauses when that policy is exhausted
+- **AND** a stalled read is aborted at its deadline and a late result cannot overwrite more recent evidence
+
+#### Scenario: Resume observes the same attempt
+
+- **WHEN** the operator chooses Resume render tracking after automatic retries are exhausted
+- **THEN** the shell starts a fresh read-only observation cycle for that attempt and can show its eventual successful, failed or interrupted result
+- **AND** it does not send a Start request or enable Start based on missing or stale attempt or package authority
+
+#### Scenario: Obsolete evidence cannot update the selected project or the wrong attempt
+
+- **WHEN** the operator switches projects, exits to the browser or a newer current attempt supersedes the tracked attempt
+- **THEN** timers and in-flight reads for the superseded observer are canceled and late results cannot alter the current tracker, view, or launch eligibility
+- **AND** a different attempt's result is never published as the terminal result of the formerly tracked attempt
+
+### Requirement: A terminal render observation reconciles workflow and visible evidence separately
+
+On an authoritative terminal observation, the shell SHALL stop progress polling for that attempt, publish its terminal status and reconcile the canonical dashboard and relevant visible Render or Review & Publish resources with independently owned read outcomes. It SHALL preserve explicit stage navigation and any still-discoverable selected historical output. Reconciliation SHALL preserve the existing package and exact-output quality authority checks.
+
+#### Scenario: Review & Publish updates when the render succeeds
+
+- **WHEN** a render finishes while the operator is on Review & Publish
+- **THEN** the dashboard and visible output evidence refresh without navigation, and a discovered output becomes available in the view
+- **AND** an explicitly selected historical output remains selected while it remains discoverable
+
+#### Scenario: A terminal render and a failed follow-up read are distinct
+
+- **WHEN** a render reaches a terminal status and a follow-up dashboard, readiness or output read fails or stalls
+- **THEN** the verified terminal status and readable previous evidence remain visible, successful independent reads can update their resources, and failed resources offer a read-only retry
+- **AND** a failed or interrupted render preserves previous successful outputs and receives no newly inferred output or publication approval
+
+#### Scenario: A late refresh preserves newer navigation and evidence
+
+- **WHEN** the operator changes tabs, projects, package tasks or output selection while terminal reconciliation is pending, or a newer refresh supersedes a read
+- **THEN** the obsolete response cannot replace unrelated evidence, restore an old selection, or take control of navigation
+
+### Requirement: Blocked stage guidance opens the owning recovery section
+
+The shell SHALL offer an explicit recovery action from affected stage guidance for each distinct supported destination. Selecting an action SHALL open the owner tab, focus the referenced section when present, and fall back to the owner panel when the section is absent. Workflow refreshes SHALL update the indicators and links while preserving explicit inspection and the existing progression rules.
+
+#### Scenario: Keyboard activation opens Script review
+
+- **WHEN** an operator activates the Script recovery action from Storyboard using the keyboard
+- **THEN** the shell opens Script and focuses the review flags section once it is available
+- **AND** opening the destination performs only reads
+
+#### Scenario: The owner section is absent
+
+- **WHEN** a recovery action opens its owner tab but refreshed evidence omits the target section
+- **THEN** focus moves to the owner panel and the current stage guidance is available
+
+#### Scenario: Resolving a flag clears its ownership indicators
+
+- **WHEN** a subsequent authoritative refresh shows the final blocking Script flag has been resolved
+- **THEN** the shell clears the ownership and waiting indicators and links derived from that flag, including the collapsed cue if no supported blockers remain
+- **AND** the refresh preserves the operator’s current selection under the existing progression rules
+
+### Requirement: Ordinary read failures preserve their source
+
+The shell API client SHALL preserve HTTP status on non-success responses regardless of whether the response body decodes as JSON, and SHALL retain structured error details when available. The shell SHALL distinguish its own deadline, HTTP and network failures, invalid responses, typed backend inspection outcomes, and domain prerequisites. Scope cancellation SHALL suppress obsolete feedback.
+
+#### Scenario: A gateway returns a non-JSON 504
+
+- **WHEN** an ordinary workflow read receives an HTTP 504 with a non-JSON body
+- **THEN** the shell reports the gateway timeout with HTTP 504 and offers a read-only retry without showing the body as a JSON parsing error or a browser deadline
+
+#### Scenario: A structured inspection result has readable siblings
+
+- **WHEN** a response reports a backend inspection timeout or busy check alongside otherwise readable workflow resources
+- **THEN** the shell shows the affected check and its recovery guidance and preserves the readable resources
+
+#### Scenario: The backend reports an unmet prerequisite
+
+- **WHEN** the requested stage returns structured blocked workflow guidance
+- **THEN** the shell displays the prerequisite and its supported recovery as stage content
+
+#### Scenario: Network failure and invalid success have distinct feedback
+
+- **WHEN** a read fails before receiving an HTTP response or receives an invalid successful response
+- **THEN** the shell distinguishes the connection failure from the invalid response and restores a read-only retry
+
+### Requirement: Narration explains recovery for long-section caption blockers
+
+The Narration stage SHALL route long-section caption recovery through its existing timing, cached refresh and review actions. If the system cannot safely partition a section, the blocker SHALL identify the affected segment, provide a bounded excerpt or support interval when available, and explain the cause and available recovery. The stage SHALL distinguish this failure from missing or stale alignment and SHALL avoid asking the operator to split a segment through an unavailable control.
+
+#### Scenario: Refresh a long section with current verified alignment
+
+- **WHEN** verified audio and current alignment are available for a long section
+- **THEN** the operator can use **Refresh captions from existing alignment** in the regular Narration workflow and inspect the resulting publication state or a localized blocker
+
+#### Scenario: Report a partition failure without presenting the whole section
+
+- **WHEN** a long section lacks a verifiable boundary or exceeds the bounded window work allowance
+- **THEN** Narration presents a concise localized blocker and does not offer a wording confirmation solely for the partition failure
+- **AND** a genuine reviewable wording conflict retains its listening preview and existing confirmation and refresh behavior

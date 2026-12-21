@@ -1060,19 +1060,21 @@ Verification:
 - Task 6.5 reconfirms this subject-specific closure with the final 3,392-test/build gate, current default lifecycle/UI/configuration proof and preservation. [Current checklist](../openspec/changes/archive/2026-11-07-render-readiness-timeout/evidence/phase-2.md#task-65-verification-and-subject-specific-closure).
 
 <a id="pil-64"></a>
-
-
 ## PIL-64: Render inspection deadlines and local tools need actionable setup and cleanup
 
 Status: Closed
 Introduced by: `render-readiness-timeout` proposal integration audit
-Needed by: `render-readiness-timeout`
-Change record: [ICL-3](../openspec/changes/archive/2026-11-07-render-readiness-timeout/integration-ledger.md#icl-3)
+Needed by: `improve-render-readiness-verification`
+Change record: [ICL-2](../openspec/changes/improve-render-readiness-verification/integration-ledger.md#icl-2)
 Required closure:
+- Carry the effective finite budget through parent/worker startup. Preserve five-second tool discovery, terminate/reap on cancellation or expiry and retain admission through actual cleanup. Document the effective limits and existing tools/setup recovery.
+Verification:
+- [Task 1.3](../openspec/changes/improve-render-readiness-verification/evidence/phase-1.md#task-13) verifies setup recovery, worker and subprocess exit, ownership through cleanup and fresh retry.
+- Historical owner and prior obligation for this record: `render-readiness-timeout`. [ICL-3](../openspec/changes/archive/2026-11-07-render-readiness-timeout/integration-ledger.md#icl-3)
 - Bound tool-discovery processes without shortening render/output execution, terminate/reap on timeout/disconnect and surface named tool/disk/inspection recovery.
 - Document effective inspection budgets and existing pinned HyperFrames, managed/configured Chrome, FFmpeg/FFprobe and project-storage prerequisites in findable setup docs. No new credentials/provider/model/port are introduced. Tasks 2.3–2.5, 3.1 and 5.2–5.4 own closure.
 - Current policy is 60-second renderer/worker/workflow readiness with five-second discovery; original task/measurement history below retains its execution policy.
-Verification:
+- Historical verification under prior policy:
 - 2026-11-07 policy follow-up: all 362 readiness regressions and build pass, including pending at 30 seconds, ready at 45, timeout at 60, default worker/HTTP/resource budgets, cleanup/admission and independent launch checks. No fresh representative performance or full-repository gate is claimed. [Executed current policy](../openspec/changes/archive/2026-11-07-render-readiness-timeout/evidence/policy-60s.md).
 - Default discovery/worker/workflow cancellation and Linux process cleanup are verified, including actual HTTP abort, application SIGTERM/SIGINT, admission through parent settlement and unconfirmed-exit handling. Full Phase 1 gate passes 3,215 tests (eight opt-in skipped) and build. [Cleanup scenario map](../openspec/changes/archive/2026-11-07-render-readiness-timeout/evidence/phase-1.md#phase-gate), [discovery](../openspec/changes/archive/2026-11-07-render-readiness-timeout/evidence/phase-1.md#task-24), [default lifecycle](../openspec/changes/archive/2026-11-07-render-readiness-timeout/evidence/phase-1.md#task-31), [workflow cleanup](../openspec/changes/archive/2026-11-07-render-readiness-timeout/evidence/phase-1.md#task-32).
 - Task 5.2 documents effective 15-second inspection/five-second discovery limits, cleanup/busy/check-specific recovery, read-only retry, safe diagnostics and first-use pinned HyperFrames/Chrome/FFmpeg/FFprobe/storage setup in README and docs/render-package.md. Existing public tool/deadline/discovery/admission/diagnostic checks pass: 5 files / 53 tests (outside sandbox for child-output capture). [Documentation and subject-specific verification](../openspec/changes/archive/2026-11-07-render-readiness-timeout/evidence/phase-2.md#task-52).
@@ -1082,19 +1084,21 @@ Verification:
 - Task 6.5 reconfirms this subject-specific closure with the final 3,392-test/build gate, current default lifecycle/UI/configuration proof and preservation. [Current checklist](../openspec/changes/archive/2026-11-07-render-readiness-timeout/evidence/phase-2.md#task-65-verification-and-subject-specific-closure).
 
 <a id="pil-62"></a>
-
-
 ## PIL-62: Bounded render readiness must preserve current package authority
 
 Status: Closed
 Introduced by: `render-readiness-timeout` proposal integration audit
-Needed by: `render-readiness-timeout`
-Change record: [ICL-1](../openspec/changes/archive/2026-11-07-render-readiness-timeout/integration-ledger.md#icl-1)
+Needed by: `improve-render-readiness-verification`
+Change record: [ICL-1](../openspec/changes/improve-render-readiness-verification/integration-ledger.md#icl-1)
 Required closure:
+- Align direct preflight, its nested worker, and aggregate workflow at the default 30-minute readiness budget. Preserve partial resources, all current member/upstream/review/approval checks, and independent enqueue/pre-command authority.
+Verification:
+- [Subject-specific closure](../openspec/changes/improve-render-readiness-verification/evidence/phase-2.md#subject-specific-closure-audit). Verifies the 30-minute startup and route policy, partial blocked and successful ready HTTP evidence, both fresh passes, and independent enqueue and command authority.
+- Historical owner and prior obligation for this record: `render-readiness-timeout`. [ICL-1](../openspec/changes/archive/2026-11-07-render-readiness-timeout/integration-ledger.md#icl-1)
 - Wire default bounded package/approval/renderer inspections and partial render/workflow routes while retaining actual current bytes, upstream/document/activation/approval barriers and independent launch validation.
 - Prove named failures, per-project admission through actual cleanup and no completed-result cache; verify representative successful readiness under the current user-approved 60-second inspection/five-second discovery policy; original representative measurements remain under their historical 30-second policy, separately from UI and setup behavior.
-- Current policy is 60-second renderer/worker/workflow readiness with five-second discovery; original task/measurement history below retains its execution policy.
-Verification:
+- The prior policy was 60-second renderer/worker/workflow readiness with five-second discovery; original task/measurement history below retains its execution policy.
+- Historical verification under prior policy:
 - 2026-11-07 policy follow-up: all 362 readiness regressions and build pass, including pending at 30 seconds, ready at 45, timeout at 60, default worker/HTTP/resource budgets, cleanup/admission and independent launch checks. No fresh representative performance or full-repository gate is claimed. [Executed current policy](../openspec/changes/archive/2026-11-07-render-readiness-timeout/evidence/policy-60s.md).
 - Six fresh representative default HTTP/real-tool reads are ready with both passes/final barriers; medians 15.258 s with observer and 14.820 s without. Exact package/approval, overlap exclusion, disconnect/fresh retry/actual cleanup and full preservation pass. The user accepted ~15 s and explicitly approved 30 s inspections. [Current subject-specific runtime proof](../openspec/changes/archive/2026-11-07-render-readiness-timeout/evidence/phase-2.md#task-64-current-policy-runtime-acceptance).
 - Final gate: 431 files / 3,392 tests pass, eight opt-in skipped; `npm run build` passes. All 30 launch-freshness/32 canonical-placement cases, current byte/timing/numeric races, default startup/route/client/UI/configuration and cleanup checks pass. All 404 live/snapshot/copy files and 224 production sources match runtime proof. Whole-change surface/dependency/configuration audit and six-item checklist pass. [Executed final closure](../openspec/changes/archive/2026-11-07-render-readiness-timeout/evidence/phase-2.md#task-65-verification-and-subject-specific-closure).
@@ -1389,3 +1393,241 @@ Required closure:
 - Owner: Phase 1 task 2.2 and Phase 2 task 4.2.
 Verification:
 - Automatic and confirmed caption identities reach timeline and package freshness, preserve approved history and require independent cut evidence. [Automatic proof](../openspec/changes/recover-caption-sentence-boundaries/evidence/phase-1.md#task-22) · [Confirmed-break proof](../openspec/changes/recover-caption-sentence-boundaries/evidence/phase-2.md#confirmed-break-downstream-proof)
+
+<a id="pil-75"></a>
+
+## PIL-75: Current-attempt observation reaches the default shell
+
+Status: Closed
+Introduced by: `recover-render-tracking-across-tabs` proposal
+Needed by: `recover-render-tracking-across-tabs`
+Change record: [ICL-1](../openspec/changes/archive/2026-12-12-recover-render-tracking-across-tabs/integration-ledger.md#icl-1)
+Required closure:
+- Connect the durable current-attempt reader to the default renderer, typed route, abortable client and recoverable project observer. Preserve combined status compatibility and keep recurring observation independent of expensive reads and mutations.
+Verification:
+- Default HTTP and installed Chrome verified active and terminal status, cross-tab tracking, narrow keyboard resume and zero browser mutations. Earlier route and mounted evidence covers restart repair, steady-state isolation and cancellation. [Runtime proof and checklist](../openspec/changes/archive/2026-12-12-recover-render-tracking-across-tabs/evidence/phase-2.md#subject-specific-closure-checklist)
+
+<a id="pil-76"></a>
+
+## PIL-76: Terminal attempts reach the dashboard and visible output evidence
+
+Status: Closed
+Introduced by: `recover-render-tracking-across-tabs` proposal
+Needed by: `recover-render-tracking-across-tabs`
+Change record: [ICL-2](../openspec/changes/archive/2026-12-12-recover-render-tracking-across-tabs/integration-ledger.md#icl-2)
+Required closure:
+- Reconcile the canonical dashboard and selected render/output evidence independently on confirmed terminal status. Preserve navigation, historical output selection, prior readable evidence, and launch and quality authority.
+Verification:
+- Chrome retained Review & Publish through live terminal output discovery and playable media. Mounted and service regressions verified independent retries, prior evidence, exact historical selection, and package and publication authority. [Runtime proof and checklist](../openspec/changes/archive/2026-12-12-recover-render-tracking-across-tabs/evidence/phase-2.md#subject-specific-closure-checklist)
+
+<a id="pil-77"></a>
+
+## PIL-77: Structured blocker destinations reach the canonical workflow reads
+
+Status: Closed
+Introduced by: `show-workflow-blocker-owners` proposal
+Needed by: `show-workflow-blocker-owners`
+Change record: [ICL-1](../openspec/changes/archive/2026-12-12-show-workflow-blocker-owners/integration-ledger.md#icl-1)
+Required closure:
+- Expose supported blocker owners through canonical workflow readiness and dashboard reads under default startup. Preserve approval and resume semantics.
+Verification:
+- Default HTTP reads delivered flag, Sources, and Script approval destinations. The persisted pacing test verified Storyboard approval recovery, and projection and route tests preserved diagnostics, actionability, and resume authority. [Canonical readiness closure](../openspec/changes/archive/2026-12-12-show-workflow-blocker-owners/evidence/phase-1.md#canonical-readiness-closure).
+
+<a id="pil-78"></a>
+
+## PIL-78: Workflow blocker owners and recovery sections are reachable in the default shell
+
+Status: Closed
+Introduced by: `show-workflow-blocker-owners` proposal
+Needed by: `show-workflow-blocker-owners`
+Change record: [ICL-2](../openspec/changes/archive/2026-12-12-show-workflow-blocker-owners/integration-ledger.md#icl-2)
+Required closure:
+- Expose the owning tab and waiting state in workflow navigation and make the recovery section reachable through explicit, read-only navigation. Refresh guidance after resolution and retain render tracking and stage selection.
+Verification:
+- Default Chrome at 390 px verified keyboard recovery, section focus, cue removal and continuity of render tracking without browser mutations. Mounted tests verified focus fallback and cancellation, labels through refresh and resolution, and preservation of explicit selection. [Default shell recovery closure](../openspec/changes/archive/2026-12-12-show-workflow-blocker-owners/evidence/phase-1.md#default-shell-recovery-closure).
+
+<a id="pil-79"></a>
+
+## PIL-79: Pending source capture returns the persisted batch independently of follow-up reads
+
+Status: Closed
+Introduced by: `acknowledge-editorial-and-source-saves` proposal integration audit
+Needed by: `acknowledge-editorial-and-source-saves`
+Change record: [ICL-1](../openspec/changes/archive/2026-12-12-acknowledge-editorial-and-source-saves/integration-ledger.md#icl-1)
+Required closure:
+- Return pending capture's persisted batch and compatible workflow snapshot from the normal source route. Preserve the per-source outcomes and operator recovery if a later read fails.
+Verification:
+- The registered capture route and default-backend Chrome verification proved persisted results, inline recovery after a failed Sources read, and one POST across retries. [Runtime evidence](../openspec/changes/archive/2026-12-12-acknowledge-editorial-and-source-saves/evidence/phase-2.md#task-33) · [Closure audit](../openspec/changes/archive/2026-12-12-acknowledge-editorial-and-source-saves/evidence/phase-2.md#task-42)
+
+<a id="pil-80"></a>
+
+## PIL-80: Covered mutation outcomes reach shell feedback and read-only recovery
+
+Status: Closed
+Introduced by: `acknowledge-editorial-and-source-saves` proposal integration audit
+Needed by: `acknowledge-editorial-and-source-saves`
+Change record: [ICL-2](../openspec/changes/archive/2026-12-12-acknowledge-editorial-and-source-saves/integration-ledger.md#icl-2)
+Required closure:
+- Wire Script saves, editorial approvals and pending source capture to confirmed, rejected or unknown mutation feedback. Keep current dashboard and stage reconciliation reachable with a read-only retry under the shell's navigation and request guards.
+Verification:
+- Mounted and Chrome checks reached the three normal operator actions, exact-target readback, navigation ownership, and read-only recovery with one mutation. [Runtime evidence](../openspec/changes/archive/2026-12-12-acknowledge-editorial-and-source-saves/evidence/phase-2.md#task-41) · [Closure audit](../openspec/changes/archive/2026-12-12-acknowledge-editorial-and-source-saves/evidence/phase-2.md#task-42)
+
+<a id="pil-81"></a>
+
+## PIL-81: Ordinary workflow reads reach the shell with bounded observation and read-only recovery
+
+Status: Closed
+Introduced by: `bound-workflow-reads-and-preserve-timeout-context` proposal integration audit
+Needed by: `bound-workflow-reads-and-preserve-timeout-context`
+Change record: [ICL-1](../openspec/changes/archive/2026-12-13-bound-workflow-reads-and-preserve-timeout-context/integration-ledger.md#icl-1)
+Required closure:
+- Wire deadline, delayed status, abort, and read-only retry through default dashboard and stage entry points and ordinary post-action reads. Preserve applicable prior evidence, successful independent outcomes, and current navigation ownership.
+Verification:
+- [Stage dispatch, signal forwarding, and Storyboard partial reads verified](../openspec/changes/archive/2026-12-13-bound-workflow-reads-and-preserve-timeout-context/evidence/phase-1.md#task-13).
+- [Deadline boundary verified](../openspec/changes/archive/2026-12-13-bound-workflow-reads-and-preserve-timeout-context/evidence/phase-1.md#task-11).
+- [Mounted project opening and post-creation dashboard recovery verified](../openspec/changes/archive/2026-12-13-bound-workflow-reads-and-preserve-timeout-context/evidence/phase-2.md#task-21).
+- [Mounted stage entry, independent refresh, cancellation, and per-read retry verified](../openspec/changes/archive/2026-12-13-bound-workflow-reads-and-preserve-timeout-context/evidence/phase-2.md#task-22).
+- [Mounted post-action observation and targeted retry verified](../openspec/changes/archive/2026-12-13-bound-workflow-reads-and-preserve-timeout-context/evidence/phase-2.md#task-31).
+- [Default shell routes, browser deadlines, and read-only recovery verified](../openspec/changes/archive/2026-12-13-bound-workflow-reads-and-preserve-timeout-context/evidence/phase-2.md#task-33).
+
+<a id="pil-82"></a>
+
+## PIL-82: HTTP and backend inspection outcomes retain their meaning in ordinary workflow feedback
+
+Status: Closed
+Introduced by: `bound-workflow-reads-and-preserve-timeout-context` proposal integration audit
+Needed by: `bound-workflow-reads-and-preserve-timeout-context`
+Change record: [ICL-2](../openspec/changes/archive/2026-12-13-bound-workflow-reads-and-preserve-timeout-context/integration-ledger.md#icl-2)
+Required closure:
+- Carry non-JSON HTTP status and existing typed inspection outcomes through the default client to the affected feedback surface. Keep browser deadlines, server inspection, network failures, and domain prerequisites distinguishable, with current package and quality authority intact.
+Verification:
+- [Transport failure boundary verified](../openspec/changes/archive/2026-12-13-bound-workflow-reads-and-preserve-timeout-context/evidence/phase-1.md#task-12).
+- [Deadline boundary verified](../openspec/changes/archive/2026-12-13-bound-workflow-reads-and-preserve-timeout-context/evidence/phase-1.md#task-11).
+- [Mounted project opening and post-creation dashboard recovery verified](../openspec/changes/archive/2026-12-13-bound-workflow-reads-and-preserve-timeout-context/evidence/phase-2.md#task-21).
+- [Mounted stage diagnostics and retained evidence verified](../openspec/changes/archive/2026-12-13-bound-workflow-reads-and-preserve-timeout-context/evidence/phase-2.md#task-22).
+- [Mounted mutation feedback, deadline, and HTML gateway recovery verified](../openspec/changes/archive/2026-12-13-bound-workflow-reads-and-preserve-timeout-context/evidence/phase-2.md#task-31).
+- [Browser typed inspection feedback and specialist regression verification](../openspec/changes/archive/2026-12-13-bound-workflow-reads-and-preserve-timeout-context/evidence/phase-2.md#task-32).
+- [Default shell timeout context and recovery verified](../openspec/changes/archive/2026-12-13-bound-workflow-reads-and-preserve-timeout-context/evidence/phase-2.md#task-33).
+
+<a id="pil-83"></a>
+## PIL-83: Narration phrase reviews must survive compatible editorial approvals
+
+Status: Closed
+Introduced by: `review-narration-phrase-grouping` proposal
+Needed by: `review-narration-phrase-grouping`
+Change record: [ICL-1](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/integration-ledger.md#icl-1)
+Required closure:
+- Revalidate legacy and grouped new-synthesis reviews across approval and compatible source changes using exact occurrence proof. Keep historical records and existing-audio bindings intact and derive effective authority under the current approved script.
+Verification:
+- The default service graph reads exact pending preparation snapshots while the generation gate remains closed. [Task 2.1 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-1.md#task-21)
+- Atomic persistence is verified. [Task 2.2 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-1.md#task-22)
+- Occurrence continuity and effective approval binding are verified at the service boundary. [Task 2.3 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-1.md#task-23)
+- Public preparation reads and mutations are verified through default startup, with exact pending approval and remaining occurrences projected. [Task 3.1 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-2.md#task-31)
+- Grouped synthesis uses current approved authority and explicit regeneration. [Task 4.1 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-3.md#task-41)
+- Mounted verification confirms immutable history, retained compatible reviews and targeted changed/duplicate recovery after approvals and restart. [Task 5.1 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-3.md#task-51)
+
+<a id="pil-84"></a>
+## PIL-84: Batch phrase review must reach the default Narration workflow without interleaved approvals
+
+Status: Closed
+Introduced by: `review-narration-phrase-grouping` proposal
+Needed by: `review-narration-phrase-grouping`
+Change record: [ICL-2](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/integration-ledger.md#icl-2)
+Required closure:
+- Connect versioned batch review to public commands, real HTTP, the client, the mounted Narration panel and the linked editorial workflow. Preserve current editorial approvals for pronunciation-only changes and allow review while edits await a final approval pass.
+Verification:
+- The shared validator verifies bounded suggestions and exact wording. [Task 1.2 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-1.md#task-12)
+- Atomic service-level saves and retry recovery are verified. [Task 2.2 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-1.md#task-22)
+- Commands and typed HTTP/client return committed state independently of follow-up workflow reads. [Task 3.1 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-2.md#task-31)
+- Mounted grouping, keyboard confirmation, draft retention and read-only refresh recovery are verified. [Task 3.2 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-2.md#task-32)
+- Linked editing and a single pass over pending approvals preserve applicable prior decisions. [Task 3.3 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-2.md#task-33)
+- Mounted verification confirms one grouped batch with current approvals and a separate pending-review flow with two linked edits followed by one approval pass. [Task 5.1 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-3.md#task-51)
+
+<a id="pil-85"></a>
+## PIL-85: Confirmed groupings must reach approved synthesis, captions and timeline verification
+
+Status: Closed
+Introduced by: `review-narration-phrase-grouping` proposal
+Needed by: `review-narration-phrase-grouping`
+Change record: [ICL-3](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/integration-ledger.md#icl-3)
+Required closure:
+- Carry the same grouped decision through the exact current approved synthesis plan, verified audio, complete measured caption mapping and production acoustic reference. Preserve downstream freshness, raw support and independent cut checks.
+Verification:
+- Default startup reaches verified grouped synthesis, measured captions and timeline from current grouped authority. The model request and evidence validation share original support, and stale or unsafe inputs block successors. [Task 4.1 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-3.md#task-41) · [Task 4.2 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-3.md#task-42) · [Task 4.3 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-3.md#task-43)
+- The configured provider and recognition produced exported captions and a ready timeline from reviewed groupings. [Task 5.2 proof](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-3.md#task-52) [Passed full verification and final audit](../openspec/changes/archive/2026-12-15-review-narration-phrase-grouping/evidence/phase-3.md#final-gate).
+
+<a id="pil-86"></a>
+## PIL-86: Long-section matching reaches caption publication and Narration recovery
+
+Status: Closed
+Introduced by: `match-long-narration-sections` proposal
+Needed by: `match-long-narration-sections`
+Change record: [ICL-1](../openspec/changes/match-long-narration-sections/integration-ledger.md#icl-1)
+Required closure:
+- Carry bounded correspondence and localized failures through current timing generation, cached refresh, default routes and mounted Narration. Keep source checks, approval bindings, caption review and atomic publication in force.
+Verification:
+- [Default timing and cached refresh](../openspec/changes/match-long-narration-sections/evidence/phase-2.md#task-21), [mounted Narration recovery](../openspec/changes/match-long-narration-sections/evidence/phase-2.md#task-22), and [isolated Book of Enoch replay](../openspec/changes/match-long-narration-sections/evidence/phase-2.md#task-32) verify source-bound publication, default routes and localized recovery.
+
+<a id="pil-87"></a>
+## PIL-87: Long-section caption proof reaches exports and timeline verification
+
+Status: Closed
+Introduced by: `match-long-narration-sections` proposal
+Needed by: `match-long-narration-sections`
+Change record: [ICL-2](../openspec/changes/match-long-narration-sections/integration-ledger.md#icl-2)
+Required closure:
+- Consume and validate long-section evidence from the existing subtitle exports and production timeline after restart, retaining original measurements, grouped speech, historic proof behavior and current downstream freshness.
+Verification:
+- [Mounted export and production timeline](../openspec/changes/match-long-narration-sections/evidence/phase-2.md#task-31) and [compatibility checks](../openspec/changes/match-long-narration-sections/evidence/phase-2.md#task-33) verify exact support, grouped speech, restart, freshness and independent gates.
+
+<a id="pil-88"></a>
+## PIL-88: Verified sentence-edge removal reaches caption publication and replay
+
+Status: Closed
+Introduced by: `reconcile-extra-words-at-caption-sentence-boundaries` proposal
+Needed by: `reconcile-extra-words-at-caption-sentence-boundaries`
+Change record: [ICL-1](../openspec/changes/reconcile-extra-words-at-caption-sentence-boundaries/integration-ledger.md#icl-1)
+Required closure:
+- Carry the verified removal and its recorded policy through fresh timing, provider-free cached refresh, restart validation, subtitle export and production timeline consumption. Keep immutable source evidence, historical proof behavior and existing freshness and publication rules.
+Verification:
+- [Proof replay](../openspec/changes/reconcile-extra-words-at-caption-sentence-boundaries/evidence/phase-1.md#task-13), [timing and refresh](../openspec/changes/reconcile-extra-words-at-caption-sentence-boundaries/evidence/phase-1.md#task-21), and [export and production timeline](../openspec/changes/reconcile-extra-words-at-caption-sentence-boundaries/evidence/phase-1.md#task-22) verify the measured removal and preservation of published evidence. A [disposable Book of Enoch refresh](../openspec/changes/reconcile-extra-words-at-caption-sentence-boundaries/evidence/phase-1.md#task-23) clears the original “As” conflict and persists the next localized blocker.
+
+<a id="pil-89"></a>
+## PIL-89: Lightweight entry reaches the default project workspace
+
+Status: Closed
+Introduced by: `open-project-before-readiness-checks` proposal
+Needed by: `open-project-before-readiness-checks`
+Change record: [ICL-1](../openspec/changes/archive/2026-12-19-open-project-before-readiness-checks/integration-ledger.md#icl-1)
+Required closure:
+- Connect validated project metadata from the default backend through the typed client to the normal Open action. Mount the workspace and enable stage inspection while canonical readiness is pending.
+Verification:
+- [Default route and client](../openspec/changes/archive/2026-12-19-open-project-before-readiness-checks/evidence/phase-1.md#task-11) verify current metadata and zero workflow fan-out. [Chrome](../openspec/changes/archive/2026-12-19-open-project-before-readiness-checks/evidence/phase-1.md#task-31) verifies entry, keyboard navigation and independent stage inspection during deferred readiness. [Focused regressions and closure](../openspec/changes/archive/2026-12-19-open-project-before-readiness-checks/evidence/phase-1.md#task-32) passed.
+
+<a id="pil-90"></a>
+## PIL-90: Background readiness preserves action authority and navigation
+
+Status: Closed
+Introduced by: `open-project-before-readiness-checks` proposal
+Needed by: `improve-render-readiness-verification`
+Change record: [ICL-3](../openspec/changes/improve-render-readiness-verification/integration-ledger.md#icl-3)
+Required closure:
+- Give full dashboard observation and retry 32 minutes, and inspection-bearing shell evidence observations 30m 15s. Preserve independent stage inspection, current navigation and action authority, and scoped retry.
+Verification:
+- [Task 1.3](../openspec/changes/improve-render-readiness-verification/evidence/phase-1.md#task-13) verifies mounted deadlines and typed timeout states, independent evidence, navigation, scoped retry and current launch gating.
+- Historical owner and prior obligation for this record: `open-project-before-readiness-checks`. [ICL-2](../openspec/changes/archive/2026-12-19-open-project-before-readiness-checks/integration-ledger.md#icl-2)
+- Publish canonical readiness after entry with current project ownership, preserve independent stage inspection and prerequisite gates, and give the background observation and its workspace-local read-only retry a dedicated 20-minute browser deadline.
+- Historical verification under prior policy:
+- [Mounted deadline and read-only recovery](../openspec/changes/archive/2026-12-19-open-project-before-readiness-checks/evidence/phase-1.md#task-22) and [request ownership](../openspec/changes/archive/2026-12-19-open-project-before-readiness-checks/evidence/phase-1.md#task-23) verified. [Chrome](../openspec/changes/archive/2026-12-19-open-project-before-readiness-checks/evidence/phase-1.md#task-31) verifies canonical-only retry and sibling navigation. [Focused regressions and closure](../openspec/changes/archive/2026-12-19-open-project-before-readiness-checks/evidence/phase-1.md#task-32) passed.
+
+<a id="pil-91"></a>
+## PIL-91: Pass-local pronunciation preparation must reach both readiness workers
+
+Status: Closed
+Introduced by: `improve-render-readiness-verification` proposal audit and Book of Enoch mounted diagnostic
+Needed by: `improve-render-readiness-verification`
+Change record: [ICL-4](../openspec/changes/improve-render-readiness-verification/integration-ledger.md#icl-4)
+Required closure:
+- Connect one complete pronunciation reference preparation per validated pacing pass to both renderer and authoring-request worker paths. Preserve identities, native checks, fresh authority barriers and independent launch verification.
+Verification:
+- [Subject-specific closure](../openspec/changes/improve-render-readiness-verification/evidence/phase-2.md#subject-specific-closure-audit). Verifies one resolution per pass in the renderer and authoring-request workers, exact identity parity, native checks and independent current review/source and launch barriers.

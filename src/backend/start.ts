@@ -6,7 +6,7 @@ import { createNumericSpeechRuntime } from "../narration/numeric-speech-runtime.
  * It wires default local services for manual development, but it does not own
  * route definitions or domain persistence behavior.
  */
-import { createApprovalWorkflowService } from "../approvals/approval-workflow-service.js";
+import { createApprovalWorkflowReader, createApprovalWorkflowService } from "../approvals/approval-workflow-service.js";
 import { createAgentSkillHandoffService } from "../agent-handoff/agent-skill-handoff-service.js";
 import type { ApprovalRecord } from "../approvals/index.js";
 import { createHash } from "node:crypto";
@@ -311,7 +311,7 @@ export function createLocalShellServerDependencies(
           speed: 1,
           language: "en-us",
           temporaryRoot: tmpdir(),
-          timeoutMs: 600_000,
+          timeoutMs: 2_700_000,
           createRequestId: createId,
           executor: processExecutor,
           mediaPromotion: createKokoroMediaPromotionBoundary({
@@ -387,7 +387,8 @@ export function createLocalShellServerDependencies(
       await atomicWrite(join(projectPath, narrationSpeechTimingPath), serializeSpeechTiming(timing));
     }
   };
-  const numericSpeech = createNumericSpeechRuntime({ workspace, artifacts, approvals, now, createId });
+  const preparationApprovals = createApprovalWorkflowReader({ workspace, now, artifactMetadataReader: artifacts });
+  const numericSpeech = createNumericSpeechRuntime({ workspace, artifacts, approvals, preparationApprovals, now, createId });
   const productionTiming = createProductionSpeechTimingService({
     numericSpeechReader: numericSpeech,
     now,
@@ -434,6 +435,7 @@ export function createLocalShellServerDependencies(
     providerSelection,
     providerFactory: narrationProviderFactory,
     numericSpeechReader: numericSpeech,
+    numericSpeechPreparationReader: numericSpeech,
     productionTiming,
     pacingPolicy: effectivePacingPolicy,
     timelineReadiness: {
@@ -627,6 +629,10 @@ export async function startLocalShellServer(): Promise<string> {
   const host = process.env.VIDEO_CREATOR_BACKEND_HOST ?? defaultHost;
   const server = createLocalShellServer({
     ...createLocalShellServerDependencies()
+  }, {
+    workflowReadLog: process.env.VIDEO_CREATOR_TRACE_WORKFLOW_READS === "1"
+      ? event => process.stdout.write(`workflow-read ${JSON.stringify({ timestamp: new Date().toISOString(), ...event })}\n`)
+      : undefined
   });
 
   const shutdown = () => { void server.close().catch(() => { process.exitCode = 1; }); };

@@ -1084,6 +1084,8 @@ export type {
   RenderProjectInput,
   RenderStageName,
   RenderStatusResult,
+  RenderAttemptObservation,
+  RenderAttemptObservationResult,
   RenderStoryboardRead,
   RenderTimelineInvalidResult,
   RenderTimelineSummary,
@@ -1285,6 +1287,10 @@ export type { ScriptSpeechTimingInput, ReconcileScriptSpeechTimingResult } from 
 
 export { createNumericSpeechService, numericPronunciationBinding, numericSpeechDocumentPath } from "./narration/numeric-speech-service.js";
 export type { NumericSpeechService, NumericSpeechServiceDependencies, NumericSpeechSource, NumericSpeechSourceReader, NumericSpeechReadState, NumericSpeechBlocked, NumericPronunciationSetInput, NumericPronunciationRevokeInput, NumericPronunciationDecision, NumericPronunciationMode, ReadNumericSpeechResult, MutateNumericSpeechResult } from "./narration/numeric-speech-service.js";
+export type { NumericSpeechPreparationSource, NumericSpeechPreparationSnapshot, ReadNumericSpeechPreparationResult } from "./narration/numeric-speech-service.js";
+export type { NumericSpeechPreparationState, NumericPronunciationBatchDecision, NumericPronunciationHistoryEvent,
+  NumericSpeechPreparationDecision, NumericPronunciationReviewRevocation, RevokeNumericSpeechReviewInput, RevokeNumericSpeechReviewResult,
+  NumericSpeechReviewChoice, NumericSpeechReviewItem, NumericSpeechReviewBatchInput, SaveNumericSpeechReviewBatchResult } from "./narration/numeric-speech-service.js";
 export { createNumericPronunciationPreviewAdapter, numericPronunciationPreviewLimits } from "./narration/numeric-pronunciation-preview.js";
 export type { NumericPronunciationPreviewInput, ReadNumericPronunciationPreviewResult, NumericPronunciationPreviewAdapter, NumericPreviewRegisteredAudioReader } from "./narration/numeric-pronunciation-preview.js";
 export { createNumericSpeechRuntime } from "./narration/numeric-speech-runtime.js";

@@ -63,7 +63,7 @@ test("changes an already-rendered graphic to an image through review and reconci
     await page.setViewportSize({ width: 1440, height: 900 });
     console.info("Opening disposable project in the browser");
     await page.goto("/");
-    await page.getByRole("button", { name: /^Resume / }).first().click();
+    await page.getByRole("button", { name: /^(Open project$|Resume )/ }).first().click();
     await stage(page, "Storyboard");
     const panel = page.getByRole("region", { name: "Scene image intent" });
     await panel.getByLabel("Scene for image intent").selectOption("scene-2");
@@ -84,8 +84,9 @@ test("changes an already-rendered graphic to an image through review and reconci
     }
     await stage(page, "Storyboard");
     await panel.getByRole("button", { name: "Review visual assignments", exact: true }).click();
-    await expect(panel.getByLabel("Carry forward scene-2")).toBeDisabled();
-    for (const n of [1, 3, 4, 5, 6]) await panel.getByLabel(`Carry forward scene-${n}`).check();
+    await expect(panel.getByLabel("Carry forward scene-2")).toHaveCount(0);
+    await panel.getByRole("button", { name: "Select all eligible scenes" }).click();
+    for (const n of [1, 3, 4, 5, 6]) await expect(panel.getByLabel(`Carry forward scene-${n}`)).toBeChecked();
     await page.screenshot({ path: join(evidence, "reconciliation-review.png") });
     await panel.getByRole("button", { name: "Confirm reviewed assignments", exact: true }).click();
     await expect(panel.getByText(/Visual assignments saved/)).toBeVisible();

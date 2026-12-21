@@ -7,7 +7,7 @@ import { effectiveCaptionSupport } from "./effective-caption-support.js";
 import { projectMeasuredNumericText, parseMeasuredNumericText } from "../shared/measured-numeric-text.js";
 import { NUMERIC_SPEECH_POLICY, parseNumericSpeech } from "../shared/numeric-speech.js";
 import { speechLexicalSpans } from "../shared/speech-lexical-spans.js";
-import { resolveNumericReferenceAuthority } from "./numeric-reference-authority.js";
+import { resolveNumericReferenceAuthority, type PreparedNumericReference } from "./numeric-reference-authority.js";
 
 export type SceneSpeechBoundary = Pick<PacingBoundaryDecision,
   "outgoingSceneId" | "incomingSceneId" | "outgoingSegmentId" | "incomingSegmentId" |
@@ -84,6 +84,10 @@ function thoughtEnds(text: string, numericPolicy?: typeof NUMERIC_SPEECH_POLICY)
  * must leave an approved lexical anchor in each adjacent scene and honor links.
  */
 export function matchSceneSpeechBoundaries(inputs: ProductionTimelineCurrentInputs): MatchSceneSpeechBoundariesResult {
+  return matchSourceSpeechBoundaries(inputs);
+}
+
+export function matchSourceSpeechBoundaries(inputs: ProductionTimelineCurrentInputs, prepared?: PreparedNumericReference): MatchSceneSpeechBoundariesResult {
   // Effective token ranges use the producer's recorded policy; historical
   // reconciliation keeps its original counts instead of being reinterpreted.
   const proof = inputs.speechTiming.reconciliation;
@@ -91,8 +95,8 @@ export function matchSceneSpeechBoundaries(inputs: ProductionTimelineCurrentInpu
   const lexicalTokens = (text: string) => tokens(text, numericPolicy);
   const scenes = [...inputs.editorial.storyboardScenes].sort((a, b) => a.order - b.order);
   const first = scenes[0];
-  if (inputs.narration.segments.some(segment => segment.speechPlan?.schemaVersion === 2)) {
-    const reference = resolveNumericReferenceAuthority(inputs);
+  if (inputs.narration.segments.some(segment => segment.speechPlan && segment.speechPlan.schemaVersion >= 2)) {
+    const reference = prepared?.resolve(inputs) ?? resolveNumericReferenceAuthority(inputs);
     if (reference.status === "blocked") return reference;
     if (proof?.schemaVersion !== 3 || proof.numericAuthority.authorityHash !== reference.authority.authorityHash) {
       return { status: "blocked", issues: [{ code: "numeric-choice-stale",

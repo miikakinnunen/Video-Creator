@@ -20,6 +20,7 @@ const statusLabels: Record<PresentationStatus, string> = {
   "needs-attention": "Needs attention",
   blocked: "Blocked",
   stale: "Stale",
+  pending: "Readiness pending",
   upcoming: "Upcoming",
   empty: "Nothing here yet",
   loading: "Loading",
@@ -66,17 +67,19 @@ export interface ProjectCardProps {
   readonly resumeLabel: string;
   readonly onResume: () => void;
   readonly pending?: boolean;
+  readonly delayed?: boolean;
   readonly error?: string;
 }
 
-export function DiscoveryProjectCard({ title, updatedAt, pending, error, onOpen }: {
+export function DiscoveryProjectCard({ title, updatedAt, pending, delayed, error, onOpen }: {
   readonly title: string; readonly updatedAt: string; readonly pending: boolean;
-  readonly error?: string; readonly onOpen: () => void;
+  readonly delayed?: boolean; readonly error?: string; readonly onOpen: () => void;
 }): ReactElement {
   return <article className="vc-project-card vc-project-card--discovery" aria-label={title}>
     <div className="vc-project-card__identity"><h3>{title}</h3></div>
     <p>Workflow status pending</p>
     <time dateTime={updatedAt}>{formatActivityTime(updatedAt)}</time>
+    {delayed ? <p role="status">Still checking project status…</p> : null}
     {error === undefined ? null : <p role="alert">{error}</p>}
     <button type="button" className="vc-primary-action" disabled={pending} onClick={onOpen}>
       {pending ? "Opening project…" : error ? "Retry opening project" : "Open project"}
@@ -94,6 +97,7 @@ export function ProjectCard({
   resumeLabel,
   onResume,
   pending,
+  delayed,
   error
 }: ProjectCardProps): ReactElement {
   return (
@@ -111,6 +115,7 @@ export function ProjectCard({
         <span>{completedSteps} of {totalSteps} steps complete</span>
       </div>
       <time dateTime={updatedAt}>{formatActivityTime(updatedAt)}</time>
+      {delayed ? <p role="status">Still checking project status…</p> : null}
       {error === undefined ? null : <p role="alert">{error}</p>}
       <button type="button" className="vc-primary-action" disabled={pending} onClick={onResume}>
         {pending ? "Opening project…" : error ? "Retry opening project" : resumeLabel}
@@ -121,21 +126,29 @@ export function ProjectCard({
 
 export interface WorkflowStepProps {
   readonly step: WorkflowStepPresentation;
+  readonly focusable?: boolean;
+  readonly recommended?: boolean;
+  readonly currentLabel?: string;
+  readonly detail?: ReactNode;
   readonly onSelect: (stageId: ShellStageId) => void;
 }
 
-export function WorkflowStep({ step, onSelect }: WorkflowStepProps): ReactElement {
-  const stateLabel = statusLabels[step.status];
+export function WorkflowStep({ step, focusable = step.selected, recommended, currentLabel, detail, onSelect }: WorkflowStepProps): ReactElement {
+  const stateLabel = step.status === "current" && currentLabel !== undefined ? currentLabel : statusLabels[step.status];
+  const showRecommendation = recommended && stateLabel !== "Recommended step";
+  const descriptionId = `vc-workflow-tab-${step.stageId}-description`;
+  const recoveryLabels = step.recoveryLabels ?? [];
   return (
     <button
       id={`vc-workflow-tab-${step.stageId}`}
       type="button"
       role="tab"
       className="vc-workflow-step"
-      aria-label={`${step.number} ${step.label} ${stateLabel}`}
+      aria-label={[`${step.number} ${step.label} ${stateLabel}`, ...recoveryLabels].join(", ")}
+      aria-describedby={showRecommendation || detail !== undefined ? descriptionId : undefined}
       aria-selected={step.selected}
       aria-controls={`vc-stage-panel-${step.stageId}`}
-      tabIndex={step.selected ? 0 : -1}
+      tabIndex={focusable ? 0 : -1}
       data-status={step.status}
       onClick={() => onSelect(step.stageId)}
       onKeyDown={(event) => {
@@ -146,6 +159,13 @@ export function WorkflowStep({ step, onSelect }: WorkflowStepProps): ReactElemen
       <span>
         <strong>{step.label}</strong>
         <small>{stateLabel}</small>
+        {recoveryLabels.map((label) => <small key={label}>{label}</small>)}
+        {showRecommendation || detail !== undefined ? (
+          <span id={descriptionId}>
+            {showRecommendation ? <small>Recommended step</small> : null}
+            {detail}
+          </span>
+        ) : null}
       </span>
     </button>
   );
@@ -224,10 +244,16 @@ export function GuidancePanel({ guidance, onAction }: GuidancePanelProps): React
 export interface ActionGroupProps {
   readonly label: string;
   readonly children: ReactNode;
+  readonly focusTargetId?: string;
 }
 
-export function ActionGroup({ label, children }: ActionGroupProps): ReactElement {
-  return <div className="vc-action-group" role="group" aria-label={label}>{children}</div>;
+export function ActionGroup({ label, children, focusTargetId }: ActionGroupProps): ReactElement {
+  return (
+    <div className="vc-action-group" role="group" aria-label={label} id={focusTargetId}
+      tabIndex={focusTargetId === undefined ? undefined : -1}>
+      {children}
+    </div>
+  );
 }
 
 export interface EmptyStateProps {
@@ -327,6 +353,7 @@ export interface SelectedStageCompositionProps {
   readonly guidance: WorkflowGuidancePresentation;
   readonly prerequisites?: readonly PrerequisiteItem[];
   readonly primaryAction?: ReactNode;
+  readonly recoveryActions?: ReactNode;
   readonly workingContent: ReactNode;
   readonly diagnostics?: ReactNode;
 }
@@ -342,6 +369,7 @@ export function SelectedStageComposition({
   guidance,
   prerequisites,
   primaryAction,
+  recoveryActions,
   workingContent,
   diagnostics
 }: SelectedStageCompositionProps): ReactElement {
@@ -359,13 +387,14 @@ export function SelectedStageComposition({
         <p>{purpose}</p>
       </header>
 
-      <section className="vc-selected-stage__guidance" aria-labelledby={`${headingId}-guidance`}>
+      {guidance.status === "pending" ? null : <section className="vc-selected-stage__guidance" aria-labelledby={`${headingId}-guidance`}>
         <div>
           <h3 id={`${headingId}-guidance`}>Recommended next action</h3>
           <p>{guidance.summary}</p>
+          {recoveryActions}
         </div>
         {primaryAction === undefined ? null : <div className="vc-selected-stage__primary-action">{primaryAction}</div>}
-      </section>
+      </section>}
 
       {prerequisiteItems.length === 0 ? null : <PrerequisiteList items={prerequisiteItems} />}
 
@@ -373,10 +402,10 @@ export function SelectedStageComposition({
         {workingContent}
       </section>
 
-      <section className="vc-selected-stage__completion" aria-label="Completion condition">
+      {guidance.status === "pending" ? null : <section className="vc-selected-stage__completion" aria-label="Completion condition">
         <h3>Complete when</h3>
         <p>{guidance.completion}</p>
-      </section>
+      </section>}
 
       {diagnostics === undefined ? null : (
         <InspectorRegion summary="Technical diagnostics">{diagnostics}</InspectorRegion>

@@ -5,8 +5,9 @@ import { asProjectDiscovery } from "../33_narration-timeline-fix-and-loading-per
  * These tests exercise the React app through user-visible behavior with an
  * injected API client; they do not inspect component internals or project files.
  */
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { findProjectResumeButton, getWorkflowTab } from "../21_redesign-guided-frontend-workflow/helpers/project-browser.js";
+import { qualityWorkflow } from "../24_repair-quality-assessment-tracking/fixtures.js";
 import { describe, expect, it, vi } from "vitest";
 
 import { App } from "../../src/frontend/App.js";
@@ -251,7 +252,7 @@ describe("App", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Projects" }));
     fireEvent.click(await findProjectResumeButton("New Project"));
-    await waitFor(() => expect(openProject).toHaveBeenCalledWith("project-2"));
+    await waitFor(() => expect(openProject).toHaveBeenCalledWith("project-2", { signal: expect.any(AbortSignal) }));
   });
 
   it("renders a dashboard frame with project identity providers recovery and stage tabs", async () => {
@@ -390,6 +391,62 @@ describe("App", () => {
     fireEvent.click(screen.getByRole("button", { name: "Refresh readiness" }));
     await waitFor(() => expect(readNarrationReadiness).toHaveBeenCalledWith("project-1"));
     expect(await screen.findByText("Narration audio is missing for required script segments.")).toBeTruthy();
+  });
+
+  it("locks narration submissions through generation and workflow refresh, including after a tab switch", async () => {
+    const dashboard = {
+      project: {
+        projectId: "project-1", folderName: "project-one", title: "Project One",
+        source: { kind: "topic" as const, value: "climate funding" },
+        updatedAt: "2026-06-30T12:01:00.000Z", lastValidStage: "narration_subtitles" as const, stages: []
+      },
+      selectedStage: "narration_subtitles" as const, providers: { selections: {}, providers: [] }, readiness: []
+    };
+    const generated = { status: "generated" as const, state: {} as never };
+    let finishGeneration!: (value: typeof generated) => void;
+    let finishRefresh!: (value: typeof dashboard) => void;
+    const generation = new Promise<typeof generated>(resolve => { finishGeneration = resolve; });
+    const refresh = new Promise<typeof dashboard>(resolve => { finishRefresh = resolve; });
+    const generateNarration = vi.fn(() => generation);
+    const regenerateNarrationSegment = vi.fn();
+    render(<App apiClient={createApiClient({
+      openProject: vi.fn().mockResolvedValueOnce(dashboard).mockReturnValueOnce(refresh),
+      readNarrationPreview: async () => ({ status: "ready", warnings: [], segments: [
+        { segmentId: "script-hook", sourceLabel: "hook", textPreview: "Hook text.", status: "pending", warnings: [] }
+      ] }),
+      generateNarration,
+      regenerateNarrationSegment
+    })} />);
+
+    fireEvent.click(await findProjectResumeButton("Project One"));
+    const generate = () => screen.getByRole<HTMLButtonElement>("button", { name: "Generate narration" });
+    const regenerate = () => screen.getByRole<HTMLButtonElement>("button", { name: "Regenerate script-hook" });
+    await screen.findByText("Hook text.");
+    act(() => {
+      fireEvent.click(generate());
+      fireEvent.click(generate());
+      fireEvent.click(regenerate());
+    });
+    expect(generateNarration).toHaveBeenCalledExactlyOnceWith("project-1");
+    expect(regenerateNarrationSegment).not.toHaveBeenCalled();
+    expect(screen.getByText("Generating narration…")).toBeTruthy();
+    expect(screen.queryByText("Loading Narration & Subtitles")).toBeNull();
+    expect(regenerate().disabled).toBe(true);
+
+    fireEvent.click(getWorkflowTab("Sources"));
+    fireEvent.click(getWorkflowTab("Narration & Subtitles"));
+    await screen.findByText("Hook text.");
+    expect(generate().disabled).toBe(true);
+    fireEvent.click(generate());
+    expect(generateNarration).toHaveBeenCalledTimes(1);
+
+    await act(async () => finishGeneration(generated));
+    expect(screen.getByText("Refreshing narration readiness…")).toBeTruthy();
+    expect(screen.queryByText("Generating narration…")).toBeNull();
+    expect(generate().disabled).toBe(true);
+    await act(async () => finishRefresh(dashboard));
+    expect(generate().disabled).toBe(false);
+    expect(screen.queryByText("Refreshing narration readiness…")).toBeNull();
   });
 
   it("shows narration recovery issues without leaving controls stale", async () => {
@@ -566,7 +623,7 @@ describe("App", () => {
 
     expect((await screen.findByRole("alert")).textContent).toContain("source route failed");
     expect(screen.queryByText("No source issues")).toBeNull();
-    expect(readSourceIssues).toHaveBeenCalledWith("project-1");
+    expect(readSourceIssues).toHaveBeenCalledWith("project-1", { signal: expect.any(AbortSignal) });
   });
 
   it("renders source issue cards and calls route-backed recovery actions", async () => {
@@ -792,7 +849,8 @@ describe("App", () => {
     };
     const discoverSources = vi.fn(async () => ({ result: { status: "discovered" }, workflow }));
     const addManualSourceUrl = vi.fn(async () => ({ result: { status: "added" }, workflow }));
-    const captureSources = vi.fn(async () => ({ result: { status: "captured" }, workflow }));
+    const captureSources = vi.fn(async () => ({ result: { status: "captured", sources: [],
+      collection: { projectId: "project-1", sources: {} } }, workflow }));
     const approveSourceReadiness = vi.fn(async () => ({ result: { status: "approved" }, workflow }));
 
     render(
@@ -860,7 +918,7 @@ describe("App", () => {
     await waitFor(() => expect(addManualSourceUrl).toHaveBeenCalledWith("project-1", { url: "https://manual.example/report" }));
 
     fireEvent.click(screen.getByRole("button", { name: "Capture pending sources" }));
-    await waitFor(() => expect(captureSources).toHaveBeenCalledWith("project-1", {}));
+    await waitFor(() => expect(captureSources).toHaveBeenCalledWith("project-1", { sourceIds: [] }));
 
     fireEvent.click(screen.getByRole("button", { name: "Approve sources" }));
     await waitFor(() =>
@@ -1645,11 +1703,9 @@ describe("App", () => {
     expect(screen.getByText("CLI diagnostic.")).toBeTruthy();
   });
 
-  it("polls a non-terminal aggregate attempt until terminal state", async () => {
-    let reads = 0;
+  it("seeds from the aggregate and observes the exact attempt until terminal state", async () => {
+    const attemptStatus = "rendering" as const;
     const readRenderStage = vi.fn(async () => {
-      reads += 1;
-      const attemptStatus = reads === 1 ? "rendering" as const : "succeeded" as const;
       return {
         preflight: {
           state: "available" as const,
@@ -1659,7 +1715,7 @@ describe("App", () => {
           state: "available" as const,
           data: {
             status: attemptStatus,
-            attempt: { attemptId: "render-attempt-3", status: attemptStatus, stage: attemptStatus === "rendering" ? "rendering" as const : "promotion" as const },
+            attempt: { attemptId: "render-attempt-3", status: attemptStatus, stage: "rendering" as const },
             blockingIssues: [], warnings: [], outputs: []
           }
         },
@@ -1667,6 +1723,11 @@ describe("App", () => {
         outputs: { state: "empty" as const, data: { status: "no-outputs-yet" as const, outputs: [] } }
       };
     });
+    const readRenderAttemptObservation = vi.fn(async () => ({
+      status: "available" as const,
+      projectId: "project-1",
+      attempt: { attemptId: "render-attempt-3", status: "succeeded" as const, lastStage: "promotion" as const }
+    }));
     render(
       <App
         renderPollIntervalMs={10}
@@ -1681,7 +1742,11 @@ describe("App", () => {
               selectedStage: "render", providers: { selections: {}, providers: [] }, readiness: []
             };
           },
-          readRenderStage
+          async readProductionWorkflow() {
+            return qualityWorkflow({ projectId: "project-1" });
+          },
+          readRenderStage,
+          readRenderAttemptObservation
         })}
       />
     );
@@ -1691,7 +1756,8 @@ describe("App", () => {
     await waitFor(() => {
       expect(screen.getByRole("region", { name: "Render status" }).textContent).toContain("Status: Render complete");
     });
-    await waitFor(() => expect(readRenderStage).toHaveBeenCalledTimes(2));
+    expect(readRenderAttemptObservation).toHaveBeenCalledTimes(1);
+    expect(readRenderStage).toHaveBeenCalledTimes(2);
   });
 
   it("renders a safe typed message instead of raw ShellApiError JSON", async () => {

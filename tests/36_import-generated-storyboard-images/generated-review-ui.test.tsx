@@ -35,6 +35,8 @@ it("imports without file selection, approves only included candidates, and refre
   expect(within(review).getAllByText("AI-generated image")).toHaveLength(2);
   fireEvent.click(second);
   fireEvent.click(screen.getByRole("button", { name: "Approve Storyboard and apply selected images" }));
+  expect(await screen.findByText("Storyboard approval saved.")).toBeTruthy();
+  expect(screen.getByText("Generated image storage needs attention. Open Scene images in Storyboard for recovery.")).toBeTruthy();
   await within(review).findByText("Generated image storage needs attention.");
   expect(client.approved).toHaveBeenCalledWith({ stage: "storyboard", artifactVersion: 1, artifactHash: hash, approver: "local-operator",
     generatedSelection: { resultId, candidateIds: [first.value] } });
@@ -46,6 +48,21 @@ it("imports without file selection, approves only included candidates, and refre
   expect(client.retried).toHaveBeenCalledOnce();
   expect(screen.getByLabelText("Import artifact JSON")).toBeTruthy();
   expect(screen.getByLabelText("Choose a static image")).toBeTruthy();
+});
+
+it("acknowledges saved Storyboard approval alongside a confirmation issue and keeps image recovery available", async () => {
+  const client = setup(result, undefined, "Restore writable confirmation storage.");
+  render(<App apiClient={client.api} />);
+  fireEvent.click(await findProjectResumeButton("Transit preview"));
+  fireEvent.click(await screen.findByRole("button", { name: "Import generated results" }));
+  const review = await screen.findByRole("region", { name: "Generated scene images" });
+  fireEvent.click(within(review).getByLabelText("Include image for scene-2"));
+  fireEvent.click(screen.getByRole("button", { name: "Approve Storyboard and apply selected images" }));
+  expect(await screen.findByText("Storyboard approval saved.")).toBeTruthy();
+  expect(await screen.findByText(/Restore writable confirmation storage\./)).toBeTruthy();
+  expect(await within(review).findByRole("button", { name: "Confirm selected images" })).toBeTruthy();
+  expect(client.approved).toHaveBeenCalledTimes(1);
+  expect(client.retried).not.toHaveBeenCalled();
 });
 
 it("rejects a response carrying a preview URL for another project", async () => {
@@ -102,7 +119,7 @@ it("discards a delayed retry response when a different result becomes current", 
   expect(client.approved).toHaveBeenCalledOnce();
 });
 
-function setup(importedResult = result, delayedRetry?: Promise<Response>) {
+function setup(importedResult = result, delayedRetry?: Promise<Response>, confirmationIssue?: string) {
   const project = { projectId, folderName: "transit-preview", title: "Transit preview", source: { kind: "topic", value: "transit" },
     lastValidStage: "storyboard", stages: [], updatedAt: "2026-12-03T08:00:00Z" };
   const approved = vi.fn<(input: unknown) => void>();
@@ -116,6 +133,7 @@ function setup(importedResult = result, delayedRetry?: Promise<Response>) {
   }, candidateIds: [result.candidates[0].candidateId] };
   const fetch = vi.fn(async (route: string, init?: RequestInit) => {
     if (route === "/api/projects/discovery") return Response.json({ projects: [{ ...project, workflowStatus: "pending" }], invalidProjects: [] });
+    if (route === `${root}/workspace`) return Response.json({ projectId, title: project.title, updatedAt: project.updatedAt, workflowStatus: "pending" });
     if (route === root) return Response.json({ project, selectedStage: "storyboard", providers: { selections: {}, providers: [] }, readiness: [] });
     if (route === `${root}/artifacts/active`) return Response.json({ artifactSetVersion: version,
       artifacts: [{ stageId: "storyboard", readiness: "ready", artifactVersion: 1, artifactHash: hash, editableFields: [], validationIssues: [] }],
@@ -139,12 +157,15 @@ function setup(importedResult = result, delayedRetry?: Promise<Response>) {
       return Response.json({ status: "imported", result: currentResult });
     }
     if (route === `${generated}/${resultId}/confirmation`) {
-      return Response.json(approvalSaved ? { status: "confirmed", confirmation } : { status: "unconfirmed" });
+      return Response.json(approvalSaved && confirmationIssue === undefined ? { status: "confirmed", confirmation } : { status: "unconfirmed" });
     }
     if (route === `${generated}/${currentResult.resultId}/confirmation`) return Response.json({ status: "unconfirmed" });
     if (route === `${root}/approvals`) {
       approved(JSON.parse(String(init?.body)));
       approvalSaved = true;
+      if (confirmationIssue !== undefined) return Response.json({ status: "approved", approval, generatedConfirmation: {
+        status: "unavailable", issues: [{ code: "storage", message: confirmationIssue }]
+      } });
       return Response.json({ status: "approved", approval, generatedConfirmation: { status: "confirmed", confirmation },
         generatedAttachment: { status: "partial", projectId, resultId, outcomes: [{ candidateId: result.candidates[0].candidateId,
           sceneId: "scene-1", requirementId: "visual-1", status: "failed", issues: [{ code: "storage", message: "Generated image storage needs attention." }] }] } });

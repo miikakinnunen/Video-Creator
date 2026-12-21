@@ -2,6 +2,7 @@ import { isNumericSpeechIssueCode, numericSpeechRecovery } from "../shared/numer
 import type { ScenePacingPolicy } from "../timeline/scene-pacing-policy.js";
 import type { ProductionTimelineFile, ProductionTimelineIssue } from "../timeline/index.js";
 import { defaultCaptionFormatterOptions } from "./caption-policy.js";
+import { traceDiagnostic } from "../diagnostics/read-inspection.js";
 /**
  * Owns the public narration/subtitle service boundary. It coordinates script
  * approval reads, provider execution, project-local narration persistence,
@@ -16,6 +17,7 @@ import { isDeepStrictEqual } from "node:util";
 import { containedProjectFile, readContainedProjectFile } from "../filesystem/contained-project-files.js";
 import { numericNarrationAuthorityIssues, type NumericSpeechCurrentReader, type NumericSpeechCurrentSnapshot } from "./numeric-speech-current.js";
 import { composeNumericSpeechPlan } from "./numeric-speech-plan.js";
+import type { NumericSpeechService } from "./numeric-speech-service.js";
 import { NUMERIC_SPEECH_POLICY } from "../shared/numeric-speech.js";
 import { activateNarration, inspectNarrationWithoutRecovery, recoverNarrationActivation, readCommittedNarrationDocument, type NarrationActivation } from "./narration-activation.js";
 import { writeProjectDocument } from "../filesystem/project-document-write.js";
@@ -134,6 +136,7 @@ export interface NarrationSubtitleServiceDependencies {
   /** Independent probe of staged provider output; defaults to production FFprobe. */
   readonly mediaInspector?: NarrationMediaInspector;
   readonly numericSpeechReader?: NumericSpeechCurrentReader;
+  readonly numericSpeechPreparationReader?: Pick<NumericSpeechService, "readNumericSpeechPreparation">;
   /** Supplies stable version identifiers. */
   readonly createId: () => string;
   /** Supplies ISO timestamps for persisted narration state. */
@@ -418,10 +421,11 @@ async function readStage(
   dependencies: NarrationSubtitleServiceDependencies,
   input: NarrationProjectInput
 ): Promise<ShellNarrationStageDto> {
-  const [preview, readiness, timelineReadiness] = await Promise.all([
-    readPreview(dependencies, input),
-    readReadiness(dependencies, input),
-    dependencies.timelineReadiness?.readiness(input)
+  const [preview, readiness, timelineReadiness, preparation] = await Promise.all([
+    traceDiagnostic("narration.stage.preview", () => readPreview(dependencies, input)),
+    traceDiagnostic("narration.stage.subtitle-readiness", () => readReadiness(dependencies, input)),
+    traceDiagnostic("narration.stage.timeline-readiness", async () => dependencies.timelineReadiness?.readiness(input)),
+    traceDiagnostic("narration.stage.numeric-preparation", async () => dependencies.numericSpeechPreparationReader?.readNumericSpeechPreparation(input))
   ]);
   const workspace = await ensureNarrationWorkspace(dependencies, input, false);
   const state = workspace.status === "ready" ? await readActiveState(workspace.projectPath, input.projectId) : undefined;
@@ -487,6 +491,9 @@ async function readStage(
   ];
   return composeNarrationStage({
     projectId: input.projectId,
+    ...(preparation?.status === "ready" ? { numericSpeechPreparation: {
+      revision: preparation.revision, approval: preparation.snapshot.approval, unresolved: preparation.unresolved
+    } } : {}),
     segments,
     timing: { status: (state?.cues.length ?? 0) > 0 ? "current" : "missing", cueCount: state?.cues.length ?? 0 },
     artifacts,
@@ -495,6 +502,7 @@ async function readStage(
       const preview = checkedPreviews.find(row => row?.segmentId === issue.segmentId && row && isDeepStrictEqual(row.conflict, issue.conflict));
       const wordingReviewKind = preview?.sentenceBreakReview ? "wording-and-sentence-break" as const : preview?.wordingReviewKind;
       return preview ? { ...issue, audioPreviewId: preview.previewId,
+        ...(preview.conflictPassages ? { conflictPassages: preview.conflictPassages } : {}),
         ...(preview.sentenceBreakReview ? { sentenceBreakReview: preview.sentenceBreakReview } : {}),
         ...(wordingReviewKind && savedWording ? {
           wordingReview: savedWording.some(row => row.acceptanceId === preview.previewId &&
@@ -793,7 +801,9 @@ async function generateNarrationInTransaction(
     if (providerResult.providerId !== providerId || providerResult.providerMetadata && providerResult.providerMetadata.id !== providerId)
       return { status: "blocked", issues: [{ code: "numeric-choice-stale", segmentId: segment.segmentId,
         message: "Provider result does not match the selected synthesis provider. Explicitly regenerate with verified provider provenance." }] };
-    if (providerId === "kokoro-local" && providerResult.media?.kind !== "verified-audio")
+    const plan = plans.find(result => result.status === "resolved" && result.plan.segmentId === segment.segmentId);
+    if (plan?.status !== "resolved") throw new Error("Missing preflight speech plan.");
+    if ((providerId === "kokoro-local" || plan.plan.schemaVersion === 3) && providerResult.media?.kind !== "verified-audio")
       return { status: "blocked", issues: [{ code: "numeric-choice-stale", segmentId: segment.segmentId,
         message: "Production synthesis requires independently verified audio before speech-plan activation. Restore the provider and regenerate." }] };
     await containedProjectFile(activation.stagingPath, providerResult.audioArtifactRef, true);
@@ -827,8 +837,6 @@ async function generateNarrationInTransaction(
         if (!existingAudio.equals(bytes)) return { status: "blocked", issues: [{ code: "numeric-storage-failed", segmentId: segment.segmentId,
           message: "Existing content-addressed audio has divergent bytes. Preserve and inspect that file before explicit regeneration." }] };
       } catch (error) { if (!isNodeError(error) || error.code !== "ENOENT") throw error; }
-      const plan = plans.find(result => result.status === "resolved" && result.plan.segmentId === segment.segmentId);
-      if (plan?.status !== "resolved") throw new Error("Missing preflight speech plan.");
       speechPlan = { schemaVersion: plan.plan.schemaVersion, plan: plan.plan, providerRequestText: spokenTextBySegment.get(segment.segmentId)!,
         inputAudioHash, providerMetadata: { ...providerResult.providerMetadata } };
     }
@@ -1090,7 +1098,7 @@ async function exportSubtitles(
     };
   }
   const state = await readActiveState(workspace.projectPath, input.projectId);
-  if (state?.segments.some(segment => segment.speechPlan?.schemaVersion === 2)) {
+  if (state?.segments.some(segment => segment.speechPlan && segment.speechPlan.schemaVersion >= 2)) {
     return activateNarration({ ...workspace, projectId: input.projectId }, async () => {
       // Re-read under the same activation lease as pronunciation saves and
       // synthesis so a checked recording stays current through registration.
@@ -1135,7 +1143,7 @@ async function exportSubtitleState(
     });
     if (bundle.status === "failed") {
       const issues = captionExportIssues(bundle.issues, rich.cues);
-      if (state.segments.some(segment => segment.speechPlan?.schemaVersion === 2)) return { status: "blocked", issues };
+      if (state.segments.some(segment => segment.speechPlan && segment.speechPlan.schemaVersion >= 2)) return { status: "blocked", issues };
       return recordCaptionFailure(dependencies, projectPath, state, issues);
     }
     const snapshot = await preserveCaptionHistory(projectPath, state);

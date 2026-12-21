@@ -95,7 +95,7 @@ describe("guided project browser", () => {
     fireEvent.change(screen.getByLabelText("Project topic or recent-news query"), { target: { value: "New Project" } });
     fireEvent.click(screen.getByRole("button", { name: "Create project" }));
 
-    await waitFor(() => expect(openProject).toHaveBeenCalledWith("project-2"));
+    await waitFor(() => expect(openProject).toHaveBeenCalledWith("project-2", { signal: expect.any(AbortSignal) }));
     expect(await screen.findByRole("heading", { name: "New Project" })).toBeTruthy();
     expect(screen.getByRole("region", { name: "Provider summary" }).textContent).toContain("brave-search");
     expect(screen.getByRole("region", { name: "Provider summary" }).textContent).toContain("Configured");

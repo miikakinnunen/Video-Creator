@@ -121,7 +121,7 @@ describe("guided workflow navigator", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Projects" }));
     fireEvent.click(await findProjectResumeButton("Project Two"));
-    await waitFor(() => expect(openProject).toHaveBeenLastCalledWith("project-2"));
+    await waitFor(() => expect(openProject).toHaveBeenLastCalledWith("project-2", { signal: expect.any(AbortSignal) }));
     expect(await screen.findByRole("heading", { name: "Project Two" })).toBeTruthy();
     expect(screen.getByRole("tab", { name: "1 Sources In progress" }).getAttribute("aria-selected")).toBe("true");
     expect(screen.queryByRole("tabpanel", { name: /Narration & Subtitles/ })).toBeNull();

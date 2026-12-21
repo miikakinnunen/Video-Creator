@@ -2,6 +2,9 @@ import { registerNumericSpeechRoutes } from "./numeric-speech-routes.js";
 import type { NumericSpeechService } from "../narration/numeric-speech-service.js";
 import { registerBoundaryReviewRoutes } from "./boundary-review-routes.js";
 import type { BoundaryReviewOperations } from "../shared/boundary-review-contracts.js";
+import { resolve } from "node:path";
+import { traceDiagnostic } from "../diagnostics/read-inspection.js";
+import { observeWorkflowRead, type WorkflowReadLog, type WorkflowReadRoute } from "./workflow-read-diagnostics.js";
 /**
  * Fastify server factory for the local frontend/backend shell.
  * It owns HTTP route registration and dependency injection wiring, but it does
@@ -69,7 +72,10 @@ import type {
   ShellDashboardDto,
   ShellProjectSummaryDto,
   ShellProjectDiscoveryDto,
+  ShellProjectWorkspaceDto,
+  ShellRecoveryDto,
   ShellProviderSummaryDto,
+  ShellRenderAttemptObservationDto,
   ShellRenderStageDataDto,
   ShellRenderStageResourceDto,
   ShellRendererUnavailableDto,
@@ -79,7 +85,7 @@ import type {
   UploadSourceScreenshotRequestBody
 } from "../shared/index.js";
 import type { SourceCollection, SourceReadinessResult, SourceRecord } from "../sources/index.js";
-import type { SourceDiscoveryCaptureService } from "../sources/source-discovery-capture-service.js";
+import { calculateSourceReadiness, type SourceDiscoveryCaptureService } from "../sources/source-discovery-capture-service.js";
 import type { ProjectSummary, WorkspaceService } from "../workspace/workspace-service.js";
 
 /** Dependencies injected into the local shell server factory. */
@@ -132,6 +138,7 @@ export interface LocalShellServerDependencies {
 export interface LocalShellServerOptions {
   /** Whether Fastify should emit request logs. */
   readonly logger?: boolean;
+  readonly workflowReadLog?: (event: WorkflowReadLog) => void;
 }
 
 /**
@@ -146,6 +153,14 @@ export function createLocalShellServer(
   options: LocalShellServerOptions = {}
 ): FastifyInstance {
   const server = Fastify({ logger: options.logger ?? false });
+  async function observeRead<T>(request: FastifyRequest<{ Params: { projectId: string } }>, reply: FastifyReply,
+    route: WorkflowReadRoute, read: () => Promise<T>, signal?: AbortSignal): Promise<T> {
+    if (!options.workflowReadLog) return read();
+    const cancellation = signal === undefined ? requestCancellation(request, reply) : undefined;
+    try {
+      return await observeWorkflowRead(request.params.projectId, route, signal ?? cancellation!.signal, options.workflowReadLog, read);
+    } finally { cancellation?.dispose(); }
+  }
   server.addHook("preClose", async () => { await Promise.all([dependencies.shutdown?.(), dependencies.productionWorkflow?.shutdownReads?.()]); });
   void server.register(cors, { origin: true, exposedHeaders: ["x-numeric-preview", "x-boundary-preview"] });
   registerSceneImageRoutes(server, dependencies.sceneImages, dependencies.generatedImageAttachments);
@@ -172,19 +187,21 @@ export function createLocalShellServer(
 
   server.get<{ Params: { projectId: string }; Querystring: { packageTaskId?: string } }>("/api/projects/:projectId/production-workflow/package-readiness", async (request, reply) => {
     const cancellation = requestCancellation(request, reply);
-    try { return await runProductionOperation(dependencies, "Package readiness is not configured.", workflow => workflow.readPackageReadiness?.({
-      projectId: request.params.projectId, signal: cancellation.signal,
-      ...(request.query.packageTaskId === undefined ? {} : { packageTaskId: request.query.packageTaskId })
-    })); } finally { cancellation.dispose(); }
+    try { return await observeRead(request, reply, "package-readiness", () =>
+      runProductionOperation(dependencies, "Package readiness is not configured.", workflow => workflow.readPackageReadiness?.({
+        projectId: request.params.projectId, signal: cancellation.signal,
+        ...(request.query.packageTaskId === undefined ? {} : { packageTaskId: request.query.packageTaskId })
+      })), cancellation.signal); } finally { cancellation.dispose(); }
   });
   server.get<{ Params: { projectId: string }; Querystring: { packageTaskId?: string; includeRender?: string } }>("/api/projects/:projectId/production-workflow", async (request, reply) => {
     const cancellation = requestCancellation(request, reply);
-    try { return await runProductionOperation(dependencies, "Production workflow is not configured.", (workflow) => workflow.read?.({
-      projectId: request.params.projectId,
-      signal: cancellation.signal,
-      ...(request.query.includeRender === "true" ? { includeRender: true } : {}),
-      ...(request.query.packageTaskId === undefined ? {} : { packageTaskId: request.query.packageTaskId })
-    })); } finally { cancellation.dispose(); }
+    try { return await observeRead(request, reply, "production-workflow", () =>
+      runProductionOperation(dependencies, "Production workflow is not configured.", workflow => workflow.read?.({
+        projectId: request.params.projectId,
+        signal: cancellation.signal,
+        ...(request.query.includeRender === "true" ? { includeRender: true } : {}),
+        ...(request.query.packageTaskId === undefined ? {} : { packageTaskId: request.query.packageTaskId })
+      })), cancellation.signal); } finally { cancellation.dispose(); }
   });
   server.post<{ Params: { projectId: string }; Body: CreateProductionPackageRequestBody; Reply: ShellCreateProductionPackageRequestResponseDto }>("/api/projects/:projectId/production-workflow/package/request", async (request) =>
     runProductionOperation(dependencies, "Package handoff is not configured.", (workflow) => workflow.createPackageRequest?.({ projectId: request.params.projectId, request: request.body.request })));
@@ -264,11 +281,26 @@ export function createLocalShellServer(
   });
 
   server.get<{ Params: { projectId: string } }>("/api/projects/:projectId", async (request, reply) =>
-    openProjectDashboard(dependencies, request.params.projectId, reply)
+    observeRead(request, reply, "dashboard", () => openProjectDashboard(dependencies, request.params.projectId, reply))
+  );
+
+  server.get<{ Params: { projectId: string }; Reply: ShellProjectWorkspaceDto | ShellRecoveryDto }>(
+    "/api/projects/:projectId/workspace", async (request, reply) => {
+      const result = await dependencies.workspace.loadProject?.({ projectId: request.params.projectId });
+      if (result?.status !== "loaded") {
+        return reply.code(404).send({
+          kind: "not-found", message: "The project manifest is missing or invalid. Reload the project to try again.",
+          choices: ["reload-project"]
+        });
+      }
+
+      const { projectId, title, updatedAt } = result.snapshot.manifest;
+      return { projectId, title, updatedAt, workflowStatus: "pending" };
+    }
   );
 
   server.get<{ Params: { projectId: string } }>("/api/projects/:projectId/readiness", async (request, reply) => {
-    const dashboard = await readProjectDashboard(dependencies, request.params.projectId);
+    const dashboard = await observeRead(request, reply, "dashboard", () => readProjectDashboard(dependencies, request.params.projectId));
     if (dashboard === undefined) {
       return reply.code(404).send({ kind: "not-found", message: "Project was not found.", choices: ["reload-project"] });
     }
@@ -330,14 +362,14 @@ export function createLocalShellServer(
         return reply.code(501).send(createSourceWorkflowUnavailableResponse());
       }
 
-      return sourceOperationResponse(
-        dependencies,
-        request.params.projectId,
-        await dependencies.sources.captureSources({
-          projectId: request.params.projectId,
-          sourceIds: request.body.sourceIds
-        })
-      );
+      const { projectId } = request.params;
+      const result = await dependencies.sources.captureSources({ projectId, sourceIds: request.body.sourceIds });
+      if (result.status !== "captured") return sourceOperationResponse(dependencies, projectId, result);
+
+      return {
+        result,
+        workflow: createSourceWorkflowReadModel(projectId, result.collection, calculateSourceReadiness(result.collection))
+      };
     }
   );
 
@@ -622,15 +654,18 @@ export function createLocalShellServer(
   );
 
   server.get<{ Params: { projectId: string } }>("/api/projects/:projectId/narration/preview", async (request, reply) => {
-    if (dependencies.narration?.readPreview === undefined) {
+    const narration = dependencies.narration;
+    if (narration?.readPreview === undefined) {
       return reply.code(501).send({ kind: "not-found", message: "narration preview route is not available.", choices: [] });
     }
 
     const input = { projectId: request.params.projectId };
-    const preview = await dependencies.narration.readPreview(input);
-    return dependencies.narration.readStage === undefined
-      ? preview
-      : { ...preview, stage: await dependencies.narration.readStage(input) };
+    return observeRead(request, reply, "narration-preview", async () => {
+      const preview = await traceDiagnostic("narration.preview", () => narration.readPreview!(input));
+      return narration.readStage === undefined
+        ? preview
+        : { ...preview, stage: await traceDiagnostic("narration.stage", () => narration.readStage!(input)) };
+    });
   });
 
   server.get<{ Params: { projectId: string; previewId: string } }>("/api/projects/:projectId/narration/caption-warning-audio/:previewId", async (request, reply) => {
@@ -811,6 +846,16 @@ export function createLocalShellServer(
 
     return dependencies.renderer.readStatus({ projectId: request.params.projectId });
   });
+
+  server.get<{ Params: { projectId: string }; Reply: ShellRenderAttemptObservationDto }>(
+    "/api/projects/:projectId/render/attempt-observation", async (request, reply) => {
+      const { projectId } = request.params;
+      if (dependencies.renderer?.readAttemptObservation === undefined) {
+        return reply.code(503).send({ ...createRendererUnavailableResponse(), projectId });
+      }
+
+      return dependencies.renderer.readAttemptObservation({ projectId });
+    });
 
   server.get<{ Params: { projectId: string } }>("/api/projects/:projectId/render/logs", async (request, reply) => {
     if (dependencies.renderer?.readLogs === undefined) {
@@ -1111,7 +1156,7 @@ function createSourceWorkflowRow(source: SourceRecord): ShellSourceWorkflowRowDt
   return {
     sourceId: source.sourceId,
     url: source.url,
-    ...(source.title === undefined ? {} : { title: source.title }),
+    ...(typeof source.title === "string" ? { title: source.title } : {}),
     status: source.status,
     origin: source.origin,
     ...(source.attribution?.resolvedUrl === undefined ? {} : { resolvedUrl: source.attribution.resolvedUrl }),
@@ -1163,7 +1208,7 @@ async function readProjectDashboard(
     return undefined;
   }
 
-  const result = await dependencies.workspace.loadProject({ projectId });
+  const result = await traceDiagnostic("dashboard.manifest", () => dependencies.workspace.loadProject!({ projectId }));
   if (result.status !== "loaded") {
     return undefined;
   }
@@ -1171,7 +1216,7 @@ async function readProjectDashboard(
   const folderName = result.snapshot.projectPath.split("/").at(-1) ?? result.snapshot.manifest.projectId;
   const [projected, providers] = await Promise.all([
     readProjectedProject(dependencies, projectSummaryFromManifest(folderName, result.snapshot.projectPath, result.snapshot.manifest)),
-    readProviderSummary(dependencies)
+    traceDiagnostic("dashboard.providers", () => readProviderSummary(dependencies))
   ]);
   return { ...projected, providers };
 }
@@ -1180,14 +1225,14 @@ async function readProjectDashboard(
 async function readProjectedProject(
   dependencies: LocalShellServerDependencies,
   discovered: ProjectSummary
-): Promise<Pick<ShellDashboardDto, "project" | "selectedStage" | "readiness">> {
+): Promise<Pick<ShellDashboardDto, "project" | "selectedStage" | "readiness" | "editorialHandoff">> {
   const input = { projectId: discovered.projectId };
   // Source reads may create/register the collection. Finish that before consumers read its evidence.
   const sources = await readWorkflowResource(dependencies.sources?.readReadiness === undefined
     ? undefined : () => dependencies.sources!.readReadiness!(input), "sources");
   const [artifacts, approvalEntries, narration, production, rendererStatus] = await Promise.all([
-    readArtifactProjectionEvidence(dependencies, input.projectId),
-    readEditorialApprovalEvidence(dependencies, input.projectId),
+    traceDiagnostic("dashboard.artifacts", () => readArtifactProjectionEvidence(dependencies, input.projectId)),
+    traceDiagnostic("dashboard.approvals", () => readEditorialApprovalEvidence(dependencies, input.projectId)),
     readWorkflowResource(dependencies.narration?.readStage === undefined
       ? undefined : () => dependencies.narration!.readStage!(input), "narration"),
     readWorkflowResource(dependencies.productionWorkflow?.read === undefined
@@ -1196,15 +1241,18 @@ async function readProjectedProject(
       ? undefined : () => dependencies.renderer!.readStatus!(input), "render-status")
   ]);
   // Domain "ensure" reads can register metadata. Return the current manifest summary, not the pre-read snapshot.
-  const loaded = await dependencies.workspace.loadProject?.(input);
+  const loaded = await traceDiagnostic("dashboard.manifest-refresh", async () => dependencies.workspace.loadProject?.(input));
   const project = loaded?.status === "loaded"
     ? projectSummaryFromManifest(discovered.folderName, loaded.snapshot.projectPath, loaded.snapshot.manifest)
     : discovered;
   const projection = projectShellWorkflow({ project, sources, artifacts, approvals: approvalEntries, narration, production, rendererStatus });
+  const canHandOff = artifacts.state === "empty" &&
+    projection.readiness.some((stage) => stage.stageId === "sources" && stage.status === "completed");
   return {
     project: createShellProjectSummary(project, projection),
     selectedStage: projection.lastValidStage,
-    readiness: projection.readiness
+    readiness: projection.readiness,
+    ...(canHandOff ? { editorialHandoff: { projectPath: resolve(project.projectPath) } } : {})
   };
 }
 
@@ -1238,7 +1286,7 @@ async function readArtifactProjectionEvidence(
 async function readWorkflowResource<T>(read: (() => Promise<T>) | undefined, label: string): Promise<ProductionWorkflowResource<T>> {
   if (read === undefined) return workflowUnavailable(label);
   try {
-    return { state: "available", value: await read() };
+    return { state: "available", value: await traceDiagnostic(label, read) };
   } catch {
     return workflowUnavailable(label, true);
   }

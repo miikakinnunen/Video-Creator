@@ -8,8 +8,10 @@ import { boundaryFailureDisposition } from "./boundary-contract-validation.js";
 import { boundaryReviewId } from "./boundary-preview-reader.js";
 import {
   matchSceneSpeechBoundaries,
+  matchSourceSpeechBoundaries,
   type SceneSpeechBoundary,
 } from "./scene-speech-boundaries.js";
+import type { PreparedNumericReference } from "./numeric-reference-authority.js";
 import {
   resolveScenePacingPolicy,
   hashScenePacingPolicy,
@@ -97,10 +99,11 @@ const maximumReadFrames = 4096;
 export async function planAlignedSceneSilence(
   input: PlanSceneSilenceInput,
   onlyBoundary?: SceneSpeechBoundary,
+  prepared?: PreparedNumericReference,
 ): Promise<PlanSceneSilenceResult> {
   const resolved = resolveScenePacingPolicy(input.policy);
   if (resolved.status === "blocked") return resolved;
-  const matched = matchSceneSpeechBoundaries(input.inputs);
+  const matched = matchSourceSpeechBoundaries(input.inputs, prepared);
   if (matched.status === "blocked") return matched;
   const segments = input.inputs.narration.segments;
   const fail = (

@@ -57,7 +57,7 @@ The system SHALL compute render preflight from current render-package validity a
 - **WHEN** FFmpeg, FFprobe, the HyperFrames CLI, HyperFrames browser/Chrome support, or required local disk space is unavailable
 - **THEN** the system reports blocking environment issues with remediation text and does not start rendering
 
-Preflight SHALL settle within a 60-second operation deadline as ready, blocked or typed unavailable/check-failed state. Every timed-out or failed dependency SHALL be identified with a retryable inspection or setup recovery action; unknown or unfinished checks SHALL NOT count as ready. Tool-discovery subprocesses SHALL have a five-second maximum bounded by remaining operation time, with cleanup on timeout or cancellation. These limits SHALL NOT shorten render execution or output-inspection timeouts. Expensive synchronous work SHALL yield or be isolated so deadline handling can execute. Successful preflight on the representative investigated workload SHALL complete within the 60-second budget with both full validation passes and final authority barriers intact. The accepted baseline is 15.315 seconds; evidence SHALL report measured min/median/max and observation conditions rather than enforce the superseded under-ten-second target.
+Preflight SHALL settle within a default 30-minute operation deadline shared by the default renderer, render inspection worker and aggregate production workflow as ready, blocked or typed unavailable/check-failed state. Every timed-out or failed dependency SHALL be identified with a retryable inspection or setup recovery action; unknown or unfinished checks SHALL NOT count as ready. Tool-discovery subprocesses SHALL have a five-second maximum bounded by remaining operation time, with cleanup on timeout or cancellation. These limits SHALL NOT shorten render execution or output-inspection timeouts. Expensive synchronous work SHALL yield or be isolated so deadline handling can execute. Successful preflight on a representative approved workload SHALL complete within the active budget with both full validation passes and final authority barriers intact. Timing evidence SHALL report observation conditions and elapsed times, with min/median/max when measured across multiple runs.
 
 #### Scenario: A dependency never resolves
 - **WHEN** a package, approval, execution-input, timeline, tool or disk check does not finish before the preflight deadline
@@ -119,12 +119,12 @@ Preflight reuse SHALL NOT authorize enqueue or command invocation without indepe
 - **THEN** fresh launch validation rejects the changed input, starts no command from stale authority and preserves approved historical content and prior outputs
 
 #### Scenario: Former cutoff does not end current inspection
-- **WHEN** an otherwise valid inspection is still checking at 30 seconds and completes at 45 seconds
-- **THEN** it can publish ready after completing both validation passes and final authority barriers before the 60-second deadline
+- **WHEN** an otherwise valid inspection is still checking at five minutes and completes before the 30-minute deadline
+- **THEN** it can publish ready after completing both validation passes and final authority barriers before the active deadline
 
 #### Scenario: Current default inspection deadline
-- **WHEN** an inspection dependency remains unfinished at 60 seconds
-- **THEN** direct, worker-backed, aggregate and workflow consumers return named non-ready timeout outcomes with a 60,000 ms budget, preserve independently available resources, and retain admission until actual cleanup
+- **WHEN** an inspection dependency remains unfinished at the default 30-minute deadline
+- **THEN** direct, worker-backed, aggregate and workflow consumers return named non-ready timeout outcomes with a 1,800,000 ms budget, preserve independently available resources, and retain admission until actual cleanup
 
 ### Requirement: Local renders use temporary outputs before promotion
 
@@ -236,3 +236,29 @@ The system SHALL expose each successful technical render with stable output byte
 #### Scenario: Preserve stale assessment classification
 - **WHEN** a prior quality report or publish decision no longer matches the output, package, upstream, or policy identity
 - **THEN** output discovery preserves the technical render and reports the downstream evidence as stale rather than current
+
+### Requirement: The renderer exposes current-attempt observation independently of output discovery
+
+The renderer SHALL expose a project-scoped read for current attempt observation through the local shell's typed API. It SHALL reuse durable attempt authority and restart reconciliation, expose exact identity and lifecycle or recovery evidence, and settle independently of package preflight, logs, quality and output discovery.
+
+#### Scenario: Read a current attempt using the narrow operation
+
+- **WHEN** the shell reads the current attempt for a project with an active or terminal attempt
+- **THEN** the response identifies the project and attempt and supplies its authoritative lifecycle status, stage, known timestamps and recovery evidence
+- **AND** the read does not run package preflight, read render logs, inspect quality, discover outputs, or start a render
+- **AND** steady-state observation performs zero writes
+
+#### Scenario: An active attempt from an earlier runtime requires restart repair
+
+- **WHEN** the current durable attempt is active and belongs to an earlier runtime
+- **THEN** the read uses the existing restart reconciliation to record the interruption and its diagnostic log entry and returns the repaired durable attempt
+
+#### Scenario: No trustworthy attempt evidence is available
+
+- **WHEN** the project has no attempt, the attempt repository requires recovery or the renderer is unavailable
+- **THEN** the operation returns distinct typed outcomes for those conditions and does not invent an active or terminal observation
+
+#### Scenario: Existing renderer read contracts remain available
+
+- **WHEN** an existing caller reads combined status, logs or outputs
+- **THEN** the existing route and response contract for that operation remain usable, including discovery of a previous successful output after a failed retry

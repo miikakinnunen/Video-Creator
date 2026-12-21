@@ -6,6 +6,7 @@
 import type { NumericSpeechIssueDetails } from "../shared/numeric-speech-issues.js";
 import type { ApprovalStage } from "../approvals/index.js";
 import type { ProviderId } from "../providers/provider-registry.js";
+import type { PartitionFailureReason } from "./caption-correspondence-windows.js";
 
 /** Current schema version for the project-local narration state bundle. */
 export const narrationSchemaVersion = 2;
@@ -246,6 +247,10 @@ export interface AnchoredCaptionSpanPolicy {
   readonly nearbyConflictSupport?: "exact-connector-v1";
   /** Absent in earlier proofs, which retain their original punctuation checks. */
   readonly sentenceBreakSupport?: "original-measured-context-v1";
+  /** Replays original sentence ownership and measured support for edge removals. */
+  readonly sentenceEdgeRemovalSupport?: "original-measured-word-v1";
+  /** Allows grouped pronunciation to use a hyphen split proved by the original phrase. */
+  readonly groupedHyphenSupport?: "original-phrase-v1";
   readonly maxConflictTokens: 4;
   readonly maxSupportSeconds: 3;
   readonly minimumOriginalAnchors: 4;
@@ -336,6 +341,15 @@ export interface AnchoredSpeechTimingReconciliation {
   readonly corrections: readonly SpeechTimingCorrection[];
   readonly replacements: readonly AnchoredCaptionReplacement[];
   readonly effectiveSegments: readonly EffectiveCaptionSegment[];
+  /** Present only when generation used bounded correspondence. Replay must independently derive the same seams. */
+  readonly windowedCorrespondence?: {
+    readonly schemaVersion: 1;
+    readonly sections: readonly (import("./caption-correspondence-windows.js").CaptionWindowProof & {
+      readonly segmentId: string;
+      /** Hash of the exact source-bound wording decisions applied in this section. */
+      readonly wordingReviewHash?: string;
+    })[];
+  };
 }
 
 /** Numeric successor retains original anchored support and records separately
@@ -476,6 +490,8 @@ export interface NarrationValidationIssue extends NumericSpeechIssueDetails {
   /** Human-readable diagnostic detail suitable for project inspection. */
   readonly message: string;
   readonly conflict?: CaptionCorrespondenceConflict;
+  /** Indicates that the matcher could not verify a safe partition. */
+  readonly partitionFailure?: PartitionFailureReason;
   readonly replacementSpanId?: string;
   readonly sourceStartSeconds?: number;
   readonly sourceEndSeconds?: number;

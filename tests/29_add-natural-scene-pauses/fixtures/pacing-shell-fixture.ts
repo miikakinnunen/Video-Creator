@@ -8,15 +8,17 @@ import { createLocalShellServer } from "../../../src/backend/index.js";
 import type { LocalShellServerDependencyOptions } from "../../../src/backend/start.js";
 import { createShellApiClient } from "../../../src/frontend/api-client.js";
 import { createArtifactSetFixture } from "../../06_research-script-storyboard-artifacts/fixtures/artifact-fixtures.js";
+import type { SpeechTimingSegment } from "../../../src/narration/index.js";
 
 /** Production startup, routes and persistence; only external search/audio/alignment are injected. */
-export async function pacingShellFixture(config: { substituteWord?: boolean | "sentence-start"; roundedDuration?: boolean; speechEdgeModelDirectory?: string; numeric?: boolean; numericAtEnd?: boolean; reviewableBoundary?: boolean; reviewableSegmentIds?: readonly string[]; generatedGraphics?: boolean; scriptText?: Readonly<Record<string, string>>; measuredFirstPhrase?: Readonly<Record<string, readonly string[]>>; zeroDurationWordId?: string; realSpeechPython?: string } = {}) {
+export async function pacingShellFixture(config: { substituteWord?: boolean | "sentence-start"; roundedDuration?: boolean; speechEdgeModelDirectory?: string; numeric?: boolean; numericAtEnd?: boolean; reviewableBoundary?: boolean; reviewableSegmentIds?: readonly string[]; generatedGraphics?: boolean; scriptText?: Readonly<Record<string, string>>; sceneNarration?: Readonly<Record<string, readonly [string, string]>>; measuredFirstPhrase?: Readonly<Record<string, readonly string[]>>; measuredSections?: Readonly<Record<string, Pick<SpeechTimingSegment, "durationSeconds" | "phrases">>>; zeroDurationWordId?: string; realSpeechPython?: string } = {}) {
   const { createLocalShellServerDependencies } =
     await import("../../../src/backend/start.js");
   const root = await mkdtemp(join(tmpdir(), "caption-mounted-shell-"));
   let sequence = 0;
 
   let audioCalls = 0;
+  const providerRequests: { segmentId: string; text: string }[] = [];
   let audioFactoryCalls = 0;
   const fixture = createPacingFixture({ sampleRate: 24000 });
   const numericText = (text: string, spoken = false) => config.numeric
@@ -47,7 +49,10 @@ export async function pacingShellFixture(config: { substituteWord?: boolean | "s
           providerId,
           async generateSegment(input) {
             audioCalls++;
-            const samples = Math.round(duration * 24000);
+            providerRequests.push({ segmentId: input.segmentId, text: input.text });
+            const measured = config.measuredSections?.[input.segmentId];
+            const segmentDuration = measured?.durationSeconds ?? duration;
+            const samples = Math.round(segmentDuration * 24000);
             const audio = Buffer.alloc(44 + samples * 2);
             audio.write("RIFF", 0);
             audio.writeUInt32LE(audio.length - 8, 4);
@@ -61,7 +66,16 @@ export async function pacingShellFixture(config: { substituteWord?: boolean | "s
             audio.writeUInt16LE(16, 34);
             audio.write("data", 36);
             audio.writeUInt32LE(audio.length - 44, 40);
-            fixture.pcm.copy(audio, 44 + 7440 * 2);
+            if (measured && config.sceneNarration) {
+              const signal = Buffer.from([0x40, 0x1f, 0xc0, 0xe0]);
+              for (const phrase of measured.phrases) {
+                for (const word of phrase.words ?? []) {
+                  audio.fill(signal, 44 + Math.round(word.startSeconds * 24000) * 2, 44 + Math.round(word.endSeconds * 24000) * 2);
+                }
+              }
+            } else {
+              fixture.pcm.copy(audio, 44 + 7440 * 2);
+            }
             if ((config.reviewableBoundary && input.segmentId === "script-hook") || config.reviewableSegmentIds?.includes(input.segmentId)) {
               for (let frame = Math.round(2.31 * 24000); frame < Math.round(2.93 * 24000); frame++)
                 audio.writeInt16LE(frame >= Math.round(2.41 * 24000) && frame < Math.round(2.91 * 24000) ? 0 : 7000, 44 + frame * 2);
@@ -75,7 +89,7 @@ export async function pacingShellFixture(config: { substituteWord?: boolean | "s
               status: "generated",
               providerId,
               audioArtifactRef,
-              durationSeconds: config.roundedDuration ? Number(duration.toFixed(6)) : duration,
+              durationSeconds: config.roundedDuration ? Number(segmentDuration.toFixed(6)) : segmentDuration,
               timingQuality: "exact",
               warnings: [],
               providerMetadata: {
@@ -86,7 +100,7 @@ export async function pacingShellFixture(config: { substituteWord?: boolean | "s
               media: {
                 kind: "verified-audio",
                 artifactRef: audioArtifactRef,
-                durationSeconds: config.roundedDuration ? Number(duration.toFixed(6)) : duration,
+                durationSeconds: config.roundedDuration ? Number(segmentDuration.toFixed(6)) : segmentDuration,
                 container: "wav",
                 codec: "pcm_s16le",
                 sampleRate: 24000,
@@ -108,7 +122,7 @@ export async function pacingShellFixture(config: { substituteWord?: boolean | "s
             audioArtifactRef: input.audioArtifactRef,
             inputAudioHash: input.inputAudioHash,
             durationSeconds: input.durationSeconds,
-            phrases: fixture.phrases.map((original, index) => {
+            phrases: config.measuredSections?.[input.segmentId]?.phrases ?? fixture.phrases.map((original, index) => {
               const shift = unsafe && index === 1 ? 0.61 : 0;
               const measured = index === 0 ? config.measuredFirstPhrase?.[input.segmentId] : undefined;
               if (measured) assert.equal(measured.length, original.words!.length);
@@ -181,9 +195,12 @@ export async function pacingShellFixture(config: { substituteWord?: boolean | "s
           status: response.statusCode,
           payload: isAudio ? undefined : response.json(),
         });
+        const headers = new Headers({ "content-type": contentType });
+        const numericPreview = response.headers["x-numeric-preview"];
+        if (typeof numericPreview === "string") headers.set("x-numeric-preview", numericPreview);
         return new Response(isAudio ? new Uint8Array(response.rawPayload) : response.body, {
           status: response.statusCode,
-          headers: { "content-type": contentType },
+          headers,
         });
       } finally { pendingRequests.delete(pending); }
     },
@@ -236,8 +253,8 @@ export async function pacingShellFixture(config: { substituteWord?: boolean | "s
         scenes: script.sections.flatMap((section, i) => {
           const replacement = config.scriptText?.[section.kind];
           const split = replacement?.indexOf(" ") ?? -1;
-          const lines = replacement !== undefined && split > 0
-            ? [replacement.slice(0, split), replacement.slice(split + 1)] : fixture.phrases.map(phrase => numericText(phrase.text));
+          const lines = config.sceneNarration?.[section.kind] ?? (replacement !== undefined && split > 0
+            ? [replacement.slice(0, split), replacement.slice(split + 1)] : fixture.phrases.map(phrase => numericText(phrase.text)));
           return lines.map((narration, j) => ({
             ...base.storyboard.scenes[0],
             sceneId: `scene-${i * 2 + j + 1}`,
@@ -288,6 +305,7 @@ export async function pacingShellFixture(config: { substituteWord?: boolean | "s
       projectId,
       root,
       requests,
+      providerRequests,
 
       get dependencies() {
         return dependencies;

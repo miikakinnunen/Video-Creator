@@ -1,4 +1,6 @@
-import type { SetNumericPronunciationRequestBody, RevokeNumericPronunciationRequestBody, ReadNumericSpeechResult, MutateNumericSpeechResult, ReadNumericPronunciationPreviewResult } from "../shared/numeric-speech-contracts.js";
+import type { SetNumericPronunciationRequestBody, RevokeNumericPronunciationRequestBody, ReadNumericSpeechResult, MutateNumericSpeechResult,
+  ReadNumericPronunciationPreviewResult, ReadNumericSpeechPreparationResult, SaveNumericSpeechReviewBatchRequestBody,
+  SaveNumericSpeechReviewBatchResult, RevokeNumericSpeechReviewRequestBody, RevokeNumericSpeechReviewResult } from "../shared/numeric-speech-contracts.js";
 import type { BoundaryReviewClient, ReadBoundaryAudioResult } from "../shared/boundary-review-contracts.js";
 /**
  * Typed API client for the local React operator shell.
@@ -37,8 +39,10 @@ import type {
   ShellNarrationRenderPreflightDto,
   ShellProjectListDto,
   ShellProjectDiscoveryDto,
+  ShellProjectWorkspaceDto,
   ShellProductionWorkflowDto,
   ShellProviderSummaryDto,
+  ShellRenderAttemptObservationDto,
   ShellRenderLogsDto,
   ShellRenderOutputDiscoveryDto,
   ShellRenderPreflightDto,
@@ -70,7 +74,7 @@ export class ShellApiError extends Error {
   readonly route: string;
   /** HTTP status returned by the local backend. */
   readonly statusCode: number;
-  /** Parsed JSON response body returned by the local backend. */
+  /** Parsed JSON response body, when available. */
   readonly payload: unknown;
 
   /**
@@ -78,14 +82,30 @@ export class ShellApiError extends Error {
    *
    * @param route - Backend route that failed.
    * @param statusCode - HTTP status returned by the backend.
-   * @param payload - Parsed JSON body returned by the backend.
+   * @param payload - Parsed JSON body, or undefined if the body could not be decoded.
    */
   constructor(route: string, statusCode: number, payload: unknown) {
-    super(`Shell API ${route} failed with ${statusCode}: ${JSON.stringify(payload)}`);
+    super(`Shell API ${route} failed with HTTP ${statusCode}`);
     this.name = "ShellApiError";
     this.route = route;
     this.statusCode = statusCode;
     this.payload = payload;
+  }
+}
+
+/** A request failed before it received an HTTP response. */
+export class ShellNetworkError extends Error {
+  constructor(readonly route: string, cause: unknown) {
+    super("Could not connect to the workflow service.", { cause });
+    this.name = "ShellNetworkError";
+  }
+}
+
+/** A successful response could not be decoded. */
+export class ShellInvalidResponseError extends Error {
+  constructor(readonly route: string, cause: unknown) {
+    super("The workflow service returned an invalid response.", { cause });
+    this.name = "ShellInvalidResponseError";
   }
 }
 
@@ -115,6 +135,9 @@ export interface ShellApiClient extends BoundaryReviewClient {
   readNumericSpeech(projectId: string, options?: { readonly signal?: AbortSignal }): Promise<ReadNumericSpeechResult>;
   setNumericPronunciation(projectId: string, body: SetNumericPronunciationRequestBody, options?: { readonly signal?: AbortSignal }): Promise<MutateNumericSpeechResult>;
   revokeNumericPronunciation(projectId: string, body: RevokeNumericPronunciationRequestBody, options?: { readonly signal?: AbortSignal }): Promise<MutateNumericSpeechResult>;
+  readNumericSpeechPreparation(projectId: string, options?: { readonly signal?: AbortSignal }): Promise<ReadNumericSpeechPreparationResult>;
+  saveNumericSpeechReviewBatch(projectId: string, body: SaveNumericSpeechReviewBatchRequestBody, options?: { readonly signal?: AbortSignal }): Promise<SaveNumericSpeechReviewBatchResult>;
+  revokeNumericSpeechReview(projectId: string, body: RevokeNumericSpeechReviewRequestBody, options?: { readonly signal?: AbortSignal }): Promise<RevokeNumericSpeechReviewResult>;
   readNumericPronunciationPreview(projectId: string, input: { readonly expressionId: string; readonly binding: string }, options?: { readonly signal?: AbortSignal }): Promise<ReadNumericPronunciationPreviewResult>;
 
   /** Optional for older injected shell clients; production always provides image routes. */
@@ -124,8 +147,8 @@ export interface ShellApiClient extends BoundaryReviewClient {
   reviewSceneImages?(projectId: string, options?: { readonly signal?: AbortSignal }): Promise<SceneImageReviewResponseDto>;
   reconcileSceneImages?(projectId: string, body: ReconcileSceneImagesBody, options?: { readonly signal?: AbortSignal }): Promise<SceneImageMutationResponseDto>;
   importGeneratedResult?(projectId: string): Promise<GeneratedResultDto>;
-  readGeneratedResult?(projectId: string): Promise<GeneratedResultDto | undefined>;
-  readGeneratedConfirmation?(projectId: string, resultId: string): Promise<SavedGeneratedConfirmation["confirmation"] | undefined>;
+  readGeneratedResult?(projectId: string, options?: { readonly signal?: AbortSignal }): Promise<GeneratedResultDto | undefined>;
+  readGeneratedConfirmation?(projectId: string, resultId: string, options?: { readonly signal?: AbortSignal }): Promise<SavedGeneratedConfirmation["confirmation"] | undefined>;
   approveGeneratedStoryboard?(projectId: string, body: ApproveStageRequestBody & { readonly generatedSelection: GeneratedSelection }):
     Promise<Extract<ApproveGeneratedStoryboardResponseDto, { status: "approved" }>>;
   retryGeneratedImages?(projectId: string, resultId: string): Promise<GeneratedAttachmentResponseDto>;
@@ -135,8 +158,10 @@ export interface ShellApiClient extends BoundaryReviewClient {
   listProjects(): Promise<ShellProjectListDto>;
   /** Creates a project and returns the backend creation response. */
   createProject(body: CreateShellProjectRequestBody): Promise<{ readonly project: ShellProjectListDto["projects"][number] }>;
+  /** Reads the current manifest metadata used to enter a workspace. */
+  readProjectWorkspace(projectId: string, options?: { readonly signal?: AbortSignal }): Promise<ShellProjectWorkspaceDto>;
   /** Opens a project dashboard by project ID. */
-  openProject(projectId: string): Promise<ShellDashboardDto>;
+  openProject(projectId: string, options?: { readonly signal?: AbortSignal }): Promise<ShellDashboardDto>;
   /** Selects a project and returns its dashboard state. */
   selectProject(projectId: string): Promise<ShellDashboardDto>;
   /** Resumes a project stage, defaulting to the backend's last valid stage. */
@@ -144,9 +169,9 @@ export interface ShellApiClient extends BoundaryReviewClient {
   /** Reads provider configuration state for dashboard display. */
   readProviders(): Promise<ShellProviderSummaryDto>;
   /** Reads stage readiness badges for the selected project. */
-  readReadiness(projectId: string): Promise<unknown>;
+  readReadiness(projectId: string, options?: { readonly signal?: AbortSignal }): Promise<unknown>;
   /** Reads source issue cards for the Sources tab. */
-  readSourceIssues(projectId: string): Promise<ShellSourceIssuesResponse>;
+  readSourceIssues(projectId: string, options?: { readonly signal?: AbortSignal }): Promise<ShellSourceIssuesResponse>;
   /** Discovers candidate sources from the configured discovery provider. */
   discoverSources(projectId: string, body: DiscoverSourcesRequestBody): Promise<DiscoverSourcesResponseDto>;
   /** Adds one operator-supplied URL to the source workflow. */
@@ -169,7 +194,7 @@ export interface ShellApiClient extends BoundaryReviewClient {
   /** Continues after accepting a source warning. */
   continueSourceWithWarning(projectId: string, sourceId: string, note?: string): Promise<ShellActionResponse>;
   /** Reads the active artifact set for artifact-backed tabs. */
-  readActiveArtifacts(projectId: string): Promise<ShellActiveArtifactsResponse>;
+  readActiveArtifacts(projectId: string, options?: { readonly signal?: AbortSignal }): Promise<ShellActiveArtifactsResponse>;
   /** Imports a handoff or manual JSON artifact set. */
   importArtifacts(projectId: string, body: ImportArtifactRequestBody): Promise<ShellActionResponse>;
   /** Edits one artifact field through the backend route. */
@@ -208,10 +233,12 @@ export interface ShellApiClient extends BoundaryReviewClient {
   startRender(projectId: string): Promise<ShellStartRenderResponseDto>;
   /** Reads current or latest storyboard render status. */
   readRenderStatus(projectId: string): Promise<ShellRenderStatusDto>;
+  /** Observes the project's durable current attempt on an abortable, dedicated read. */
+  readRenderAttemptObservation(projectId: string, options?: { readonly signal?: AbortSignal }): Promise<ShellRenderAttemptObservationDto>;
   /** Reads preserved storyboard render logs. */
   readRenderLogs(projectId: string): Promise<ShellRenderLogsDto>;
   /** Discovers current storyboard render outputs for the Outputs tab. */
-  discoverRenderOutputs(projectId: string): Promise<ShellRenderOutputDiscoveryDto>;
+  discoverRenderOutputs(projectId: string, options?: { readonly signal?: AbortSignal }): Promise<ShellRenderOutputDiscoveryDto>;
   /** Builds an identity-based URL for browser MP4 playback. */
   buildOutputMediaUrl(identity: ShellOutputIdentity): string;
   /** Builds an identity-based URL for one associated caption track. */
@@ -300,14 +327,14 @@ export function createShellApiClient(options: ShellApiClientOptions = {}): Shell
       if (!record(payload) || payload.status !== "imported" || !isGeneratedResultDto(payload.result, projectId)) throw invalidGeneratedResponse();
       return payload.result;
     },
-    async readGeneratedResult(projectId) {
-      const payload: unknown = await request(fetchImpl, baseUrl, generatedResultUrl(projectId));
+    async readGeneratedResult(projectId, options) {
+      const payload: unknown = await request(fetchImpl, baseUrl, generatedResultUrl(projectId), { signal: options?.signal });
       if (record(payload) && payload.status === "empty") return undefined;
       if (!record(payload) || payload.status !== "ready" || !isGeneratedResultDto(payload.result, projectId)) throw invalidGeneratedResponse();
       return payload.result;
     },
-    async readGeneratedConfirmation(projectId, resultId) {
-      const payload: unknown = await request(fetchImpl, baseUrl, generatedResultConfirmationUrl(projectId, resultId));
+    async readGeneratedConfirmation(projectId, resultId, options) {
+      const payload: unknown = await request(fetchImpl, baseUrl, generatedResultConfirmationUrl(projectId, resultId), { signal: options?.signal });
       if (record(payload) && payload.status === "unconfirmed") return undefined;
       if (!record(payload) || payload.status !== "confirmed" || !isGeneratedConfirmation(payload.confirmation) ||
           payload.confirmation.projectId !== projectId || payload.confirmation.resultId !== resultId) throw invalidGeneratedResponse();
@@ -345,13 +372,15 @@ export function createShellApiClient(options: ShellApiClientOptions = {}): Shell
     discoverProjects: () => request(fetchImpl, baseUrl, "/api/projects/discovery"),
     listProjects: () => request(fetchImpl, baseUrl, "/api/projects"),
     createProject: (body) => request(fetchImpl, baseUrl, "/api/projects", { method: "POST", body }),
-    openProject: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}`),
+    readProjectWorkspace: (projectId, options) => request(fetchImpl, baseUrl,
+      `/api/projects/${encodeURIComponent(projectId)}/workspace`, { signal: options?.signal }),
+    openProject: (projectId, options) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}`, { signal: options?.signal }),
     selectProject: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/select`, { method: "POST" }),
     resumeProject: (projectId, body) =>
       request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/resume`, { method: "POST", body }),
     readProviders: () => request(fetchImpl, baseUrl, "/api/providers"),
-    readReadiness: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/readiness`),
-    readSourceIssues: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/sources/issues`),
+    readReadiness: (projectId, options) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/readiness`, { signal: options?.signal }),
+    readSourceIssues: (projectId, options) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/sources/issues`, { signal: options?.signal }),
     discoverSources: (projectId, body) =>
       request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/sources/discover`, { method: "POST", body }),
     addManualSourceUrl: (projectId, body) =>
@@ -385,7 +414,7 @@ export function createShellApiClient(options: ShellApiClientOptions = {}): Shell
         `/api/projects/${encodeURIComponent(projectId)}/sources/${encodeURIComponent(sourceId)}/continue-with-warning`,
         { method: "POST", body: { sourceId, action: "continue-without-source", note } }
       ),
-    readActiveArtifacts: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/artifacts/active`),
+    readActiveArtifacts: (projectId, options) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/artifacts/active`, { signal: options?.signal }),
     importArtifacts: (projectId, body) =>
       request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/artifacts/import`, { method: "POST", body }),
     editArtifact: (projectId, body) =>
@@ -418,6 +447,12 @@ export function createShellApiClient(options: ShellApiClientOptions = {}): Shell
     readNumericSpeech: (projectId, options) => request(fetchImpl, baseUrl, numericRoute(projectId), { signal: options?.signal }),
     setNumericPronunciation: (projectId, body, options) => request(fetchImpl, baseUrl, numericRoute(projectId), { method: "POST", body, signal: options?.signal }),
     revokeNumericPronunciation: (projectId, body, options) => request(fetchImpl, baseUrl, numericRoute(projectId), { method: "DELETE", body, signal: options?.signal }),
+    readNumericSpeechPreparation: (projectId, options) =>
+      request(fetchImpl, baseUrl, `${numericRoute(projectId)}/preparation`, { signal: options?.signal }),
+    saveNumericSpeechReviewBatch: (projectId, body, options) =>
+      request(fetchImpl, baseUrl, `${numericRoute(projectId)}/preparation`, { method: "POST", body, signal: options?.signal }),
+    revokeNumericSpeechReview: (projectId, body, options) =>
+      request(fetchImpl, baseUrl, `${numericRoute(projectId)}/preparation`, { method: "DELETE", body, signal: options?.signal }),
     readNumericPronunciationPreview: async (projectId, input, options) => {
       const route = `${numericRoute(projectId)}/preview?${new URLSearchParams(input)}`;
       const response = await fetchImpl(`${baseUrl}${route}`, { signal: options?.signal });
@@ -468,8 +503,23 @@ export function createShellApiClient(options: ShellApiClientOptions = {}): Shell
     readRenderPreflight: (projectId, options) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/render/preflight`, { signal: options?.signal }),
     startRender: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/render/start`, { method: "POST" }),
     readRenderStatus: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/render/status`),
+    async readRenderAttemptObservation(projectId, options) {
+      try {
+        return await request<ShellRenderAttemptObservationDto>(
+          fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/render/attempt-observation`, { signal: options?.signal }
+        );
+      } catch (error) {
+        if (error instanceof ShellApiError && error.statusCode === 503 && record(error.payload)) {
+          const { status, code, message, projectId: responseProjectId } = error.payload;
+          if (status === "unavailable" && code === "renderer-unavailable" && typeof message === "string" && responseProjectId === projectId) {
+            return { status, code, message, projectId };
+          }
+        }
+        throw error;
+      }
+    },
     readRenderLogs: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/render/logs`),
-    discoverRenderOutputs: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/outputs`),
+    discoverRenderOutputs: (projectId, options) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/outputs`, { signal: options?.signal }),
     buildOutputMediaUrl: (identity) => outputDeliveryUrl(baseUrl, identity, "video", "media"),
     buildOutputCaptionUrl: ({ captionKind, ...identity }) => outputDeliveryUrl(baseUrl, identity, captionKind, "media"),
     buildOutputDownloadUrl: ({ artifactKind, ...identity }) => outputDeliveryUrl(baseUrl, identity, artifactKind, "download"),
@@ -526,14 +576,31 @@ interface RequestOptions {
 
 async function request<T>(fetchImpl: ShellFetch, baseUrl: string, route: string, options: RequestOptions = {}): Promise<T> {
   const multipart = options.body instanceof FormData;
-  const response = await fetchImpl(`${baseUrl}${route}`, {
+  const init: RequestInit = {
     method: options.method ?? "GET",
     headers: options.body === undefined || multipart ? undefined : { "content-type": "application/json" },
     body: multipart ? options.body as FormData : options.body === undefined ? undefined : JSON.stringify(options.body),
     signal: options.signal
-  });
+  };
+  options.signal?.throwIfAborted();
+  let response: Response;
+  try {
+    response = await fetchImpl(`${baseUrl}${route}`, init);
+  } catch (error) {
+    options.signal?.throwIfAborted();
+    throw new ShellNetworkError(route, error);
+  }
 
-  const payload = (await response.json()) as T;
+  options.signal?.throwIfAborted();
+  let payload: T;
+  try {
+    payload = (await response.json()) as T;
+  } catch (error) {
+    options.signal?.throwIfAborted();
+    if (!response.ok) throw new ShellApiError(route, response.status, undefined);
+    throw new ShellInvalidResponseError(route, error);
+  }
+  options.signal?.throwIfAborted();
   if (!response.ok) {
     throw new ShellApiError(route, response.status, payload);
   }

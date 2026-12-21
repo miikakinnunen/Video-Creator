@@ -24,7 +24,12 @@ describe("production workflow frontend smoke", () => {
       const active = renderRead === 2;
       return renderStage(active ? "rendering" : "succeeded");
     });
-    const startProductionRender = vi.fn(async () => ({ status: "started", attempt: { attemptId: "production-attempt-2" } }));
+    const startProductionRender = vi.fn(async () => ({ status: "started", attempt: { attemptId: "production-attempt-1", status: "queued" } }));
+    const readRenderAttemptObservation = vi.fn(async () => ({
+      status: "available" as const,
+      projectId,
+      attempt: { attemptId: "production-attempt-1", status: "succeeded" as const }
+    }));
     const startRender = vi.fn(async () => { throw new Error("legacy render route must not be used when production workflow is available"); });
     const startProductionAssessment = vi.fn(async () => {
       throw new ShellApiError("/production-workflow/quality/assessments", 409, {
@@ -35,6 +40,7 @@ describe("production workflow frontend smoke", () => {
     });
     const client = smokeClient({
       readRenderStage,
+      readRenderAttemptObservation,
       readProductionWorkflow: vi.fn(async () => workflow()),
       startProductionRender,
       startRender,
@@ -60,10 +66,11 @@ describe("production workflow frontend smoke", () => {
     expect(document.body.textContent).not.toContain("/private/project");
     expect(document.body.textContent).not.toContain("privatePath");
 
-    await waitFor(() => expect(readRenderStage.mock.calls.length).toBeGreaterThanOrEqual(3));
+    await waitFor(() => expect(readRenderAttemptObservation).toHaveBeenCalledTimes(1));
     const readsAtTerminal = readRenderStage.mock.calls.length;
     await new Promise((resolve) => setTimeout(resolve, 25));
     expect(readRenderStage).toHaveBeenCalledTimes(readsAtTerminal);
+    expect(readRenderAttemptObservation).toHaveBeenCalledTimes(1);
 
     view.unmount();
     await new Promise((resolve) => setTimeout(resolve, 15));

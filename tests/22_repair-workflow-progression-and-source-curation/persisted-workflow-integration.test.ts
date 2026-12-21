@@ -135,6 +135,11 @@ it("curates discovered sources and progresses persisted editorial and narration 
       await assertStage(projectId, next);
       await restart();
       await assertStage(projectId, next);
+      expect(await client.readActiveArtifacts(projectId)).toMatchObject({
+        approvals: expect.arrayContaining([expect.objectContaining({
+          stage, status: "current", artifactVersion: metadata.artifactVersion, artifactHash: metadata.artifactHash
+        })])
+      });
     }
     expect(await client.generateNarration(projectId)).toMatchObject({ status: "succeeded", stage: { recommendedNextAction: "generate-timing" } });
     expect(await client.generateSubtitleTiming(projectId)).toMatchObject({ status: "succeeded", stage: { recommendedNextAction: "export-subtitles" } });
@@ -145,6 +150,16 @@ it("curates discovered sources and progresses persisted editorial and narration 
     expect(ready.readiness.find((card) => card.stageId === "narration_subtitles")?.status).toBe("completed");
     await restart();
     expect((await assertStage(projectId, "render")).readiness).toEqual(ready.readiness);
+    const { approvals } = createLocalShellServerDependencies(options);
+    expect(await approvals!.invalidateApproval({ projectId, stage: "storyboard",
+      reason: "artifact-edited", invalidatedBy: "operator", invalidatedAt: new Date().toISOString(),
+      detail: "Review updated storyboard evidence."
+    })).toMatchObject({ status: "invalidated" });
+    const pacingRecovery = await assertStage(projectId, "storyboard");
+    expect(pacingRecovery.readiness.find((card) => card.stageId === "narration_subtitles")).toMatchObject({
+      issues: expect.arrayContaining([expect.objectContaining({ code: "stale-storyboard-approval" })]),
+      recoveryDestinations: [{ ownerStageId: "storyboard", section: "editorial-approval" }]
+    });
     expect(await client.readSourceIssues(projectId)).toMatchObject({ sources: expect.arrayContaining([expect.objectContaining({ sourceId: "source-4", status: "removed" })]) });
     expect(statuses[0]).toBe(201);
     expect(statuses.slice(1).every((status) => status === 200)).toBe(true);

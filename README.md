@@ -21,6 +21,10 @@ Video Creator is a local browser app that turns a topic and captured sources int
 2. Copy `.env.example` to `.env` if you do not already have one. Set `preview-images_WORKSPACE_ROOT` to a writable folder for your projects. Add `BRAVE_SEARCH_API_KEY` for automatic source discovery, or add source URLs manually in the app.
 3. Run `./start.sh` and open [http://127.0.0.1:5173](http://127.0.0.1:5173). Use `./stop.sh` to stop both servers. Logs are in `.dev-server/`.
 
+Render readiness has a 30-minute backend inspection deadline. The browser waits up to 30 minutes 15 seconds for Render and Review & Publish evidence, and up to 32 minutes for a full dashboard read or retry. If a readiness check times out or reports that cleanup is still active, use the read-only **Retry readiness check** after cleanup. [Readiness checks and recovery](docs/render-package.md#readiness-checks-and-read-only-retry)
+
+To investigate a slow check, start the app with `VIDEO_CREATOR_TRACE_WORKFLOW_READS=1 ./start.sh` (restart first if it is running). Look for `workflow-read` entries in `.dev-server/backend.log`. Each dashboard, Narration preview, and Render workflow request has its own ID. The log shows elapsed times, outstanding checks every minute and on disconnect, and results that settle afterward.
+
 ### Before your first render
 
 - **Narration.** The supported baseline is Linux x86_64 with English speech. Install uv and FFmpeg/FFprobe, follow the model download instructions, and run `npm run verify:narration-runtime`. [Narration setup](docs/narration-runtime.md#clean-machine-setup)
@@ -96,3 +100,4 @@ npm run test:e2e     # Browser checks; requires Chrome
 ```
 
 For separate development terminals, use `npm run dev:backend` and `npm run dev:frontend`. The backend defaults to port 5174 and the frontend to 5173. Real rendering checks are opt-in; see the runtime and quality guides above.
+

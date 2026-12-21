@@ -5,7 +5,7 @@ import { hashText } from "../schemas/manifest-serialization.js";
 import type { ProductionTimelineCurrentInputs } from "./timeline-input-reader.js";
 import type { SceneSpeechBoundary } from "./scene-speech-boundaries.js";
 import { NumericAcousticReferenceError } from "./timeline-acoustic-reference-groups.js";
-import { resolveNumericReferenceAuthority, type NumericReferenceAuthority } from "./numeric-reference-authority.js";
+import { resolveNumericReferenceAuthority, type NumericReferenceAuthority, type PreparedNumericReference } from "./numeric-reference-authority.js";
 
 export interface SpeechEdgeContextRange {
   readonly segmentId: string; readonly startFrame: number; readonly endFrame: number;
@@ -32,8 +32,8 @@ export function createSpeechEdgeContexts(inputs: ProductionTimelineCurrentInputs
 
 /** Internal synchronous source preparation: callers receive a source-bound
  * context constructor, never an option to assert an unvalidated authority. */
-export function prepareSpeechEdgeContexts(inputs: ProductionTimelineCurrentInputs) {
-  const resolved = resolveNumericReferenceAuthority(inputs);
+export function prepareSpeechEdgeContexts(inputs: ProductionTimelineCurrentInputs, prepared?: PreparedNumericReference) {
+  const resolved = prepared?.resolve(inputs) ?? resolveNumericReferenceAuthority(inputs);
   if (resolved.status === "blocked") throw new NumericAcousticReferenceError(resolved.issues);
   return { reference: resolved, createContexts(boundaries: readonly SceneSpeechBoundary[]): readonly SpeechEdgeContext[] {
     const offsets = new Map<string, number>();

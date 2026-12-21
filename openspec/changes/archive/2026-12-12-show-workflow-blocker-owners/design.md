@@ -1,0 +1,21 @@
+## Context
+
+The backend workflow projection distinguishes an unresolved editorial flag from the bundle-wide approval gate, but the readiness DTO carries only issue codes and messages. The shell can display those messages and already supports project-scoped navigation to a stage and optional target element. It also tracks render attempts independently of the workflow recommendation.
+
+## Goals / Non-Goals
+
+Show where supported blockers can be addressed, which tabs are waiting, and how to reach the relevant review controls. The scope is blocking editorial flags, stale source approval, and narration prerequisites for Script or Storyboard approval. Mutation acknowledgments and ordinary read deadlines belong to Issues 6 and 7 respectively.
+
+## Decisions
+
+1. **Project recovery alongside existing readiness.** Add an optional, ordered list of recovery destinations to `ShellStageReadinessDto`. Each entry carries an owner stage and an optional typed section such as review flags, source approval, or editorial approval. Attach destinations to affected readiness cards. Each entry describes where to act on a blocker for that card. Compute sidebar ownership across the full projection so a tab can own an approval prerequisite reported by another stage. Existing status, diagnostics, actionability, and resume routing continue to drive their current consumers.
+2. **Use specific current evidence for each mapping.** Use unresolved blocking flag artifact kinds for their own editorial card. When the bundle approval gate blocks another card, attach the established flag destinations that affect that gate. Use the existing stale source approval read for Sources and the editorial cards it stales. For Narration, use the existing typed script approval prerequisite codes, including stale approval, during script approval recovery. Use the known Storyboard approval codes from the active pacing recovery path. Produce deterministic, deduplicated destinations when several blockers share a target. Unavailable reads, generic artifact failures, unrelated narration issues, and manifest-only status carry their existing guidance unless supported ownership is independently established from current evidence.
+3. **Present ownership and dependency together.** Derive owner and waiting labels from the same workflow presentation model. Show “Review required” for local ownership and group external owners by stage name, such as “Waiting for Script.” If a stage has both, show both. The collapsed selector shows the selected stage and an attention cue naming the owner when there is one, or a count of owner tabs when there are several. Keep the Render attempt label and last-checked detail available independently. Use text exposed to assistive technology and retain the existing tab keyboard interaction.
+4. **Route via existing stage navigation.** Translate typed sections to stable local targets. Provide focusable headings or section containers for editorial flags, source approval, and editorial approval, including where the mutation control is disabled. Offer one recovery action per distinct destination on the affected stage. After explicit activation, focus the target when present and fall back to the owner panel when the relevant section is absent. Handle same-stage actions and discard pending focus when the operator chooses a different tab or project. Reuse existing narration approval guidance where the structured destination supplies the same action.
+5. **Replace guidance on canonical refresh.** Derive ownership from the latest accepted dashboard snapshot. Existing version and request ownership checks govern which snapshots apply. The normal workflow refresh after a flag resolution or approval recomputes labels and destinations. Opening a destination is read-only and requires operator activation.
+
+## Risks / Trade-offs
+
+- Multiple flags can point to the same section. Deduplicate destinations and labels while keeping the underlying diagnostics available.
+- Recovery can become unavailable between dashboard and stage reads. Fall back to the owner panel and keep its current error or readiness guidance visible.
+- Older payloads and fixtures can omit recovery metadata. Render the existing statuses and guidance for those responses.

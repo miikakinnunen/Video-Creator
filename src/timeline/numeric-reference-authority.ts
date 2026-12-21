@@ -2,12 +2,14 @@
  * Source readers still verify audio, persisted choices and worker identity;
  * this module neither performs I/O nor turns reference wording into cut proof. */
 import { hashText } from "../schemas/manifest-serialization.js";
+import { traceSynchronousDiagnostic } from "../diagnostics/read-inspection.js";
 import { NUMERIC_SPEECH_POLICY } from "../shared/numeric-speech.js";
 import { canonicalIdentity } from "../visual-materialization/scene-image-authority.js";
 import { ENGLISH_ACOUSTIC_ENCODER_POLICY } from "./acoustic-reference.js";
 import { NUMERIC_REFERENCE_POLICY, type AcousticReferenceGroup } from "./numeric-acoustic-references.js";
 import { numericCandidatePolicy, type NumericCandidateEvidence } from "./numeric-candidate-policy.js";
 import { resolveTimelineAcousticReferenceGroups, type MeasuredAcousticReferenceInputs } from "./timeline-acoustic-reference-groups.js";
+import type { ProductionTimelineCurrentInputs } from "./timeline-input-reader.js";
 
 export interface NumericReferenceAuthority {
   readonly schemaVersion: 1;
@@ -64,6 +66,10 @@ export function isNumericReferenceAuthority(value: unknown): value is NumericRef
 /** Recomputes complete reference authority, including empty-policy snapshots.
  * Blocked results bind diagnostics but can never supply a renderable context. */
 export function resolveNumericReferenceAuthority(inputs: MeasuredAcousticReferenceInputs) {
+  return traceSynchronousDiagnostic("pacing.reference.resolve", () => resolveReference(inputs));
+}
+
+function resolveReference(inputs: MeasuredAcousticReferenceInputs) {
   const resolved = resolveTimelineAcousticReferenceGroups(inputs);
   if (resolved.status === "blocked") return resolved;
   const base = { schemaVersion: 1 as const, normalizationPolicy: NUMERIC_SPEECH_POLICY,
@@ -75,13 +81,27 @@ export function resolveNumericReferenceAuthority(inputs: MeasuredAcousticReferen
   return { status: "resolved" as const, authority };
 }
 
+/** Recovery owns the detached source and keeps this preparation within one pass. */
+export function prepareNumericReference(source: ProductionTimelineCurrentInputs) {
+  const inputs = structuredClone(source);
+  let reference: ReturnType<typeof resolveNumericReferenceAuthority> | undefined;
+  return {
+    inputs,
+    resolve(current: MeasuredAcousticReferenceInputs) {
+      if (current !== inputs) throw new Error("Prepared pronunciation reference belongs to a different source snapshot.");
+      return reference ??= resolveNumericReferenceAuthority(inputs);
+    }
+  };
+}
+export type PreparedNumericReference = ReturnType<typeof prepareNumericReference>;
+
 /** Freshness also binds unresolved references: strict native-PCM pacing can be
  * valid without model refinement, but later pronunciation changes must still
  * invalidate that saved plan. A blocked reference hash never authorizes a cut. */
-export function hashNumericProductionAuthority(inputs: MeasuredAcousticReferenceInputs): string {
+export function hashNumericProductionAuthority(inputs: MeasuredAcousticReferenceInputs, prepared?: PreparedNumericReference): string {
   return hashText(canonicalIdentity({ normalizationPolicy: NUMERIC_SPEECH_POLICY,
     referencePolicy: NUMERIC_REFERENCE_POLICY, candidatePolicy: numericCandidatePolicy.policy,
     encoderPolicy: ENGLISH_ACOUSTIC_ENCODER_POLICY, narration: inputs.narration,
     speechTiming: inputs.speechTiming, authorities: inputs.numericSpeechAuthorities ?? {},
-    candidateEvidence: inputs.numericSpeechCandidateEvidence ?? {}, reference: resolveNumericReferenceAuthority(inputs) }));
+    candidateEvidence: inputs.numericSpeechCandidateEvidence ?? {}, reference: prepared?.resolve(inputs) ?? resolveNumericReferenceAuthority(inputs) }));
 }

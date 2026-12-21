@@ -1,10 +1,11 @@
 /** Keeps generated review choices local and renders only authoritative scene assignments. */
 import { useEffect, useRef, useState, type ReactElement } from "react";
 import type { ApproveStageRequestBody } from "../shared/shell-contracts.js";
-import type { GeneratedAttachmentResponseDto } from "../shared/generated-result-contracts.js";
+import { isGeneratedAttachmentResponse, type GeneratedAttachmentResponseDto } from "../shared/generated-result-contracts.js";
 import { isSceneVisualStateResponse } from "../shared/scene-image-contracts.js";
 import type { ShellApiClient } from "./api-client.js";
 import { generatedOperationMessage, type GeneratedStoryboardReview, type SceneImageResource } from "./scene-image-state.js";
+import type { useWorkflowAction } from "./use-workflow-action.js";
 
 type Props = {
   readonly apiClient: ShellApiClient;
@@ -13,6 +14,7 @@ type Props = {
   readonly stageData: unknown;
   readonly approvalId?: string;
   readonly disabled: boolean;
+  readonly onWorkflowMutation: ReturnType<typeof useWorkflowAction>["run"];
   readonly onRefresh: () => Promise<unknown>;
 };
 type Feedback = {
@@ -23,7 +25,7 @@ type Feedback = {
 };
 
 /** Result reads follow the shell's refresh lifecycle. The mutation owner prevents late UI feedback crossing a result or project boundary. */
-export function useGeneratedStoryboardReview({ apiClient, projectId, stageId, stageData, approvalId, disabled, onRefresh }: Props) {
+export function useGeneratedStoryboardReview({ apiClient, projectId, stageId, stageData, approvalId, disabled, onWorkflowMutation, onRefresh }: Props) {
   const scope = JSON.stringify([projectId, stageId]);
   const data = record(stageData) ? stageData : {};
   const resource = data.generatedReview as SceneImageResource<GeneratedStoryboardReview | undefined> | undefined;
@@ -75,16 +77,15 @@ export function useGeneratedStoryboardReview({ apiClient, projectId, stageId, st
 
   const canApproveSelection = result !== undefined && result.candidates.length > 0 && apiClient.approveGeneratedStoryboard !== undefined;
   async function approveSelection(body: ApproveStageRequestBody): Promise<void> {
-    if (!result || !apiClient.approveGeneratedStoryboard) return;
-    await run(async () => {
-      const saved = await apiClient.approveGeneratedStoryboard!(projectId, {
-        ...body, generatedSelection: { resultId: result.resultId, candidateIds: selected, ...(approvalId === undefined ? {} : { approvalId }) }
-      });
-      if (saved.generatedConfirmation.status !== "confirmed") {
-        return { message: `Storyboard approval is saved. ${saved.generatedConfirmation.issues.map(issue => issue.message).join(" ")}` };
-      }
-      return { attachment: saved.generatedAttachment };
-    }, result.resultId);
+    if (body.stage !== "storyboard" || !result || !apiClient.approveGeneratedStoryboard || operation.current !== undefined || disabled) return;
+    const generatedSelection = { resultId: result.resultId, candidateIds: selected, ...(approvalId === undefined ? {} : { approvalId }) };
+    const action = await onWorkflowMutation({ kind: "approval", projectId, stage: body.stage,
+      artifactVersion: body.artifactVersion, artifactHash: body.artifactHash, generatedSelection },
+      () => apiClient.approveGeneratedStoryboard!(projectId, { ...body, generatedSelection }));
+    if (action?.status !== "confirmed" || current.current.scope !== scope || current.current.resultId !== result.resultId) return;
+    const attachment = action.result.generatedAttachment;
+    setFeedback({ scope, resultId: result.resultId,
+      attachment: isGeneratedAttachmentResponse(attachment, projectId, result.resultId) ? attachment : undefined });
   }
 
   return {

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { ShellApiClient } from "./api-client.js";
 import type { ShellDashboardDto, ShellProductionPackageReadinessDto, ShellStageId } from "../shared/shell-contracts.js";
+import { fullDashboardReadBudgetMs, inspectionWorkflowReadBudgetMs, ReadDeadlineError, readWithDeadline } from "./read-with-deadline.js";
+import { workflowReadErrorMessage } from "./workflow-read-error.js";
 
 export interface PackageActionIdentity {
   readonly packageId?: string;
@@ -67,7 +69,7 @@ export type PackageMutationRunner = (
 interface Owner {
   readonly generation: number;
   readonly context: PackageActionContext;
-  controller: AbortController;
+  readonly controller: AbortController;
   readGeneration: number;
   readStatus: "idle" | "checking" | "success" | "failed";
   evidence: PackageReadableEvidence;
@@ -122,13 +124,15 @@ export function usePackageAction(input: {
 
   async function readReadiness(owner: Owner, signal: AbortSignal): Promise<PackageRefreshOutcome<ShellProductionPackageReadinessDto>> {
     try {
-      const value = await current.current.apiClient.readProductionPackageReadiness(owner.context.projectId!, owner.context.taskId, { signal });
+      const value = await readWithDeadline(requestSignal => current.current.apiClient.readProductionPackageReadiness(
+        owner.context.projectId!, owner.context.taskId, { signal: requestSignal }), signal, inspectionWorkflowReadBudgetMs);
       if (!owns(owner) || signal.aborted) return { status: "superseded" };
       if (value.projectId !== owner.context.projectId) return { status: "failed", failures: [{ check: "package-readiness", code: "project-mismatch", message: "Readiness belongs to another project. Refresh the current project." }] };
       const failures = readinessFailures(value);
       return failures.length ? { status: "failed", value, failures } : { status: "success", value };
     } catch (error) {
-      return owns(owner) && !signal.aborted ? { status: "failed", failures: [{ check: "package-readiness", code: "read-failed", message: current.current.errorMessage(error) }] } : { status: "superseded" };
+      return owns(owner) && !signal.aborted
+        ? { status: "failed", failures: [readFailure("package-readiness", error)] } : { status: "superseded" };
     }
   }
 
@@ -150,8 +154,6 @@ export function usePackageAction(input: {
     let owner = ownerRef.current;
     if (owner && owns(owner) && owner.readinessCurrent()) {
       if (owner.readStatus !== "failed") return;
-      owner.controller.abort();
-      owner.controller = new AbortController();
       update(owner, { phase: "checking" });
     } else {
       const context = current.current.context;
@@ -172,7 +174,8 @@ export function usePackageAction(input: {
   async function reconcile(owner: Owner): Promise<PackageRefreshOutcome<ShellDashboardDto>> {
     let outcome: PackageRefreshOutcome<ShellDashboardDto>;
     try {
-      const value = await current.current.apiClient.openProject(owner.context.projectId!);
+      const value = await readWithDeadline(signal => current.current.apiClient.openProject(owner.context.projectId!, { signal }),
+        owner.controller.signal, fullDashboardReadBudgetMs);
       if (!owns(owner) || !owner.dashboardCurrent()) return { status: "superseded" };
       if (value.project.projectId !== owner.context.projectId) outcome = { status: "failed", failures: [{ check: "dashboard", code: "project-mismatch", message: "Dashboard belongs to another project." }] };
       else {
@@ -180,10 +183,17 @@ export function usePackageAction(input: {
         outcome = { status: "success", value };
       }
     } catch (error) {
-      outcome = owns(owner) && owner.dashboardCurrent() ? { status: "failed", failures: [{ check: "dashboard", code: "read-failed", message: current.current.errorMessage(error) }] } : { status: "superseded" };
+      outcome = owns(owner) && owner.dashboardCurrent()
+        ? { status: "failed", failures: [readFailure("dashboard", error)] } : { status: "superseded" };
     }
     update(owner, { dashboard: outcome });
     return outcome;
+  }
+
+  function readFailure(check: string, error: unknown): PackageRefreshFailure {
+    return error instanceof ReadDeadlineError
+      ? { check, code: "browser-deadline", message: workflowReadErrorMessage(error) }
+      : { check, code: "read-failed", message: current.current.errorMessage(error) };
   }
 
   const run: PackageMutationRunner = async (kind, mutate, reviewedIdentity) => {

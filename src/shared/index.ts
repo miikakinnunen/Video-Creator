@@ -8,6 +8,8 @@ export * from "./correction-guidance-contracts.js";
 export * from "./scene-image-contracts.js";
 export * from "./generated-result-contracts.js";
 
-export type { SetNumericPronunciationRequestBody, RevokeNumericPronunciationRequestBody, ReadNumericSpeechResult, MutateNumericSpeechResult, ReadNumericPronunciationPreviewResult } from "./numeric-speech-contracts.js";
+export type { SetNumericPronunciationRequestBody, RevokeNumericPronunciationRequestBody, ReadNumericSpeechResult, MutateNumericSpeechResult,
+  ReadNumericPronunciationPreviewResult, ReadNumericSpeechPreparationResult, SaveNumericSpeechReviewBatchRequestBody,
+  SaveNumericSpeechReviewBatchResult, RevokeNumericSpeechReviewRequestBody, RevokeNumericSpeechReviewResult } from "./numeric-speech-contracts.js";
 export * from "./boundary-review-contracts.js";
 export * from "./acoustic-boundary-contracts.js";

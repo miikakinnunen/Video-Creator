@@ -1,5 +1,6 @@
 /** A response deadline never releases ownership of an unsettled read. */
 import { renderInspectionBudgetMs, type RenderInspectionPolicy } from "../render/render-inspection.js";
+import { captureUnavailableReadReporter, traceDiagnostic } from "../diagnostics/read-inspection.js";
 
 export interface WorkflowReadFailure {
   readonly state: "unavailable";
@@ -26,12 +27,16 @@ export function createBoundedWorkflowReads(policy: RenderInspectionPolicy = {}) 
     },
     request(input: { readonly projectId: string; readonly signal?: AbortSignal }) {
       const started = now();
+      const reportUnavailableRead = captureUnavailableReadReporter();
       const signal = input.signal ? AbortSignal.any([input.signal, shutdown.signal]) : shutdown.signal;
       return { async read<T>(check: string, read: (signal: AbortSignal) => Promise<T>, failure: (value: WorkflowReadFailure) => T, identity = check): Promise<T> {
         const key = `${input.projectId}\0${identity}`;
-        const failed = (code: WorkflowReadFailure["code"]) => failure({ state: "unavailable", code, check,
-          budgetMs, elapsedMs: Math.max(0, now() - started), recovery: "retry-readiness-check",
-          message: `${check}: ${code === "inspection-busy" ? "an earlier read is still checking or cleaning up" : code === "inspection-timeout" ? "inspection deadline exceeded" : code === "inspection-cancelled" ? "inspection cancelled" : "inspection failed"}. Retry the readiness check; no package mutation is needed.` });
+        const failed = (code: WorkflowReadFailure["code"]) => {
+          const elapsedMs = Math.max(0, now() - started);
+          reportUnavailableRead(check, code, elapsedMs);
+          return failure({ state: "unavailable", code, check, budgetMs, elapsedMs, recovery: "retry-readiness-check",
+            message: `${check}: ${code === "inspection-busy" ? "an earlier read is still checking or cleaning up" : code === "inspection-timeout" ? "inspection deadline exceeded" : code === "inspection-cancelled" ? "inspection cancelled" : "inspection failed"}. Retry the readiness check; no package mutation is needed.` });
+        };
         if (signal.aborted) return failed("inspection-cancelled");
         const remaining = budgetMs - (now() - started);
         if (remaining <= 0) return failed("inspection-timeout");
@@ -47,7 +52,10 @@ export function createBoundedWorkflowReads(policy: RenderInspectionPolicy = {}) 
         const cancel = () => fail("inspection-cancelled");
         const timer = setTimeout(() => fail("inspection-timeout"), remaining);
         signal.addEventListener("abort", cancel, { once: true });
-        const work = Promise.resolve().then(() => { controller.signal.throwIfAborted(); return read(controller.signal); });
+        const work = Promise.resolve().then(() => traceDiagnostic(check, () => {
+          controller.signal.throwIfAborted();
+          return read(controller.signal);
+        }));
         active.set(key, work);
         void work.then(value => {
           active.delete(key);

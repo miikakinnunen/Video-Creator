@@ -1000,7 +1000,7 @@ async function readReadiness(
 
   return {
     status: "ready",
-    readiness: calculateReadiness(ensured.collection)
+    readiness: calculateSourceReadiness(ensured.collection)
   };
 }
 
@@ -1036,7 +1036,8 @@ async function approveReadiness(
   };
 }
 
-function calculateReadiness(collection: SourceCollection): SourceReadinessResult {
+/** Calculates the canonical workflow readiness from a persisted collection snapshot. */
+export function calculateSourceReadiness(collection: SourceCollection): SourceReadinessResult {
   const sources = Object.values(collection.sources);
   const issueBuckets: Partial<Record<SourceCaptureStatus, readonly string[]>> = {};
   for (const source of sources) {

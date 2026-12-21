@@ -15,6 +15,44 @@ export type NumericMeaning =
   | { readonly kind: "decade"; readonly startYear: string; readonly qualifier?: "early" | "mid" | "late" }
   | { readonly kind: "digits"; readonly digits: string };
 export interface NumericRange { readonly start: number; readonly end: number }
+
+export const NUMERIC_PHRASE_GROUPING_POLICY = "english-numeric-phrase-grouping-v1" as const;
+export type NumericPhraseGrouping =
+  | { readonly kind: "count-with-modifier"; readonly count: string; readonly countedUnit: string;
+      readonly modifier: { readonly count: string; readonly unit: string } }
+  | { readonly kind: "ordinal-with-count"; readonly ordinal: string; readonly count: string; readonly countedUnit: string }
+  | { readonly kind: "cardinal-with-article"; readonly article: "a"; readonly count: string; readonly countedUnit?: string };
+
+export interface ReviewedNumericPhrase {
+  readonly policy: typeof NUMERIC_PHRASE_GROUPING_POLICY;
+  readonly range: NumericRange;
+  readonly grouping: NumericPhraseGrouping;
+  readonly spokenText: string;
+}
+
+export interface ReviewRejectedNumericPhraseInput {
+  readonly text: string;
+  readonly options: Pick<NumericParseOptions, "policy" | "sourceId">;
+  readonly expressionId: string;
+  /** Ranges already owned by other current reviews in this section. */
+  readonly occupiedRanges?: readonly NumericRange[];
+  readonly selection?: { readonly range: NumericRange; readonly grouping?: NumericPhraseGrouping };
+}
+
+export type ReviewRejectedNumericPhraseResult =
+  | RejectedNumericPhraseReview
+  | { readonly status: "valid"; readonly phrase: ReviewedNumericPhrase }
+  | { readonly status: "blocked"; readonly expressionId: string;
+      readonly code: "numeric-expression-unsupported" | "numeric-pronunciation-required" | "numeric-semantic-conflict";
+      readonly message: string };
+
+export interface RejectedNumericPhraseReview {
+  readonly status: "ready";
+  readonly range: NumericRange;
+  readonly context: { readonly range: NumericRange; readonly text: string };
+  readonly suggestion?: ReviewedNumericPhrase;
+}
+
 /** Interpretation belongs to an exact occurrence, never to every equal value. */
 export interface NumericInterpretation {
   readonly range: NumericRange;
@@ -444,6 +482,180 @@ export function parseNumericSpeech(text: string, options: NumericParseOptions): 
   return { policy: NUMERIC_SPEECH_POLICY, expressions };
 }
 
+const modifierUnits = new Set([
+  "second", "minute", "hour", "day", "week", "month", "year",
+  "inch", "foot", "yard", "mile", "meter", "metre", "kilometer", "kilometre",
+  "gram", "kilogram", "liter", "litre", "page", "word", "piece",
+]);
+const singularCountNouns = new Set([
+  ...modifierUnits, "animal", "book", "box", "car", "case", "chapter", "child", "class", "event",
+  "exercise", "group", "item", "lesson", "line", "man", "note", "person", "question", "record",
+  "room", "row", "scene", "section", "session", "stage", "step", "story", "student", "task",
+  "tooth", "unit", "verse", "visit", "volume", "woman",
+]);
+const irregularCountNouns: ReadonlyMap<string, string> = new Map([
+  ["child", "children"], ["foot", "feet"], ["man", "men"], ["person", "people"],
+  ["tooth", "teeth"], ["woman", "women"],
+]);
+const pluralCountNouns = new Set([...singularCountNouns].map(noun => irregularCountNouns.get(noun)
+  ?? (/[bcdfghjklmnpqrstvwxyz]y$/u.test(noun) ? noun.slice(0, -1) + "ies"
+    : /(?:ch|sh|ss|x|z)$/u.test(noun) ? noun + "es" : noun + "s")));
+
+/** Bounded literal sentence context used to identify a reviewed occurrence. */
+export function numericSpeechOccurrenceContext(text: string, range: NumericRange) {
+  let leftLimit = Math.max(0, range.start - NUMERIC_SPOKEN_LIMIT);
+  if (leftLimit && /\S/u.test(text[leftLimit - 1])) {
+    leftLimit += /^\S*/u.exec(text.slice(leftLimit, range.start))![0].length;
+  }
+  const rightLimit = range.end + NUMERIC_SPOKEN_LIMIT;
+  const left = text.slice(leftLimit, range.start);
+  const rawRight = text.slice(range.end, rightLimit);
+  const right = rightLimit < text.length && /\S/u.test(text[rightLimit]) ? rawRight.replace(/\S+$/u, "") : rawRight;
+  const previous = [...left.matchAll(/[.!?]["”’)\]]*\s+/gu)].at(-1);
+  const next = /[.!?]["”’)\]]*(?=\s|$)/u.exec(right);
+  const start = leftLimit + (previous ? previous.index + previous[0].length : 0);
+  const end = range.end + (next ? next.index + next[0].length : right.trimEnd().length);
+  const leadingSpace = /^\s*/u.exec(text.slice(start, end))![0].length;
+  return { range: { start: start + leadingSpace, end }, text: text.slice(start + leadingSpace, end) };
+}
+
+function positivePhraseNumber(text: string, kind: "cardinal" | "ordinal"): string | undefined {
+  if (!/^[a-z0-9]+(?:[ \t-]+[a-z0-9]+)*$/iu.test(text)) return;
+  const result = semantics(text, undefined, false);
+  if (result.status === "parsed" && result.meaning.kind === kind && result.meaning.sign === "none"
+    && result.meaning.integer !== "0") return result.meaning.integer;
+}
+
+function phraseNumberPairs(text: string, leadingKind: "cardinal" | "ordinal") {
+  return [...text.matchAll(/[ \t]+/gu)].flatMap(gap => {
+    const leading = positivePhraseNumber(text.slice(0, gap.index), leadingKind);
+    const trailing = positivePhraseNumber(text.slice(gap.index + gap[0].length), "cardinal");
+    return leading && trailing ? [{ leading, trailing }] : [];
+  });
+}
+
+/** Match complete original recognition using the roles in a validated grouping.
+ * Digits can represent a value, but each counted or modifier unit must survive. */
+export function matchesGroupedMeasuredWording(phrase: ReviewedNumericPhrase, observedText: string): boolean {
+  const { grouping } = phrase;
+  const observed = observedText.trim().replace(/[.,!?;:]$/u, "").replace(/[ \t]+/gu, " ").toLowerCase();
+  if (observed.length > NUMERIC_SPOKEN_LIMIT) return false;
+  const noun = grouping.countedUnit;
+  const nounStart = noun ? observed.lastIndexOf(" ") : observed.length;
+  if (noun && (nounStart < 0 || observed.slice(nounStart + 1) !== noun)) return false;
+  const body = observed.slice(0, nounStart).trimEnd();
+  if (grouping.kind === "cardinal-with-article") {
+    const counted = body.replace(/^a[ \t]+(?=(?:hundred|thousand|million|billion)(?:$|[ \t-]))/u, "one ");
+    return positivePhraseNumber(counted, "cardinal") === grouping.count;
+  }
+  if (grouping.kind === "ordinal-with-count") {
+    const pairs = phraseNumberPairs(body, "ordinal");
+    return pairs.length === 1 && pairs[0].leading === grouping.ordinal && pairs[0].trailing === grouping.count;
+  }
+  const modifier = /^(.+?)(?:[-‑]|[ \t]+)([a-z]+)$/u.exec(body);
+  if (modifier?.[2] !== grouping.modifier.unit) return false;
+  const pairs = phraseNumberPairs(modifier[1], "cardinal");
+  return pairs.length === 1 && pairs[0].leading === grouping.count && pairs[0].trailing === grouping.modifier.count;
+}
+
+/** Expand notation in a validated grouping for the lexical acoustic model.
+ * The stored source wording remains the exact synthesis request. */
+export function groupedPhraseReferenceWording(phrase: ReviewedNumericPhrase): string {
+  return phrase.spokenText.replace(/\b(\d+)(st|nd|rd|th)?\b/giu, (_match, digits: string, ordinal?: string) =>
+    ordinal ? ordinalWords(BigInt(digits)) : cardinalWords(BigInt(digits)));
+}
+
+function countedNoun(tail: string, count: string) {
+  const noun = /^[ \t]+([a-z]+)(?=$|[\s.,!?;:"”)\]])/iu.exec(tail);
+  if (!noun) return;
+  const unit = noun[1].toLowerCase();
+  // An arbitrary adjacent word cannot establish that the range has a count noun.
+  if (!(count === "1" ? singularCountNouns : pluralCountNouns).has(unit)) return;
+  return { unit, length: noun[0].length };
+}
+
+function derivePhraseGrouping(text: string, expression: NumericExpression, context: NumericRange): ReviewedNumericPhrase | undefined {
+  const before = text.slice(context.start, expression.range.start);
+  const after = text.slice(expression.range.end, context.end);
+  const article = /(?:^|[ \t])(a[ \t]+)$/iu.exec(before);
+  const makePhrase = (start: number, end: number, grouping: NumericPhraseGrouping): ReviewedNumericPhrase => ({
+    policy: NUMERIC_PHRASE_GROUPING_POLICY, range: { start, end }, grouping, spokenText: text.slice(start, end),
+  });
+  if (article && /^(?:hundred|thousand|million|billion)(?=$|[ \t-])/iu.test(expression.text)) {
+    const count = positivePhraseNumber("one " + expression.text, "cardinal");
+    if (!count) return;
+    const noun = countedNoun(after, count);
+    if (!noun && !/^[.!?]+["”’)\]]*$/u.test(after) && text.slice(expression.range.end).trim()) return;
+    return makePhrase(expression.range.start - article[1].length, expression.range.end + (noun?.length ?? 0),
+      { kind: "cardinal-with-article", article: "a", count, ...(noun ? { countedUnit: noun.unit } : {}) });
+  }
+
+  const modifier = /^[-‑]([a-z]+)(?=[ \t])/iu.exec(after);
+  const modifierUnit = modifier?.[1].toLowerCase();
+  const nounStart = expression.range.end + (modifier?.[0].length ?? 0);
+  const nounTail = text.slice(nounStart, context.end);
+  if (modifierUnit && !modifierUnits.has(modifierUnit)) return;
+
+  let phrase: ReviewedNumericPhrase | undefined;
+  for (const { leading: leftValue, trailing: rightValue } of phraseNumberPairs(expression.text, modifier ? "cardinal" : "ordinal")) {
+    const count = modifier ? leftValue : rightValue;
+    const noun = countedNoun(nounTail, count);
+    if (!noun) continue;
+    // Both sides must parse as complete constituents with one unique split.
+    if (phrase) return;
+    phrase = makePhrase(expression.range.start, nounStart + noun.length, modifierUnit
+      ? { kind: "count-with-modifier", count, modifier: { count: rightValue, unit: modifierUnit }, countedUnit: noun.unit }
+      : { kind: "ordinal-with-count", ordinal: leftValue, count, countedUnit: noun.unit });
+  }
+  return phrase;
+}
+
+function samePhraseGrouping(proposed: NumericPhraseGrouping, verified: NumericPhraseGrouping): boolean {
+  if (proposed.count !== verified.count || proposed.countedUnit !== verified.countedUnit) return false;
+  switch (verified.kind) {
+    case "count-with-modifier": return proposed.kind === verified.kind
+      && proposed.modifier?.count === verified.modifier.count && proposed.modifier.unit === verified.modifier.unit;
+    case "ordinal-with-count": return proposed.kind === verified.kind && proposed.ordinal === verified.ordinal;
+    case "cardinal-with-article": return proposed.kind === verified.kind && proposed.article === verified.article;
+  }
+}
+
+/** Suggest or confirm one complete rejected phrase against current source.
+ * The ordinary parser and existing wording reviews keep their own policies. */
+export function reviewRejectedNumericPhrase(input: ReviewRejectedNumericPhraseInput): ReviewRejectedNumericPhraseResult {
+  const { text, expressionId, options: { policy, sourceId }, selection, occupiedRanges = [] } = input;
+  const { expressions } = parseNumericSpeech(text, { policy, sourceId });
+  const expression = expressions.find(item => item.expressionId === expressionId);
+  const review = policy === NUMERIC_SPEECH_POLICY && expression
+    ? describeRejectedNumericPhrase(text, expression, expressions, occupiedRanges) : undefined;
+  if (!review) {
+    return { status: "blocked", expressionId, code: expression?.status === "choice-required"
+      ? "numeric-pronunciation-required" : "numeric-expression-unsupported",
+      message: "Choose a current rejected occurrence. Use the existing reading controls for supported or ambiguous expressions." };
+  }
+  if (!selection) return review;
+  const phrase = review.suggestion;
+  if (phrase && selection.range.start === phrase.range.start && selection.range.end === phrase.range.end
+    && (selection.grouping === undefined || samePhraseGrouping(selection.grouping, phrase.grouping))) {
+    return { status: "valid", phrase };
+  }
+  return { status: "blocked", expressionId, code: "numeric-semantic-conflict",
+    message: "Select one complete grouping within the sentence, preserving all numbers and units without overlapping another review." };
+}
+
+/** Describes a rejected occurrence from a complete parse of the same script section. */
+export function describeRejectedNumericPhrase(text: string, expression: NumericExpression,
+  expressions: readonly NumericExpression[], occupiedRanges: readonly NumericRange[]): RejectedNumericPhraseReview | undefined {
+  if (expression.status !== "unsupported" || expression.text.length > NUMERIC_SPOKEN_LIMIT) return;
+  const context = numericSpeechOccurrenceContext(text, expression.range);
+  const candidate = derivePhraseGrouping(text, expression, context.range);
+  if (candidate && candidate.spokenText.length <= NUMERIC_SPOKEN_LIMIT) {
+    const overlaps = (range: NumericRange) => range.start < candidate.range.end && candidate.range.start < range.end;
+    if (!expressions.some(other => other !== expression && overlaps(other.range)) && !occupiedRanges.some(overlaps))
+      return { status: "ready", range: expression.range, context, suggestion: candidate };
+  }
+  return { status: "ready", range: expression.range, context };
+}
 /** A review can confirm presentation, never a new value, unit, or negation. */
 export const captionNumberReviewText = (text: string): string => text.trim().replace(/[-‑]$/u, "");
 

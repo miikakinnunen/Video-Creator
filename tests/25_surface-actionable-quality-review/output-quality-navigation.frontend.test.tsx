@@ -2,12 +2,17 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import { App } from "../../src/frontend/App.js";
-import { qualityClient, qualityWorkflow, openRender, workflowWithCustomReport } from "./frontend-fixtures.js";
+import type { PublishCandidateQualityReport } from "../../src/quality/index.js";
+import { projectId, qualityClient, qualityWorkflow, openRender, workflowWithCustomReport } from "./frontend-fixtures.js";
 import { reportFixture, failedReport } from "./fixtures.js";
+
+function reportForDisplayedProject(report: PublishCandidateQualityReport): PublishCandidateQualityReport {
+  return { ...report, inputs: { ...report.inputs, output: { ...report.inputs.output, projectId } } };
+}
 
 describe("output quality navigation", () => {
   it.each(["unassessed", "active", "stale", "review", "accepted"] as const)("links %s to its owning gate", async state => {
-    const report = reportFixture();
+    const report = reportForDisplayedProject(reportFixture());
     const base = workflowWithCustomReport(report as unknown as Record<string, unknown>);
     const workflow = state === "unassessed" ? qualityWorkflow()
       : state === "active" ? qualityWorkflow({ qualityAssessment: { state: "available", value: { assessmentId: "active", status: "running", input: report.inputs, issues: [] } } })
@@ -26,7 +31,7 @@ describe("output quality navigation", () => {
   });
 
   it("keeps controls in Render and focuses correction guidance from the deliverable surface", async () => {
-    const report = failedReport();
+    const report = reportForDisplayedProject(failedReport());
     const api = qualityClient({ readProductionWorkflow: vi.fn(async () => workflowWithCustomReport(report as unknown as Record<string, unknown>)),
       buildOutputMediaUrl: () => "/exact-output", buildOutputDownloadUrl: () => "/exact-download" });
     render(<App apiClient={api} />);

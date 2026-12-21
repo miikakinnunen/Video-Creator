@@ -48,12 +48,18 @@ function client(read = state(), overrides: Partial<ShellApiClient> = {}) {
     generateNarration: vi.fn(), generateSubtitleTiming: vi.fn(),
     ...overrides } as unknown as ShellApiClient;
 }
-async function open(api: ShellApiClient) {
+const overrideDisclosure = { name: /Optional pronunciation overrides/ };
+async function openOverrides() {
+  fireEvent.click(await screen.findByRole("button", overrideDisclosure));
+}
+async function open(api: ShellApiClient, expandOverrides = true) {
   render(<App apiClient={api} />);
   fireEvent.click(await findProjectResumeButton("Project One"));
   fireEvent.click(await findWorkflowTab("Narration & Subtitles"));
   const view = within(await screen.findByRole("region", { name: "Numeric pronunciation" }));
   await waitFor(() => expect(view.queryByText("Loading pronunciation…")).toBeNull());
+  const disclosure = view.queryByRole("button", overrideDisclosure);
+  if (expandOverrides && disclosure) fireEvent.click(disclosure);
   return view;
 }
 function card(index = 0) { return within(screen.getAllByRole("group", { name: /Pronunciation s/ })[index]); }
@@ -68,9 +74,9 @@ it("labels resolved wording as optional and allows timing generation without sav
     readNarrationPreview: vi.fn(async () => ({ status: "ready", segments: stage.segments, warnings: [], stage })) as never,
     generateSubtitleTiming: vi.fn(async () => ({ status: "blocked", issues: [], stage })) as never
   });
-  await open(api);
-  expect(card().getByText("Optional pronunciation override")).toBeTruthy();
-  expect(card(1).getByText("Optional pronunciation override")).toBeTruthy();
+  await open(api, false);
+  expect(screen.getByRole("button", { name: "Optional pronunciation overrides (2)" }).getAttribute("aria-expanded")).toBe("false");
+  expect(screen.queryAllByRole("group", { name: /Pronunciation s/ })).toHaveLength(0);
   expect(await screen.findByText("Next action: Generate speech timing")).toBeTruthy();
   const timing = screen.getByRole("button", { name: "Generate subtitle timing" });
   expect(timing.hasAttribute("disabled")).toBe(false);
@@ -80,11 +86,22 @@ it("labels resolved wording as optional and allows timing generation without sav
   expect(api.generateNarration).not.toHaveBeenCalled();
 });
 
-it("marks an unresolved interpretation as required while a resolved word in the same segment stays optional", async () => {
-  await open(client(state("One cat costs $12.50.")));
-  expect(card().getByText("Optional pronunciation override")).toBeTruthy();
-  expect(card(1).getByText("Action required: pronunciation review")).toBeTruthy();
-  expect((card(1).getByRole("button", { name: "Save pronunciation" }) as HTMLButtonElement).disabled).toBe(true);
+it("keeps the only required interpretation visible above a long list of optional overrides", async () => {
+  const user = userEvent.setup();
+  const read = state(`${"One cat and two boxes. ".repeat(10)}It costs $12.50.`);
+  await open(client(read), false);
+  const disclosure = screen.getByRole("button", { name: "Optional pronunciation overrides (20)" });
+  expect(screen.getAllByRole("group", { name: /Pronunciation s/ })).toHaveLength(1);
+  expect(card().getByText("Action required: pronunciation review")).toBeTruthy();
+  expect((card().getByRole("button", { name: "Save pronunciation" }) as HTMLButtonElement).disabled).toBe(true);
+  disclosure.focus();
+  await user.keyboard("{Enter}");
+  expect(disclosure.getAttribute("aria-expanded")).toBe("true");
+  expect(screen.getAllByRole("group", { name: /Pronunciation s/ })).toHaveLength(21);
+  expect(card(1).getByText("Optional pronunciation override")).toBeTruthy();
+  await user.keyboard(" ");
+  expect(disclosure.getAttribute("aria-expanded")).toBe("false");
+  expect(screen.getAllByRole("group", { name: /Pronunciation s/ })).toHaveLength(1);
 });
 
 it("highlights an actual recording blocker for its exact occurrence despite a resolved synthesis plan", async () => {
@@ -95,11 +112,14 @@ it("highlights an actual recording blocker for its exact occurrence despite a re
     segments: [{ segmentId: "s", audioValidity: "verified", status: "generated", warnings: [] } as any],
     timing: { status: "missing", cueCount: 0 }, artifacts: [], warnings: [], issues: [issue] });
   const api = client(read, { readNarrationPreview: vi.fn(async () => ({ status: "ready", segments: stage.segments, warnings: [], stage })) as never });
-  await open(api);
+  await open(api, false);
   expect(await screen.findByText("Next action: Review numeric speech")).toBeTruthy();
-  expect(card().getByText("Optional pronunciation override")).toBeTruthy();
-  expect(await card(1).findByText("Action required: pronunciation review")).toBeTruthy();
-  expect(card(1).getByText(issue.message)).toBeTruthy();
+  const destination = screen.getByRole("link", { name: "Review numeric speech" }).getAttribute("href");
+  expect(destination).toBe("#numeric-pronunciation");
+  expect(document.querySelector(destination!)).toBe(screen.getByRole("region", { name: "Numeric pronunciation" }));
+  expect(screen.getAllByRole("group", { name: /Pronunciation s/ })).toHaveLength(1);
+  expect(card().getByText("Action required: pronunciation review")).toBeTruthy();
+  expect(card().getByText(issue.message)).toBeTruthy();
   expect(screen.getByRole("button", { name: "Generate subtitle timing" }).hasAttribute("disabled")).toBe(true);
 });
 
@@ -158,6 +178,29 @@ it("requires playback and explicit listening confirmation for original audio, th
   expect(api.generateSubtitleTiming).not.toHaveBeenCalled();
 });
 
+it("pauses hidden recording audio and keeps the optional draft and listening confirmation", async () => {
+  const api = client(state("Recorded in 1989.", true));
+  await open(api);
+  fireEvent.change(card().getByLabelText("Purpose"), { target: { value: "existing-audio" } });
+  fireEvent.change(card().getByLabelText("Spoken reading"), { target: { value: "custom" } });
+  fireEvent.change(card().getByLabelText("Custom spoken words"), { target: { value: "nineteen eighty nine" } });
+  fireEvent.click(card().getByRole("button", { name: "Load recording preview" }));
+  const audio = await screen.findByLabelText("Original recording preview") as HTMLAudioElement;
+  fireEvent.ended(audio);
+  fireEvent.click(card().getByLabelText("I listened and the recording uses these words"));
+  const pause = vi.spyOn(audio, "pause").mockImplementation(() => {});
+  Object.defineProperty(audio, "paused", { value: false });
+
+  const disclosure = screen.getByRole("button", overrideDisclosure);
+  fireEvent.click(disclosure);
+  expect(pause).toHaveBeenCalledOnce();
+  expect(screen.queryByRole("group", { name: /Pronunciation s/ })).toBeNull();
+  fireEvent.click(disclosure);
+  expect((card().getByLabelText("Custom spoken words") as HTMLInputElement).value).toBe("nineteen eighty nine");
+  expect((card().getByLabelText("I listened and the recording uses these words") as HTMLInputElement).checked).toBe(true);
+  expect((card().getByRole("button", { name: "Save pronunciation" }) as HTMLButtonElement).disabled).toBe(false);
+});
+
 it("revokes a stale orphan using its fresh revoke binding and keeps history visible", async () => {
   const base = state(), result = saved(base); if (result.status === "blocked") throw new Error();
   const read = { ...result.state, expressions: [], decisions: result.state.decisions.map(d => ({ ...d, status: "stale" as const })) };
@@ -187,6 +230,7 @@ it("cancels preview on navigation, ignores late media and disposes loaded URLs",
   fireEvent.click(await findProjectResumeButton("Project One")); fireEvent.click(await findWorkflowTab("Narration & Subtitles"));
   await screen.findByRole("region", { name: "Numeric pronunciation" });
   await waitFor(() => expect(screen.queryByText("Loading pronunciation…")).toBeNull());
+  await openOverrides();
   fireEvent.change(card().getByLabelText("Purpose"), { target: { value: "existing-audio" } });
   fireEvent.click(card().getByRole("button", { name: "Load recording preview" }));
   const signal = (vi.mocked(api.readNumericPronunciationPreview).mock.calls[0][2] as { signal: AbortSignal }).signal;
@@ -201,6 +245,7 @@ it("supports keyboard reading selection and releases a loaded preview when purpo
   fireEvent.click(await findProjectResumeButton("Project One")); fireEvent.click(await findWorkflowTab("Narration & Subtitles"));
   await screen.findByRole("region", { name: "Numeric pronunciation" });
   await waitFor(() => expect(screen.queryByText("Loading pronunciation…")).toBeNull());
+  await openOverrides();
   const select = card().getByLabelText("Spoken reading"); select.focus();
   await user.selectOptions(select, "custom");
   await user.type(card().getByLabelText("Custom spoken words"), "nineteen eighty nine");
@@ -218,7 +263,7 @@ it("invalidates an in-flight save when source context refreshes and ignores its 
   const changed = vi.fn(async () => undefined), api = client(read, { setNumericPronunciation: vi.fn(() => pending.promise) });
   const props = { apiClient: api, projectId: "project-1", disabled: false, onChanged: changed };
   const { rerender } = render(<NumericSpeechPanel {...props} sourceVersion="before" />);
-  await screen.findByRole("group", { name: /Pronunciation s 12/ });
+  await openOverrides();
   await waitFor(() => expect(screen.queryByText("Loading pronunciation…")).toBeNull());
   fireEvent.click(card().getByRole("button", { name: "Save pronunciation" }));
   const signal = vi.mocked(api.setNumericPronunciation).mock.calls[0][2]!.signal!;
@@ -235,7 +280,7 @@ it("keeps the latest read and draft when an older read resolves after reload", a
   const api = client(read, { readNumericSpeech: vi.fn().mockResolvedValueOnce(read).mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise) });
   const props = { apiClient: api, projectId: "project-1", disabled: false, onChanged: async () => undefined };
   const { rerender } = render(<NumericSpeechPanel {...props} sourceVersion="one" />);
-  await screen.findByRole("group", { name: /Pronunciation s 12/ });
+  await openOverrides();
   fireEvent.change(card().getByLabelText("Spoken reading"), { target: { value: "custom" } });
   fireEvent.change(card().getByLabelText("Custom spoken words"), { target: { value: "nineteen eighty nine" } });
   rerender(<NumericSpeechPanel {...props} sourceVersion="two" />);
@@ -252,7 +297,7 @@ it("clears obsolete playback when source bindings change and cannot confirm a mi
   const read = state("Recorded in 1989.", true), api = client(read);
   const props = { apiClient: api, projectId: "project-1", disabled: false, onChanged: async () => undefined };
   const { rerender } = render(<NumericSpeechPanel {...props} sourceVersion="before" />);
-  await screen.findAllByRole("group", { name: /Pronunciation s/ });
+  await openOverrides();
   await waitFor(() => expect(screen.queryByText("Loading pronunciation…")).toBeNull());
   fireEvent.change(card().getByLabelText("Purpose"), { target: { value: "existing-audio" } });
   fireEvent.click(card().getByRole("button", { name: "Load recording preview" }));
@@ -293,7 +338,7 @@ it.each(["read", "save"])("ignores an obsolete project's %s response after navig
   render(<App apiClient={api} />);
   fireEvent.click(await findProjectResumeButton("Project One")); fireEvent.click(await findWorkflowTab("Narration & Subtitles"));
   if (operation === "save") {
-    await screen.findAllByRole("group", { name: /Pronunciation s/ });
+    await openOverrides();
     await waitFor(() => expect(screen.queryByText("Loading pronunciation…")).toBeNull());
     fireEvent.click(card().getByRole("button", { name: "Save pronunciation" }));
   } else await screen.findByRole("region", { name: "Numeric pronunciation" });
@@ -301,6 +346,7 @@ it.each(["read", "save"])("ignores an obsolete project's %s response after navig
     : vi.mocked(api.readNumericSpeech).mock.calls[0][1]?.signal;
   fireEvent.click(screen.getByRole("button", { name: "Projects" }));
   fireEvent.click(await findProjectResumeButton("Project Two")); fireEvent.click(await findWorkflowTab("Narration & Subtitles"));
+  await openOverrides();
   await screen.findByText("Recorded in 2000.", { selector: "p" });
   await act(async () => { pendingRead.resolve(first); pendingSave.resolve(saved(first)); });
   expect(signal?.aborted).toBe(true);
@@ -313,7 +359,7 @@ it("holds further mutations until the successful save's workflow refresh complet
   const read = state(), refresh = deferred<unknown>(), api = client(read);
   const props = { apiClient: api, projectId: "project-1", disabled: false, onChanged: () => refresh.promise };
   const { rerender } = render(<NumericSpeechPanel {...props} sourceVersion="before" />);
-  await screen.findAllByRole("group", { name: /Pronunciation s/ });
+  await openOverrides();
   await waitFor(() => expect(screen.queryByText("Loading pronunciation…")).toBeNull());
   fireEvent.click(card().getByRole("button", { name: "Save pronunciation" }));
   await screen.findByText(/Explicitly regenerate audio for s/);

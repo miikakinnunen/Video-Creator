@@ -35,14 +35,17 @@ export function prepareTimelineAcousticReferenceInputs(inputs: MeasuredAcousticR
     const timing = original?.length === 1 ? { ...original[0], durationSeconds: original[0].bindingDurationSeconds } : playback;
     const bindingDuration = original?.length === 1 ? original[0].bindingDurationSeconds : source.durationSeconds;
     const words = timing?.phrases?.flatMap(p => (p.words ?? []).map(w => ({ ...w, phraseId: p.phraseId }))) ?? [];
-    const projection = projectMeasuredNumericText(timing?.phrases ?? []);
+    const proof = inputs.speechTiming.reconciliation;
+    const joinGroupedHyphens = (proof?.schemaVersion === 2 || proof?.schemaVersion === 3)
+      && proof.policy.groupedHyphenSupport === "original-phrase-v1"
+      && source.speechPlan?.plan.sourceMap.some(mapping => mapping.selectionReason === "grouped");
+    const projection = projectMeasuredNumericText(timing?.phrases ?? [], joinGroupedHyphens);
     const measuredPhrases = (timing?.phrases ?? []).filter(p => projection.joinedPhraseIds.includes(p.phraseId))
       .map(p => ({ phraseId: p.phraseId, text: p.text, sourceWordIds: p.words!.map(w => w.wordId) })) ?? [];
     const rawTimingHash = hashText(canonicalIdentity({ segmentId: source.segmentId, inputAudioHash: timing?.inputAudioHash, phrases: timing?.phrases }));
     const issue = (message: string) => issues.push({ code: "numeric-choice-stale", message, segmentId: source.segmentId, groupId: "",
       expression: source.text, range: { start: 0, end: source.text.length }, bindingHash: rawTimingHash,
       sourceWordIds: words.map(w => w.wordId), sourcePhraseIds: [...new Set(words.map(w => w.phraseId))], startSeconds: 0, endSeconds: source.durationSeconds });
-    const proof = inputs.speechTiming.reconciliation;
     if (evidence && (original?.length !== 1 || evidence.segments.length !== inputs.narration.segments.length
       || evidence.approvedTextHash !== hashText(JSON.stringify(inputs.narration.segments.map(s => ({ segmentId: s.segmentId, text: s.text }))))
       || proof && (proof.rawTimingHash !== evidence.rawTimingHash || proof.approvedTextHash !== evidence.approvedTextHash)
@@ -103,6 +106,7 @@ export function prepareTimelineAcousticReferenceInputs(inputs: MeasuredAcousticR
     sources.push({ segmentId: source.segmentId, approvedText: source.text,
       inputAudioHash: source.inputAudioHash, rawTimingHash, durationSeconds: bindingDuration,
       sourceWords: words, groups: supports, ...(measuredPhrases.length ? { measuredPhrases } : {}),
+      ...(projection.joinedHyphenPhraseIds.length ? { joinGroupedHyphens: true } : {}),
       speechPlan: source.speechPlan, authorities: inputs.numericSpeechAuthorities?.[source.segmentId], candidateEvidence: inputs.numericSpeechCandidateEvidence?.[source.segmentId] });
   }
   return { sources, issues };

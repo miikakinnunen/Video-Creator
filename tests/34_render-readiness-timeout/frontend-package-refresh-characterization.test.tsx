@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { renderInspectionBudgetMs } from "../../src/render/render-inspection.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "../../src/frontend/App.js";
 import type { ApprovalRecord } from "../../src/approvals/index.js";
@@ -24,6 +25,7 @@ const acknowledgment = /Package imported\.|Approval saved\./i;
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   window.history.replaceState(null, "", "/");
 });
 
@@ -136,6 +138,33 @@ describe.each(actions)("%s acknowledgment and independently owned refresh", acti
     expect(new URL(window.location.href).searchParams.get("packageTaskId")).toBe(taskId);
   });
 
+  it("allows 30 minutes 15 seconds for the saved package read and retries without another mutation", async () => {
+    const fixture = setup(action, "workflow");
+    render(<App apiClient={fixture.api as unknown as ShellApiClient} />);
+    fireEvent.click(await findProjectResumeButton("Refresh Project"));
+    const button = await screen.findByRole("button", {
+      name: action === "import" ? "Import render package" : "Approve current render package"
+    });
+    await waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(false));
+    vi.useFakeTimers();
+    await act(async () => { fireEvent.click(button); });
+    const signal = fixture.api.readProductionPackageReadiness.mock.calls[0]?.[2]?.signal;
+    expect(signal?.aborted).toBe(false);
+    await act(async () => { await vi.advanceTimersByTimeAsync(1_814_999); });
+    expect(signal?.aborted).toBe(false);
+    expect(screen.getByText("Last read package preview — readiness checking.")).toBeTruthy();
+    await act(async () => { await vi.advanceTimersByTimeAsync(1); });
+    expect(signal?.aborted).toBe(true);
+    expect(screen.getAllByText(/browser stopped waiting/i).length).toBeGreaterThan(0);
+    expect(screen.getByText("Last read package preview — current check unavailable.")).toBeTruthy();
+    expect(startButton().disabled).toBe(true);
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Retry readiness check" })); });
+    await act(async () => { fixture.release.resolve(); });
+    expect(fixture.api.readProductionPackageReadiness).toHaveBeenCalledTimes(2);
+    expect(fixture.api.openProject).toHaveBeenCalledTimes(2);
+    assertSelectionAndNoDuplicates(fixture, action);
+  });
+
   it("retains the saved outcome when refreshed package identity is unavailable", async () => {
     const fixture = setup(action, "workflow", true);
     const read = fixture.api.readProductionPackageReadiness.getMockImplementation()!;
@@ -157,7 +186,7 @@ describe.each(actions)("%s acknowledgment and independently owned refresh", acti
       const value = await read(...args);
       if (mode === "transport") throw new Error("Readiness connection failed. Retry the readiness check.");
       const failure = { ...busyResource, code: mode === "timeout" ? "inspection-timeout" : "inspection-busy",
-        elapsedMs: mode === "timeout" ? 60_000 : 5, message: mode === "timeout" ? "package-inspection timed out. Retry the readiness check." : busyResource.message };
+        elapsedMs: mode === "timeout" ? renderInspectionBudgetMs : 5, message: mode === "timeout" ? "package-inspection timed out. Retry the readiness check." : busyResource.message };
       return { ...value, packagePreview: { ...value.packagePreview, ...failure },
         packageReadiness: { ...value.packageReadiness, ...failure }, packageApproval: { ...value.packageApproval, ...failure } };
     });
@@ -177,7 +206,7 @@ describe.each(actions)("%s acknowledgment and independently owned refresh", acti
     expect(screen.getByText("Approval: saved-approval")).toBeTruthy();
     if (mode !== "transport") {
       expect(screen.getByText("Check: package-inspection")).toBeTruthy();
-      expect(screen.getByText("Budget: 60000 ms")).toBeTruthy();
+      expect(screen.getByText(`Budget: ${renderInspectionBudgetMs} ms`)).toBeTruthy();
     }
 
     const retryRelease = deferred();
@@ -767,7 +796,7 @@ function workflow(selectedTaskId: string | undefined, mutated: boolean, action: 
 }
 
 const busyResource = {
-  state: "unavailable", code: "inspection-busy", check: "package-inspection", budgetMs: 60_000,
+  state: "unavailable", code: "inspection-busy", check: "package-inspection", budgetMs: renderInspectionBudgetMs,
   recovery: "retry-readiness-check",
   message: "package-inspection: an earlier read is still checking or cleaning up. Retry the readiness check; no package mutation is needed."
 };

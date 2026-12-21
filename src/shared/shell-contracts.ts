@@ -18,12 +18,14 @@ import type {
   NarrationGenerationStatus,
   NarrationReadinessStatus,
   NarrationTimingQuality,
+  NarrationValidationIssue,
   SubtitleCue,
   SubtitleExportRecord
 } from "../narration/index.js";
 import type { GenerateNarrationResult, NarrationRenderPreflightResult } from "../narration/narration-subtitle-service.js";
 import type { ProviderId, ProviderStage } from "../providers/provider-registry.js";
 import type {
+  RenderAttemptObservationResult,
   RenderLogsResult,
   RenderOutputDiscoveryResult,
   RenderPreflightResult,
@@ -199,6 +201,14 @@ export interface ShellDiscoveredProjectDto {
 export interface ShellProjectDiscoveryDto {
   readonly projects: readonly ShellDiscoveredProjectDto[];
   readonly invalidProjects: readonly ShellInvalidProjectDto[];
+}
+
+/** Validated manifest metadata for entering a workspace before workflow inspection. */
+export interface ShellProjectWorkspaceDto {
+  readonly projectId: string;
+  readonly title: string;
+  readonly updatedAt: string;
+  readonly workflowStatus: "pending";
 }
 
 /** Minimal per-stage status used by project rows and tab badges. */
@@ -430,6 +440,9 @@ export interface ShellApprovalSummaryDto {
   readonly status: ApprovalReadStatus;
   /** Current storyboard approval used for explicitly confirming a new image result. */
   readonly approvalId?: string;
+  /** Artifact identity bound to a verified current approval. */
+  readonly artifactVersion?: number;
+  readonly artifactHash?: string;
   /** Whether approval can be submitted for the current artifact state. */
   readonly canApprove: boolean;
   /** Whether regeneration can be requested for this stage. */
@@ -450,8 +463,18 @@ export interface ShellHandoffSummaryDto {
   readonly nextAction?: string;
 }
 
+export type ShellRecoverySection = "review-flags" | "source-approval" | "editorial-approval";
+
+/** Navigation target backed by current evidence for a stage readiness blocker. */
+export interface ShellRecoveryDestinationDto {
+  readonly ownerStageId: ShellStageId;
+  readonly section?: ShellRecoverySection;
+}
+
 /** Stage readiness summary for tabs and dashboard refreshes. */
 export interface ShellStageReadinessDto {
+  /** Current preparation on the Narration card can remain available while generation awaits approval. */
+  readonly numericSpeechPreparation?: ShellNumericSpeechPreparationDto;
   /** Exact-output quality work, separate from technical encoder completion. */
   readonly quality?: import("../production-workflow/quality-output-presentation.js").QualityOutputPresentation;
   /** Dashboard stage represented by this readiness response. */
@@ -464,6 +487,8 @@ export interface ShellStageReadinessDto {
   readonly summary: string;
   /** Blocking or warning issues that explain the state. */
   readonly issues: readonly ShellValidationIssueDto[];
+  /** Ordered recovery destinations for supported blockers with an established owner. */
+  readonly recoveryDestinations?: readonly ShellRecoveryDestinationDto[];
 }
 
 /** One canonical projection supplies badges, guidance, and a compatible resume target. */
@@ -489,12 +514,22 @@ export interface ShellPlaceholderDto {
 /** Explicit decision for the combined review. An omitted decision denotes an existing wording or number review. */
 export type CaptionWordingDecision = "wording-and-sentence-break";
 
+export interface CaptionConflictPassage {
+  readonly before: string;
+  readonly difference: string;
+  readonly after: string;
+}
+
 /** Narration/subtitle issue DTO safe for backend, frontend, and CLI display. */
 export interface ShellNarrationIssueDto extends NumericSpeechIssueDetails {
   /** Opaque binding for the original audio behind a current caption conflict. */
   readonly audioPreviewId?: string;
   readonly wordingReview?: "available" | "accepted";
   readonly wordingReviewKind?: "wording" | "equivalent-number" | CaptionWordingDecision;
+  readonly conflictPassages?: {
+    readonly recognized: CaptionConflictPassage;
+    readonly approved: CaptionConflictPassage;
+  };
   /** Passages covered by the verified excerpt for a combined wording and break review. */
   readonly sentenceBreakReview?: {
     readonly observedPassage: string;
@@ -506,6 +541,7 @@ export interface ShellNarrationIssueDto extends NumericSpeechIssueDetails {
   readonly boundarySceneIds?: readonly [outgoing: string, incoming: string];
   readonly boundaryDiagnostic?: BoundaryDiagnostic;
   readonly conflict?: CaptionCorrespondenceConflict;
+  readonly partitionFailure?: NarrationValidationIssue["partitionFailure"];
   readonly replacementSpanId?: string;
   readonly sourceStartSeconds?: number;
   readonly sourceEndSeconds?: number;
@@ -603,7 +639,15 @@ export type ShellNarrationBoundaryOutcome = ShellBoundaryReviewTransition & { re
   | { readonly outcome: "automatic" | "operator-reviewed"; readonly naturalSilenceSeconds: number; readonly addedSilenceSeconds: number });
 
 /** Complete current narration workflow state returned after reads and mutations. */
+/** Review readiness for the active script. The preparation endpoint supplies the writable snapshot. */
+export interface ShellNumericSpeechPreparationDto {
+  readonly revision: number;
+  readonly approval: import("../narration/numeric-speech-service.js").NumericSpeechPreparationSnapshot["approval"];
+  readonly unresolved: import("../narration/numeric-speech-service.js").NumericSpeechPreparationState["unresolved"];
+}
+
 export interface ShellNarrationStageDto {
+  readonly numericSpeechPreparation?: ShellNumericSpeechPreparationDto;
   readonly pacing?: {
     readonly policy: import("../timeline/scene-pacing-policy.js").ScenePacingPolicy;
     readonly status: "missing" | "current" | "stale" | "blocked";
@@ -740,6 +784,11 @@ export type ShellStartRenderResponseDto = StartRenderResult;
 /** Route response for renderer status reads. */
 export type ShellRenderStatusDto = RenderStatusResult;
 
+/** Project-scoped observation response from the narrow renderer route. */
+export type ShellRenderAttemptObservationDto =
+  | RenderAttemptObservationResult
+  | (ShellRendererUnavailableDto & { readonly projectId: string });
+
 /** Route response for renderer log reads. */
 export type ShellRenderLogsDto = RenderLogsResult;
 
@@ -839,6 +888,8 @@ export interface ShellDashboardDto {
   readonly providers: ShellProviderSummaryDto;
   /** Stage readiness summaries keyed by tab stage. */
   readonly readiness: readonly ShellStageReadinessDto[];
+  /** Absolute project folder for external editorial authoring after source approval. */
+  readonly editorialHandoff?: { readonly projectPath: string };
   /** Optional recovery banner state. */
   readonly recovery?: ShellRecoveryDto;
 }
