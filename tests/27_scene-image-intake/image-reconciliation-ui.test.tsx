@@ -22,7 +22,7 @@ const expected = {
   registryHash: hash,
   materializationHash: hash,
 };
-const review = (historyAvailable = true) => ({
+const review = (historyAvailable = true, extraEligible = false) => ({
   status: "review",
   expected,
   historyAvailable,
@@ -41,6 +41,13 @@ const review = (historyAvailable = true) => ({
       reason: "requirement-changed",
       issues: [],
     },
+    ...(extraEligible ? [{
+      sceneId: "scene-3",
+      requirementId: "visual-3",
+      canCarryForward: true,
+      reason: "unchanged-verified",
+      issues: [],
+    }] : []),
   ],
 });
 function data() {
@@ -73,7 +80,7 @@ function data() {
     },
   };
 }
-function setup(history = true, conflict = false) {
+function setup(history = true, conflict = false, extraEligible = false) {
   const fetch = vi.fn(
     async (_url: string, init?: RequestInit) =>
       new Response(
@@ -93,7 +100,7 @@ function setup(history = true, conflict = false) {
                   materialization: { version: 2, hash },
                   refreshRequired: true,
                 }
-            : review(history),
+            : review(history, extraEligible),
         ),
         { status: init?.method === "POST" && conflict ? 409 : 200 },
       ),
@@ -115,10 +122,10 @@ it("starts with unchecked verified choices and carries only the explicitly selec
   );
   const first = await screen.findByLabelText("Carry forward scene-1");
   expect((first as HTMLInputElement).checked).toBe(false);
-  expect(
-    (screen.getByLabelText("Carry forward scene-2") as HTMLInputElement)
-      .disabled,
-  ).toBe(true);
+  expect(screen.queryByLabelText("Carry forward scene-2")).toBeNull();
+  const unavailable = screen.getByText("Scenes that can’t be carried forward (1)");
+  expect(unavailable.closest("details")?.open).toBe(false);
+  expect(screen.getByText("scene-2 · Visual requirement changed")).toBeDefined();
   fireEvent.click(first);
   fireEvent.click(
     screen.getByRole("button", { name: "Confirm reviewed assignments" }),
@@ -135,16 +142,37 @@ it("starts with unchecked verified choices and carries only the explicitly selec
     ),
   ).toBe(true);
 });
+it("selects all eligible scenes without saving and lets the operator deselect before confirming", async () => {
+  const h = setup(true, false, true);
+  fireEvent.click(screen.getByRole("button", { name: "Review visual assignments" }));
+  const selectAll = await screen.findByRole<HTMLButtonElement>("button", { name: "Select all eligible scenes" });
+  const first = screen.getByLabelText<HTMLInputElement>("Carry forward scene-1");
+  const third = screen.getByLabelText<HTMLInputElement>("Carry forward scene-3");
+
+  fireEvent.click(selectAll);
+  expect(first.checked).toBe(true);
+  expect(third.checked).toBe(true);
+  expect(selectAll.disabled).toBe(true);
+  expect(h.fetch).toHaveBeenCalledOnce();
+
+  fireEvent.click(first);
+  expect(selectAll.disabled).toBe(false);
+  fireEvent.click(screen.getByRole("button", { name: "Confirm reviewed assignments" }));
+  await waitFor(() => expect(h.props.onRefresh).toHaveBeenCalledOnce());
+  expect(JSON.parse(h.fetch.mock.calls[1][1]!.body as string)).toEqual({
+    expected,
+    mode: "carry-forward",
+    reviewed: [{ sceneId: "scene-3", requirementId: "visual-3" }],
+  });
+});
 it("blocks missing-history carry-forward and requires separate explicit reset confirmation", async () => {
   const h = setup(false);
   fireEvent.click(
     screen.getByRole("button", { name: "Review visual assignments" }),
   );
-  await screen.findByLabelText("Carry forward scene-1");
-  expect(
-    (screen.getByLabelText("Carry forward scene-1") as HTMLInputElement)
-      .disabled,
-  ).toBe(true);
+  await screen.findByText("No scenes are eligible to carry forward.");
+  expect(screen.queryByLabelText("Carry forward scene-1")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Select all eligible scenes" })).toBeNull();
   expect(
     (
       screen.getByRole("button", {

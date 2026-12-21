@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 test("reviews real stale assignments, carries only verified unchanged scenes and opens unresolved image blockers", async ({
   page,
-}) => {
+}, testInfo) => {
   test.setTimeout(60000);
   process.env.NODE_ENV = "test";
   const { defaultProject } =
@@ -79,7 +79,7 @@ test("reviews real stale assignments, carries only verified unchanged scenes and
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     await page
-      .getByRole("button", { name: /^Resume / })
+      .getByRole("button", { name: /^(Open project$|Resume )/ })
       .first()
       .click();
     async function stage(label: string) {
@@ -103,15 +103,16 @@ test("reviews real stale assignments, carries only verified unchanged scenes and
       .getByRole("button", { name: "Review visual assignments", exact: true })
       .click();
     await expect(panel.getByLabel("Carry forward scene-1")).not.toBeChecked();
-    await expect(panel.getByLabel("Carry forward scene-2")).toBeDisabled();
-    await panel.getByLabel("Carry forward scene-1").check();
+    await expect(panel.getByLabel("Carry forward scene-2")).toHaveCount(0);
+    await panel.getByText(/^Scenes that can’t be carried forward/).click();
+    await expect(panel.getByText("scene-2 · Visual requirement changed")).toBeVisible();
+    await panel.getByRole("button", { name: "Select all eligible scenes" }).click();
+    await expect(panel.getByLabel("Carry forward scene-1")).toBeChecked();
     await panel
       .getByRole("region", { name: "Visual assignment review" })
       .scrollIntoViewIfNeeded();
     await page.screenshot({
-      path: resolve(
-        "openspec/changes/add-scene-image-intake/design-evidence/production-narrow-reconciliation-review.png",
-      ),
+      path: testInfo.outputPath("production-narrow-reconciliation-review.png"),
     });
     await panel
       .getByRole("button", { name: "Confirm reviewed assignments" })
@@ -122,9 +123,7 @@ test("reviews real stale assignments, carries only verified unchanged scenes and
     expect(reviewed.scenes[0].assignment).toBeDefined();
     expect(reviewed.scenes[1].assignment).toBeUndefined();
     await page.screenshot({
-      path: resolve(
-        "openspec/changes/add-scene-image-intake/design-evidence/production-narrow-reconciliation.png",
-      ),
+      path: testInfo.outputPath("production-narrow-reconciliation.png"),
     });
     await stage("Render");
     await page

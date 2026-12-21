@@ -17,6 +17,14 @@ interface Props {
   readonly onGeneratedAttachment?: (attachment: GeneratedAttachmentResponseDto) => void;
 }
 type Review = Extract<SceneImageReviewResponseDto, { status: "review" }>;
+const reviewReasonLabels: Record<Review["entries"][number]["reason"], string> = {
+  "unchanged-verified": "Saved assignment verified",
+  "requirement-changed": "Visual requirement changed",
+  "history-unavailable": "Previous storyboard requirement could not be verified",
+  "fulfillment-unverified": "Saved visual assignment could not be verified",
+  unresolved: "No saved visual assignment",
+};
+
 export function SceneImageReconciliationPanel({
   apiClient,
   projectId,
@@ -46,6 +54,8 @@ export function SceneImageReconciliationPanel({
   const blocked = disabled || busy;
   const stale =
     !!review && JSON.stringify(review.base) !== JSON.stringify(visuals);
+  const eligible = review?.value.entries.filter((entry) => entry.canCarryForward) ?? [];
+  const ineligible = review?.value.entries.filter((entry) => !entry.canCarryForward) ?? [];
   return (
     <section aria-label="Visual assignment review">
       <h4>Visual assignments need review</h4>
@@ -81,38 +91,54 @@ export function SceneImageReconciliationPanel({
               before confirming.
             </p>
           ) : null}
-          <fieldset disabled={blocked || stale}>
-            <legend>Reviewed assignments</legend>
-            {review.value.entries.map((entry) => (
-              <div key={entry.sceneId}>
-                <label>
-                  <input
-                    type="checkbox"
-                    disabled={
-                      !entry.canCarryForward || !review.value.historyAvailable
-                    }
-                    checked={selected.includes(entry.sceneId)}
-                    onChange={(event) =>
-                      setSelected(
-                        event.currentTarget.checked
-                          ? [...selected, entry.sceneId]
-                          : selected.filter((id) => id !== entry.sceneId),
-                      )
-                    }
-                  />
-                  {`Carry forward ${entry.sceneId}`}
-                </label>
-                <p>
-                  {entry.requirementId} · {entry.reason.replaceAll("-", " ")}
-                </p>
-                {entry.issues.map((issue) => (
-                  <p key={issue.code}>
-                    {issue.message} {issue.recovery}
-                  </p>
+          {eligible.length === 0 ? <p>No scenes are eligible to carry forward.</p> : (
+            <fieldset disabled={blocked || stale}>
+              <legend>Eligible scenes ({eligible.length})</legend>
+              <button
+                type="button"
+                disabled={selected.length === eligible.length}
+                onClick={() => setSelected(eligible.map((entry) => entry.sceneId))}
+              >
+                Select all eligible scenes
+              </button>
+              {eligible.map((entry) => (
+                <div key={entry.sceneId}>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={selected.includes(entry.sceneId)}
+                      onChange={(event) => {
+                        const checked = event.currentTarget.checked;
+                        setSelected((previous) =>
+                          checked
+                            ? [...previous, entry.sceneId]
+                            : previous.filter((id) => id !== entry.sceneId),
+                        );
+                      }}
+                    />
+                    {`Carry forward ${entry.sceneId}`}
+                  </label>
+                </div>
+              ))}
+            </fieldset>
+          )}
+          {ineligible.length > 0 ? (
+            <details>
+              <summary>Scenes that can’t be carried forward ({ineligible.length})</summary>
+              <ul>
+                {ineligible.map((entry) => (
+                  <li key={entry.sceneId}>
+                    <p>{entry.sceneId} · {reviewReasonLabels[entry.reason]}</p>
+                    {entry.issues.map((issue) => (
+                      <p key={issue.code}>
+                        {issue.message} {issue.recovery}
+                      </p>
+                    ))}
+                  </li>
                 ))}
-              </div>
-            ))}
-          </fieldset>
+              </ul>
+            </details>
+          ) : null}
           <button
             type="button"
             disabled={blocked || stale || !review.value.historyAvailable}
