@@ -100,3 +100,4 @@ npm run test:e2e     # Browser checks; requires Chrome
 ```
 
 For separate development terminals, use `npm run dev:backend` and `npm run dev:frontend`. The backend defaults to port 5174 and the frontend to 5173. Real rendering checks are opt-in; see the runtime and quality guides above.
+
