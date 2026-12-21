@@ -2,7 +2,7 @@
 
 ## Issue 1: Automatically omit a verified extra word at the start of an approved sentence
 
-**Status** Unsolved
+**Status** Solved (OpenSpec Change: 2026-12-18-reconcile-extra-words-at-caption-sentence-boundaries)
 
 ### Description
 

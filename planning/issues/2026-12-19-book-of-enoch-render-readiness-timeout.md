@@ -2,11 +2,17 @@
 
 Date 2026-12-19, Europe/Helsinki
 
-Project `/mnt/e/Video_Projects/book-of-enoch` (`8a8988f5-500f-4d99-9b1c-13212550eed8`). Start the next session with the diagnostic in Issue 1. Use its results to scope any OpenSpec proposal for a production fix.
+Project `/mnt/e/Video_Projects/book-of-enoch` (`8a8988f5-500f-4d99-9b1c-13212550eed8`). The original observations and diagnostic proposal for Issue 1 are retained below. Issue 2 remains open.
 
 ## Issue 1: Timeline pacing verification delays project readiness and exceeds the Render budget
 
-**Status** Partially solved
+**Status** Solved by [`improve-render-readiness-verification`](../../openspec/changes/improve-render-readiness-verification/handoff.md)
+
+### Resolution
+
+The change aligned the backend and worker inspection budgets at 30 minutes, extended the corresponding browser deadlines, and reused complete pronunciation reference preparation within each pacing verification pass. On a disposable Book of Enoch snapshot on Linux ext4, a paired replay using the new budget took 9m 50s before the pacing optimization and 2m 52s after it. Each worker went from 128 complete reference resolutions per pass to one. The Render read returned package readiness and package-request blockers with recovery actions. [Replay results](../../openspec/changes/improve-render-readiness-verification/evidence/phase-2.md#task-31)
+
+The earlier [`open-project-before-readiness-checks`](../../openspec/changes/archive/2026-12-19-open-project-before-readiness-checks/proposal.md) change let the workspace open while readiness checks ran in the background. The subsequent readiness change resolved the Render timeout.
 
 ### Description
 
@@ -36,6 +42,8 @@ The dashboard eventually marks completed stages, but Render cannot confirm curre
 ## Issue 2: Render shows a selected handoff ID that is missing from the project list
 
 **Status** Unsolved
+
+The two changes cover project entry and readiness verification. The missing selected handoff and its primary action remain open. [Readiness change scope](../../openspec/changes/improve-render-readiness-verification/proposal.md#impact)
 
 ### Description
 

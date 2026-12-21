@@ -333,6 +333,16 @@ For the pinned model's 25 ms analysis-window support, an inferred acoustic inter
 ### Requirement: Numeric acoustic references use shared complete expression resolution
 The system SHALL consume the common normalization policy and validated complete-expression correspondence for new and existing recordings, including digit-only cardinal/year inputs and supported signed decimal, percentage, monetary, ordinal, date and digit-sequence forms. It SHALL preserve complete group ownership, all original measured IDs and outer support, and SHALL retain recognition-only removals acoustically. It SHALL reject changed meaning, partial/stale groups, invented internal boundaries and arbitrary value/project-specific reference exceptions. One shared resolved-group result SHALL drive request construction and expected-reference validation. Pronunciation saving and timeline consumption SHALL independently derive compatible bindings from validated original measured phrases, raw timing identity and original evidence duration. Effective caption wording and sample-exact playback duration SHALL remain separate and SHALL NOT replace original binding evidence. Missing or inconsistent original proof SHALL block with actionable typed recovery rather than trusting saved hashes or arbitrary historical raw files. The timeline SHALL construct and validate acoustic references from the same current audio-bound reviewed wording, confirmed phrase grouping and verified measured groups used by source timing and captions. It SHALL preserve approved display text and original measured support, and SHALL continue to require independent valid acoustic and PCM evidence for cuts. A stale decision, plan or measurement SHALL prevent affected successors from being current under the existing freshness contracts.
 
+Within a pacing verification pass that evaluates saved acoustic evidence, the system SHALL construct the complete pronunciation reference once from that pass's validated input snapshot and use it for source binding, measurement reconstruction and boundary validation. It SHALL preserve exact identities, typed outcomes, native audio and per-boundary ownership/ordering checks, independent saved review/source rereads and final barriers. Each fresh verification pass SHALL derive its preparation from current inputs.
+
+#### Scenario: Refined boundaries reuse project-wide pronunciation preparation
+- **WHEN** pacing readiness verifies multiple refined boundaries from the same current validated source snapshot
+- **THEN** the complete pronunciation reference is resolved once within that pass and every boundary still receives its individual evidence and native checks
+
+#### Scenario: Fresh verification rejects a changed source or review
+- **WHEN** relevant current pronunciation, source, or saved review evidence changes during a verification or between passes
+- **THEN** currentness checks detect stale authority and no previously prepared reference authorizes the changed evidence
+
 #### Scenario: Approved words and recognized digits
 - **WHEN** approved twelve corresponds uniquely to recognized `12` under current or legacy reconciliation
 - **THEN** both consumers use TWELVE with unchanged caption presentation, recognition and original support

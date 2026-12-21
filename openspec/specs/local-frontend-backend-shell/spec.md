@@ -94,11 +94,11 @@ Open/create success and failure responses SHALL respect navigation request owner
 - **WHEN** a project creation finishes after the operator has started newer navigation
 - **THEN** the created project is retained in browser data without replacing the newer selected project
 
-The project-entry and background dashboard reads SHALL have abortable observation deadlines and checking feedback in their respective surfaces. The browser SHALL grant the initial background dashboard read and each retry of it 20 minutes from the start of that observation. After a background dashboard failure or expiry, the mounted workspace SHALL retain the current context and offer a fresh read of that project's dashboard.
+The project-entry and background dashboard reads SHALL have abortable observation deadlines and checking feedback in their respective surfaces. The browser SHALL grant the initial background dashboard read and each retry of it 32 minutes from the start of that observation. After a background dashboard failure or expiry, the mounted workspace SHALL retain the current context and offer a fresh read of that project's dashboard.
 
 #### Scenario: Background readiness can finish after the former opening deadline
 
-- **WHEN** the current background dashboard read is still pending after 315 seconds and succeeds before its 20-minute deadline
+- **WHEN** the current background dashboard read is still pending after 12 minutes and succeeds before its 32-minute deadline
 - **THEN** the browser keeps waiting while the workspace is usable and applies the authoritative result when it arrives
 
 #### Scenario: Background readiness stalls and can be retried
@@ -192,6 +192,16 @@ Ordinary stage entry and explicit stage refresh SHALL use bounded, abortable rea
 
 - **WHEN** one Storyboard evidence resource exceeds its observation budget while an independent sibling succeeds
 - **THEN** the successful evidence stays readable, the stalled resource has a recoverable read outcome, and loading settles
+
+Inspection-bearing Render and Review & Publish evidence reads, package-action readiness refreshes and terminal evidence refreshes SHALL grant a 30-minute 15-second browser observation. A full dashboard observation and its retry SHALL grant 32 minutes. The shell SHALL distinguish a domain result, a typed backend deadline and a browser deadline, retain readable evidence, and offer the existing read-only retry. Light project and stage reads, ordinary Narration stage reads, and output-only reads SHALL retain their independent limits.
+
+#### Scenario: Slow Render results reach the active view
+- **WHEN** a current inspection-bearing read remains pending past the former 315-second browser deadline and returns ready or typed blockers within the new budget
+- **THEN** the browser displays checking feedback while pending, applies the returned result, and keeps render launch gated by current readiness
+
+#### Scenario: Backend expiry is visible before browser expiry
+- **WHEN** an inspection-bearing request returns typed timeout evidence after reaching the backend budget
+- **THEN** the shell shows the backend inspection failure and read-only retry, and preserves independently available resources
 
 ### Requirement: Local backend exposes renderer routes
 
@@ -1207,7 +1217,7 @@ The system SHALL lazily resolve the independent speech-edge provider through
 normal backend startup and existing timeline operations when strict aligned-gap
 verification requires refinement. Missing or invalid local model/runtime assets,
 unsafe evidence and storage failures SHALL have actionable existing-stage recovery
-and SHALL NOT silently fall back to unverified cuts or source regeneration. The default runtime SHALL expose read/confirm/revoke boundary review through the timeline service, typed command, HTTP routes/client and mounted Narration UI with source-bound bounded audio preview and no arbitrary filesystem access. Numeric pronunciation preparation SHALL use the shared speech service and return typed actual-expression/segment recovery distinct from runtime setup, semantic mismatch and evaluated unsafe cuts. The existing Narration workflow SHALL expose pronunciation review without requiring script rewrites for supported digit-only numbers. Typed recovery and choice freshness SHALL survive normal startup, command/HTTP/client, persistence, stage/next-action, package/render readiness and reload. Saved review authority SHALL integrate with existing worker-safe read-only inspection without inference, implicit recovery or review writes; renderer/worker/workflow readiness SHALL retain the 60-second inspection budget, five-second discovery cap, cancellation/admission cleanup, two fresh validation passes/final barriers and independent launch checks. These read limits SHALL NOT implicitly shorten explicit acoustic-generation, preview, render or output-inspection execution policies.
+and SHALL NOT silently fall back to unverified cuts or source regeneration. The default runtime SHALL expose read/confirm/revoke boundary review through the timeline service, typed command, HTTP routes/client and mounted Narration UI with source-bound bounded audio preview and no arbitrary filesystem access. Numeric pronunciation preparation SHALL use the shared speech service and return typed actual-expression/segment recovery distinct from runtime setup, semantic mismatch and evaluated unsafe cuts. The existing Narration workflow SHALL expose pronunciation review without requiring script rewrites for supported digit-only numbers. Typed recovery and choice freshness SHALL survive normal startup, command/HTTP/client, persistence, stage/next-action, package/render readiness and reload. Saved review authority SHALL integrate with existing worker-safe read-only inspection without inference, implicit recovery or review writes; renderer/worker/workflow readiness SHALL use the shared default 30-minute inspection budget and retain the five-second discovery cap, cancellation/admission cleanup, two fresh validation passes/final barriers and independent launch checks. These read limits SHALL NOT implicitly shorten explicit acoustic-generation, preview, render or output-inspection execution policies.
 
 #### Scenario: Refinement needs an unavailable local model
 - **WHEN** current inputs require acoustic refinement but the pinned model/runtime is unavailable or fails identity validation
